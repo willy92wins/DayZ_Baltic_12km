@@ -62,3 +62,22 @@ El plan global Q11 exige medir kit118 Y cont65 antes de elegir elevar terreno
 o abatir modelo (`quality-council-procedural-map-20261029.md:49`, worktree
 original). Este resultado no autoriza atribuir al punto608:0 el rechazo humano
 de kit118 ni reparar el otro sitio sin su diagnóstico.
+
+
+## Origen608:0 certificado fuera del modelo, 12-11-2026
+
+SOURCE_SEGMENT_FREE_WITH_ORIGIN_SEPARATOR: el mismo origen queda fuera de
+la envolvente convexa de todos los4632vértices/1544caras Visual del modelo.
+Plano racional desde cara952, margen1,171340188m. Se conservan los tests de
+toda la escena y el segmento fijo bajo cuatro hipótesis; sólo se sustituye
+el inconcluso de la AABB. No mover/rebajar las siete juntas con kit118_0012.
+La arista608:0 tiene B−H máximo0,044271m; su segmento SOURCE queda libre,
+sin atribución a foto humana, área visible, agua física o reparación aceptada.
+7tests PASS y Claude SOUND, dos observaciones integradas. R0falló por import
+antes de datos; R0+R1 8,188/180s, integraciónR2 3,890/120s. RSS417.071.104B;
+18procesos retirados,3backups metadata y27fuentes de escena SHA intactas.
+Producto bdf6789e; bed-origin-20261112/product-r0/consumed-r2.json7b6ce240.
+Plan: plans/baltic-bed-origin-20261112.md. Q11 exige medir también cont65
+antes de elegir elevar terreno/abatir modelo; Q05huellas/accesos y Q08efectivo
+siguen abiertos. Sonda28puentes pendiente por run ajeno,9humanos/C1 abiertos.
+CeroCUA/push/cambios de mapa; sin run/lease/cola propios.
