@@ -90,3 +90,23 @@ Separación numérica SAT>1e-8m, bajo caps local1024m/centro128m/matriz2/
 traslación20000m; no es tolerancia física. Las pruebas incluyen inspect,
 verify, origen exterior, todos sus bloqueos, transformaciones calculadas a
 mano, doble pose, continuidad parcial/duplicada y lado interior del vecino.
+
+
+## Perímetro y juntas de kit118 verificados, 12-11-2026
+
+BED_BOUNDARY_AND_SOURCE_SEGMENTS_VERIFIED: 116aristas completas,30instancias,
+39segmentos diagnósticos y cuatro hipótesis. Siete libres son juntas exactas
+con kit118_0012/19394364, Visual y Roadway, interiores a lados opuestos;
+cero testigos libres de borde exterior. No rebajar esas juntas. 38/39aristas
+positivas continúan en otro lecho. La restante608:0 tiene máximo B−H0,044271m;
+segmento sin caras bloqueadoras, pero origen dentro de AABB propia: INCONCLUSO.
+No es evidencia de ausencia de exposición ni aceptación de defectos humanos.
+19tests PASS y Claude SOUND-with-fixes integrado. R0 34,813/1200s;
+integración38,046/300s; RSS434.233.344B,18procesos observados y retirados.
+27entradas fijadas y backups SHA, fuente intacta. Producto d924d7ff;
+bed-boundary-20261112/product-r0/consumed-r1.json. Figura views-r2 inspeccionada.
+Plan: plans/baltic-bed-boundary-20261112.md. Siguiente discriminador: origen
+del segmento608:0 frente a envolvente geométrica conservadora más ajustada,
+sin moverlo ni relanzar los perfiles. Q03/Q05 y Q08 efectivo global abiertos.
+Sonda28puentes pendiente por el mismo run ajeno; nueve humanos/C1 abiertos.
+CeroCUA/push/cambios de mapa, sin procesos/lease/cola propios.
