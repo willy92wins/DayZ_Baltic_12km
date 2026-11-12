@@ -77,3 +77,26 @@ una Claude180s e integración300s, fijados antes del productor. No ampliarlos
 según resultado. Descubrimiento1.125s guardado aparte. CeroCUA/despliegue.
 DayZ ajeno9f351408 ocupado a10:07:18Z; no adoptar/cerrar ni repetirFIFO sin
 cambio de disponibilidad. La sonda28puentes preparada sigue pendiente.
+
+## Caps completos y 28 puentes nativos, 12-11-2026
+
+CAP_COVERAGE_REVIEW_INTEGRATED: consumidor274f6b1b/producto88ef1739 intacto.
+49instancias, cuatro caps608caras,959partes B>H y92bordes por cap/marco.
+Área libre en las cuatro hipótesis:16,891635/20,651609/19,365290/16,018783m².
+28tests, Claude SOUND-with-fixes integrado;42backups ZIP verificados,
+54procesos retirados. Inicial430,859/1800s; integración276,765/300s.
+Censo sóloXZ sin techoY: mismas49instancias. Catorce diferencias de degeneración
+float/exacta, todas de áreaXZexacta0; ningún contacto positivo omitido.
+Medida vertical SOURCE: no visibilidad lateral, opacidad, render ni paso físico.
+
+BRIDGE_ROADWAY_NATIVE_FRAME_VERIFIED: raw_row único,28instancias/519caras/
+944vértices, error máximo0,000484710m; otras tres hipótesis descartadas.
+Consumidor9f6e7bf7; run793e81c6 cerrado ordenadamente, lease liberado,
+selfnone/ownernull/cola vacía. RPT prueban mods exactos y no_file_patching.
+Cadencia heartbeat incumplida/lease expirada: readopción propia y cierre;
+captura166,937s completa, sin relanzar. Sonda baseline conservada.
+
+Siguiente plans/baltic-cap-lateral-witness-20261112.md:32segmentos fijos,
+cuatro marcosVisual y ambas diagonales de terreno antes de otra corrección.
+Q03/Q05/Q08/Q11 global, accesos, física y nueve rechazos/C1 abiertos.
+CeroCUA/push, sin run/lease/cola propios. PBO candidato3fdd6297 sin desplegar.
