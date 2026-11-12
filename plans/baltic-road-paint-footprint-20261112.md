@@ -85,3 +85,22 @@ una review180s e integración300s. No ampliar después de ver resultados.
 El descubrimiento leído1,047+2,578+0,625s y búsqueda de rutas terminada se
 conservan aparte, no son ejecución del productor de esta unidad.
 CeroCUA/despliegue/WRP nuevo. DayZ ajeno6672d217 sigue ocupado; no gestionarlo.
+
+## Pintura y remates completos Q05/Q11,12-11-2026
+
+PAINT_FOOTPRINT_REVIEW_INTEGRATED:2432caras/9264fragmentos,5875píxeles,
+conservación racional de toda el áreaXZ por cara. Producto1244c6cd intacto;
+consumidor finalfa4c1e41.59entradas respaldadas enZIP verificado,22tests,
+Claude SOUND-with-fixes integrado,21procesos retirados,ceroCUA/despliegue.
+Inicial49.984/900s, integración36.547/300s, revisión146.468/180s.
+B>H después:kit118 inicio17.570327m²/max0.037062m y final20.651609/max0.022075;
+cont65 inicio19.365290/max0.147402 y final16.018783/max0.207112.
+La receta etiqueta9.634158m² positivos del inicio kit118 como pintura,
+pero máscara negra compartida con otrasgravas: identidad vialAMBIGUA.
+Nunca interpretar0m² de receta como ausencia de carretera. Áreas ambiguas
+88.949644/103.599388/28.080736/29.573716m². CampoW no es todaagua3D.
+Siguiente plans/baltic-cap-scene-exposure-20261112.md: composiciónVisual/
+agua3D/Roadway de áreas positivas en cuatro hipótesis antes de elegir otro
+ajuste. Censo49instancias, sin proxies; todavía no medición de exposición.
+Q03/Q05/Q11global, ambosaccesos, motor y nueve rechazos/C1 siguen abiertos.
+DayZ ajeno9f351408 ocupado10:07:18Z; sin run/lease/cola propios.
