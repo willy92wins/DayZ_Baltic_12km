@@ -35,3 +35,22 @@ Presupuesto:180s total de tests/productor/consumidor,60s/fase,1GiBRSS,
 desde evidencia si falla dentro del presupuesto. Sin repetir unidades previas.
 Salida por cap: testigos laterales SOURCE condicionados o motivo inconcluso.
 Q11 completo aún exige integrar el remate, juntas/pintura/agua y render/física.
+
+## Vinculación lateral y terreno cerrada, 12-11-2026
+
+CONDITIONAL_CAP_BINDING_REVIEW_INTEGRATED: 128 casos / 32 rayos; 60 impactos
+alternativos excluidos sólo en cinco celdas discriminadas. Las 22 celdas ambiguas
+mantienen ambas diagonales. Kit118 conserva 5 y 6 rayos libres anteriores;
+cont65 añade 4 y 1 rayos condicionales. Menor separación continua SOURCE de
+los cinco nuevos: 27,370553 mm. No es una garantía de render o física nativa.
+
+Consumidor f5089e79 y guardas ae1f2d4a; producto a5f23bb7 intacto. 24 tests PASS,
+Claude SOUND-with-fixes integrado, siete backups verificados, 18 procesos
+retirados. Inicial 3,391/180 s; integración 2,422/120 s. Cero Computer Use.
+Informe: reviews/baltic-cap-terrain-binding-20261112/INTEGRATION.md.
+
+Siguiente del plan: estudiar la corrección de toda la superficie de los cuatro
+remates sobre la escena candidata actual, conservando juntas y agua. Primero
+viabilidad y contrato concreto; no hay otra receta aprobada ni nuevo despliegue.
+Q03/Q05/Q08/Q11, accesos/física, nueve rechazos humanos y C1 siguen abiertos.
+Las secciones inferiores conservan historia; este es el siguiente vigente.
