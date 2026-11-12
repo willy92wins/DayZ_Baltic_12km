@@ -56,3 +56,20 @@ no identidad acreditada del autor de losPAA actuales; no basta para declarar
 y medir caps completos/ambos accesos, conservando el referente de agua.
 Q03/Q05/Q08, sonda28puentes, física y nueve rechazos/C1 siguen abiertos.
 CeroCUA, despliegue, WRP nuevo o gestión del run DayZ ajeno6672d217.
+
+## Escena SOURCE candidata Q11 verificada, 12-11-2026
+
+BED_SCENE_REVIEW_INTEGRATED: ocho modelos/26vértices incorporados al índice,
+8688caras Visual y8688Roadway contrastadas directamente con MLOD candidatos.
+Nueve inputs actualizados(8NPZ+metadata201pilotos), source_grid coherente;
+poses,agua,categorías y complemento5515modelos/2578398instancias conservados.
+Escena1ee8edbe/deltaaf874032; consumidor final13f9f664. Cajas sin cambio,
+consultas49/71/76:710/63/1070candidatos; sólo acreditan índice, no geometría.
+Geometría siguiente debe cargar scene.inputs[part.input].path; no Sources antiguo.
+17tests/Claude SOUND-with-fixes integrado,18backups y17procesos retirados.
+15,890/300s iniciales e integración11,656/300s; fuentes/producto intactos.
+Plan plans/baltic-bed-scene-20261112.md; evidencia bed-scene-20261112.
+Siguiente: ligar huella de pintura vial a texturas actuales y medir caps completos
+y ambos accesos. Regla autoral leída<=3,5m de muestras0,5m, con exclusiones por
+rebaje; no prueba aún7m de pavimento efectivo. Q03/Q05/Q08/motor y9humanos/C1
+abiertos. Sin despliegue, WRP nuevo, CUA, run/lease/cola propios.
