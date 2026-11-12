@@ -56,8 +56,9 @@ consumidor13f9f664. No repetir fuente/compilado/PBO/escena ya consumidos.
 4. Intersectar TODOS los608triángulos de cada cap con los cuadrados de píxel y
    las dos mitades NW-SE de cada celda SOURCE6m. Guardar por cara/celda/píxel
    áreas, extremaB−H y B−W y área de B>H(además B>W por separado), antes/después
-   del candidato. Agua actual: footprint084171b0(field/plane), mar nominal0,75m;
-   no regenerar pintura con esa agua posterior. Comparar también fuera de pintura
+   del candidato. Referente de estanques: footprint084171b0(field/plane), mar
+   nominal0,75m; es contexto del campo, no oclusión de todos los modelos de agua3D.
+   No regenerar pintura con esa agua posterior. Comparar también fuera de pintura
    para que no desaparezcan caras al seleccionar el dominio vial.
 5. Productor geométrico con Shapely; consumidor separado con recorte racional
    por semiplanos, interpolación exacta de triángulos y conservación del área
