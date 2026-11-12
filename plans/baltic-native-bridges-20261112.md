@@ -65,3 +65,10 @@ esas dos observaciones no justifican alterar los lectores o remapear índices.
 Límites: prueba de coordenadas Roadway en estas poses y payloads, no LOD Visual,
 huella completa de otras capas, exposición, tangentes de accesos, colisión,
 conducción, agua, navegación, rendimiento o cierre de los nueve rechazos humanos.
+
+Resultado12-11: preparación e integración completadas,9tests/linterPASS y
+Claude integrado. Copias/backups/58ficheros MATCH. FIFO600.189s sin admisión,
+active_run_exists por6672d217 ajeno; run_id propio null, solicitud retirada.
+Nativo pendiente, sin captura ni aceptación de marco. Contrato preparado
+86e3c88c; no repetir preparación, extracción o build. Reanudar la solicitud
+cuando cambie la disponibilidad, manteniendo un único intento nativo.
