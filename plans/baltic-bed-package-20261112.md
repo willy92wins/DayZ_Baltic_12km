@@ -44,3 +44,18 @@ Presupuesto fijado:300s iniciales agregados,60s máximo FileBank,1GiBRSS,
 256MiB producto;1review180s,integración180s. No reejecutar FileBank si hay
 producto guardado consumible. Recibos parciales y fuentes intactas.
 CeroCUA y no gestionar procesos DayZ ajenos.
+
+## Paquete corregido Q11 verificado, 12-11-2026
+
+CORRECTED_BED_PBO_VERIFIED: ocho entradas sustituidas y las otras194 idénticas,
+202 entradas totales; config, prefix/product conservados. PBO17677596B,
+SHA3fdd6297bd2da354d07ca088a6ffcaf9290490704f785329fd9a13a10311ab83.
+Once backups verificados, lector independiente de tabla/payload/pie y dominio
+exacto candidato/control.18tests y Claude SOUND-with-fixes integrado; recibo
+consumed-r1 b335a2bc. R0 2,469/300s e integración0,719/180s;16procesos retirados.
+No se repitió FileBank tras revisión. El observador liga comando/carpeta nueva,
+no captura hash del artefacto al EXIT; contenido verificado independientemente.
+Evidencia bed-package-20261112; plan plans/baltic-bed-package-20261112.md.
+Siguiente: incorporar ocho piezas a la escena SOURCE y medir caps/huella vial
+completa; Q03/Q05/Q08 y motor abiertos. Paquete aislado, sin despliegue ni WRP
+nuevo; nueve rechazos humanos/C1 abiertos. CeroCUA/run/lease/cola propios.
