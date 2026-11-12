@@ -49,8 +49,10 @@ otro modelo durante esta unidad.
    quads con ambas diagonales. Roadway se registra aparte y no tapa Visual.
    Terreno continuo de todas las celdas atravesadas, ambas diagonales; mar
    nominal y aguaVisual separadas. No certificar agua dinámica/volumen.
-4. Productor con predicado decimal de segmento/triángulo; consumidor racional
-   con plano y semiespacios independiente. Identidades, dominio y contactos
+4. Productor con plano y semiespacios racionales; consumidor con
+   Moller–Trumbore racional y clip2D para coplanaridad, independiente.
+   Enmienda previa a implementar: usar dos algoritmos exactos evita convertir
+   el redondeo de un contacto en epsilon de visibilidad. Identidades, dominio y contactos
    completos. Fronteras/coplananidad/cara degenerada potencial no se descartan
    por epsilon. La cara destino sólo se exime en su endpoint: un solape abierto
    de la propia cara también bloquea. Ojo dentro de caja conservadora de un
@@ -75,3 +77,20 @@ Presupuesto previo:900s iniciales agregados,300s/fase,1GiBRSS,512MiBproducto;
 una revisión Claude180s e integración240s. Un producto; consumidor puede
 recuperar evidencia guardada dentro del mismo presupuesto. No repetir
 productores consumidos, despliegue, DayZ, cámara ni Computer Use.
+
+## Recuperación estructural tras timeout [DESIGN, 12-11]
+
+La integración inicial agotó240,126s:40testsPASS y dos marcos calculados,
+sin recibo final. Se conserva INCONCLUSIVE; no se amplía ese presupuesto.
+La rama escalar de `placed_all` recorre todas las caras de61instancias para
+reconstruir un pool completo aunque los controles nuevos sólo consumen agua.
+Se sustituye para estos controles por `review_water_pool`: transforma arrays,
+comprueba TODOS los vértices reales contra bounds, pero triangula sólo agua
+Visual. Los predicados laterales del producto/consumidor original no se repiten.
+Contrapruebas: transformación analítica cuatro marcos; mutante de bounds en
+cara sólida y Roadway; quad de agua conserva ambas diagonales; pool vacío.
+Se verifica el backup suplementario ya escrito, sin duplicarlo, y cada marco
+guarda su resultado antes del siguiente. Una sola recuperación180s total,
+1GiBRSS/512MiBproducto; éxito exige42tests,128controles y figura. Fallo =>
+se conserva la unidad inconclusa y se continúa con la sonda nativa de alturas.
+La revisión Claude ya realizada gobierna los hallazgos; sin segunda ronda.
