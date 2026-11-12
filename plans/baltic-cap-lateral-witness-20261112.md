@@ -94,3 +94,23 @@ guarda su resultado antes del siguiente. Una sola recuperación180s total,
 1GiBRSS/512MiBproducto; éxito exige42tests,128controles y figura. Fallo =>
 se conserva la unidad inconclusa y se continúa con la sonda nativa de alturas.
 La revisión Claude ya realizada gobierna los hallazgos; sin segunda ronda.
+
+## Rayos laterales y alturas nativas, 12-11-2026
+
+CAP_LATERAL_REVIEW_INTEGRATED, consumidor11004cc2:32rayos/128casos/61instancias.
+Kit118 conserva5y6testigos en4marcos, con margenSOURCE8,3/1,2mm frente a ambas
+diagonales; cont65 era inconcluso por diagonal alternativa.42tests/Claude
+integrado. Timeout240,126s conservado; recuperación estructural19,719/180s.
+
+NATIVE_TERRAIN_SAMPLE_FAMILY_VERIFIED, consumidora464c625:933puntos/140celdas,
+dos pasadas. NW_SE único global, máximo0,137221mm;197esquinas0,000954mm.
+118celdas únicas,22ambiguas conservadas. NE_SW hasta1,506167m;bilineal0,753084m.
+17tests/Claude integrado;33procesos por unidad retirados. Run37b72679 cerrado
+ordenadamente/release/selfnone. Sólo servidor; ceroCUA. Espera substring agotó
+60s; captura completa parseada antes/después del cierre, sin repetir motor.
+
+Siguiente plans/baltic-cap-terrain-binding-20261112.md: consumir128casos
+guardados con las familias compatibles por celda, sin descartar22ambiguas ni
+los4marcosVisual. Todavía sin otro ajuste ni despliegue del candidato3fdd6297.
+La medición SurfaceY no acredita toda la función/render. Q03/Q05/Q08/Q11,
+accesos/física/nueve rechazos/C1 siguen abiertos. Sin run/lease/cola propios.
