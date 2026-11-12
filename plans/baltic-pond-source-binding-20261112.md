@@ -46,3 +46,21 @@ PASS `POND_SOURCE_SURFACES_BOUND`: cobertura10264/5220/710918porcapa y errores
 <=1mm contra la fuente independiente, familia fuente identificada. No prueba
 LOD nativo, altura física del agua, marea/ola,201pilotos de arroyos, exposición,
 paso por accesos o reparación del mapa. Q03/Q05 y los nueve rechazos siguen abiertos.
+
+
+## Agua p31 ligada a la fuente, 12-11-2026
+
+POND_SOURCE_SURFACES_BOUND: 5.220 modelos, 10.264 instancias y 710.918 caras
+por capa. Las 355.459 celdas tienen ambas mitades exactamente una vez en Visual
+y Roadway; cero omisiones, duplicados o caras fuera. Familia fuente raw única;
+rotaciones identidad, row/column equivalentes. Error máximo Visual 8,6613e-7 m
+y Roadway 7,6741e-7 m frente al footprint autoral, tolerancia previa de 1 mm.
+8 tests PASS; Claude SOUND en 56,265 s, sin cambios materiales. R0 falló en tests
+antes de datos; product-r0 se produjo con source-r1. R0 + R1: 184,907/300 s,
+fases bajo 180 s/1 GiB, procesos retirados. Backup SHA de footprint 171.799.571 B
+y seis entradas intactas. Plan: plans/baltic-pond-source-binding-20261112.md.
+Evidencia: E:/DayZ-Baltic-Build/baltic-resume-20261111/pond-surfaces-20261112.
+No acepta agua física, marco nativo, exposición, 201 pilotos de arroyos, huellas
+viales o accesos. La sonda de 28 puentes sigue pendiente por el mismo run ajeno.
+El censo de 770 contactos es SOURCE Visual nominal, no 770 puentes. Mapa, nueve
+rechazos humanos y C1 abiertos; cero CUA, sin procesos o lease propios.
