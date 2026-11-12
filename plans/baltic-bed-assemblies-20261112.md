@@ -64,3 +64,22 @@ integración600s agregados. DEBUG_PROCESS, snapshots exclusivos, backups SHA
 antes de derivar; grandes entradas reutilizan copias inmutables verificadas.
 No ampliar presupuestos ni relanzar productos consumidos; preservar parciales.
 CeroCUA/juego/PBO/WRP, fuentes intactas, sin tocar la sesión DayZ ajena.
+
+
+## Cont65 y kit118 completos medidos, 12-11-2026
+
+ASSEMBLED_BED_BOUNDARY_AND_SOURCE_SEGMENTS_VERIFIED: cont65/kit118 completos,
+9/26piezas,8816/24244caras bed,308/714aristas exteriores,304/950juntas entre
+piezas. 14/1aristas positivas y25/2testigos;17/2libres bajo4hipótesis SOURCE.
+Cont65 tiene18libres en row y17en column; no escoger la pose favorable.
+B−H máximo0,120012918/0,044270951m. Perímetros y perfiles exactos consumidos;
+oclusión Visual, no Roadway física ni área expuesta completa. Junta=XYZ exacto.
+Proximidad suplementaria no prueba ausencia de T-junctions/costuras aproximadas.
+14tests PASS; Claude SOUND-with-fixes integrado. R0 137,859/1800s,
+integración52,516/600s;RSS880.340.992B,33procesos retirados.58/84entradas con
+backup SHA,fuentes intactas. Productos c1bf490b/672fdc16;consumed-r1 b4530359/
+8e9cf6cb,figura inspeccionada. Plan plans/baltic-bed-assemblies-20261112.md.
+Q11 ya dispone de ambas mediciones: verificar autor y plantear delta protegido
+de bordes, sin rebajar juntas ni cambiar agua. No mapa reparado/aceptado.
+Q03/Q05/Q08 efectivo,28puentes nativos,9humanos/C1 siguen abiertos.
+CeroCUA/push/run/lease/cola propios; DayZ ocupado por sesión ajena.
