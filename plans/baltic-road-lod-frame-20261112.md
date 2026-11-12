@@ -39,3 +39,23 @@ E:/DayZ-Baltic-Build/baltic-resume-20261111/runtime-lod-20261112.
 R2 offline:8tests/linter PASS, Claude SOUND-with-fixes integrado. Despliegue
 verificado14b90c6f. Tres esperas sin arranque por caja ajena, ultima perdida de
 ventana antes del lanzamiento. Nueva FIFO pendiente; no runtime propio aun.
+
+
+## Marco Roadway y Q05C completados, 12-11
+
+ROADWAY_NATIVE_FRAME_VERIFIED: raw_row,26vertices/3modelos, otras3hipotesis
+rechazadas. Run38d2af2d cerrado ordenadamente y lease liberada; hashes del
+despliegue exactos. Captura completa y consumidor en runtime-lod-20261112/runtime.
+No acepta otrosmodelos,render,superficies fisicas,conduccion ni accesos. La pareja
+previa de superficies sigue inconclusa. CeroCUA; sin run/lease propio pendiente.
+
+Q05C SOURCE_AXIS_CLEARANCE_MEASURED:8ejes/59registros, CAP_START B-H
+[-0.122174,+0.012307]m, BODY[+0.012307,+0.058336]m. Claude SOUND-with-fixes
+integrado con pertenencia racional de extremos al triangulo, mutante de diagonal
+y limites de orientacion/cobertura.8tests PASS;R1 0.875s,datos numericos identicos
+aR0. Fallo conservador de franjaGEOS deunaULP documentado, no forzado aPASS.
+Fuente ALREADY_WORLD_UNCERTIFIED; ejes no equivalen a anchura ni huella fisica.
+Plan: plans/baltic-kit118-axis-clearance-20261112.md; evidencia axis-clearance-20261112.
+
+Siguiente: Q03/Q05, fuente/pose/huella completa de capas y ambos accesos; no
+repetir las sondas consumidas. Nueve rechazos humanos yC1 siguen abiertos.
