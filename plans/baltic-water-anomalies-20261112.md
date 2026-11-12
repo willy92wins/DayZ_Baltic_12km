@@ -49,3 +49,23 @@ PASS WATER_ANOMALIES_SOURCE_ADJUDICATED exige cobertura 65/5/4/2, enlace a
 ambos lados y acuerdo numérico independiente. Clasificación inconclusa se
 conserva como tal; no fuerza PASS de agua. Q08 global, Q03/Q05, nueve rechazos
 humanos y C1 siguen abiertos. Cero geometría modificada, build, motor o CUA.
+
+
+## Anomalías de agua adjudicadas en SOURCE, 12-11-2026
+
+WATER_ANOMALIES_SOURCE_ADJUDICATED. Los65saltos guardados son pond/mar nominal
+con H sobre ambos en el corte (mínimo0,116001077m); no son65roturas sumergidas.
+Las5discontinuidades de orilla abren contacto Visual sobre divisorias secas de
+los planos base, con desnivel en el tramo común de3,244 a59,533mm. La fórmula
+local reproduce10extremos; identidad del ejecutable histórico no acreditada.
+4caras H==W entre107.641censadas;2segmentos exactamente nulos, sin eliminarlos.
+11tests PASS; Claude SOUND-with-fixes77,390s, tres hallazgos integrados.
+R0 5,844/180s; integraciónR1+R2 5,156/120s. R1falló en la fronteraJSON de la
+nueva fixture antes de consumir datos; R2PASS. ProductoR0 conservado f4f75e2b.
+BackupSHA de7entradas; fuentes intactas y procesos retirados. Perfiles inspeccionados.
+Plan: plans/baltic-water-anomalies-20261112.md. Evidencia:
+E:/DayZ-Baltic-Build/baltic-resume-20261111/water-anomalies-20261112.
+Q08 global requiere referente por cuerpo/clase/anchura/receptor/topología;
+no soldar ni corregir campos sin medir ese delta. No agua física, exposición,
+volumen, paso vial o reparación aceptados. Q03/Q05, nueve humanos y C1 abiertos.
+Sonda nativa28puentes pendiente por el mismo run ajeno; ceroCUA/push/run/lease propios.
