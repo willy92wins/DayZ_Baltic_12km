@@ -61,3 +61,24 @@ AddonBuilder/vanilla/DayZDiag presentes; Mods junction a !Workshop correcto.
 No se cambia la skill ni la instalación. Referencia py3d: Point1799–1805,
 Face1860–1881, LOD2752–2815, P3D3007–3022; consumidor no usa save/validate
 como prueba de geometría ni pretende verificación vanilla/in-game.
+
+
+## Candidato Q11 de bordes corregido, 12-11-2026
+
+BED_BOUNDARY_CORRECTION_MLOD_VERIFIED:26vértices/8MLOD aislados; descenso
+máximo0,150390625m.15aristas objetivo<=−0,03m y1022exteriores<=0;1254juntas
+conservan continuidad. MáximoB−H cont65−0,003068098m/kit118−0,000540105m.
+Visual/Roadway/63prismas consistentes,espesor/volumen orientado conservado;
+1746normales originales reproducidas exactas enfloat32.0contactos posicionales
+no-bed o unionesT en35pilotos;no es prueba mundial de costuras/agua física.
+Memorybbox de8modelos intacta. Agua,terreno,XZ,UV,materiales,tags/masa intactos.
+17tests/Claude SOUND-with-fixes integrado. R0 46,390/1200s; integración53,688/600s.
+RSS379314176B,21procesos retirados.35MLOD495255565B respaldados previamente;
+78entradas:75copias,3referencias congeladas. R1detectó cambio de test activo;
+R2sólo-tests estable, kernels de consumidores exactos; no repetir productos.
+Producto72b0e642,consumed-r1 a60e0e8c. Figura inspeccionada. Evidencia:
+bed-correction-20261112;plan plans/baltic-bed-correction-20261112.md.
+Falta paridad compilada/centro-pose,exposición completa/caps contra carretera,
+Q05huellas/accesos,Q08efectivo y pruebas nativas. Sin despliegue/aceptación
+humana;9rechazos/C1 abiertos. DayZ sigue ocupado por run ajeno6672d217.
+CeroCUA/push/run/lease/cola propios;fuentes intactas.
