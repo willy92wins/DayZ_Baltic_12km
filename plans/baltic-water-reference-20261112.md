@@ -87,3 +87,24 @@ fluviales sin id/osm_id/body. No se infiere una asociación espacial alternativa
 `design_water_v3.py:174–178` crea los ríos poligonales sin clave de perfil.
 Shapely base.py:391 representative_point sólo propone testigo: Fraction lo
 certifica de manera independiente. No se cambia el grafo ni regenera R0.
+
+
+## Referente de agua ligado al diseño base, 12-11-2026
+
+WATER_REFERENCE_BASE_AND_LOCAL_PROJECTION_VERIFIED: 761 elementos, 921 partes,
+cinco ventanas SOURCE; catálogo previo al borde/deltas posteriores. Los 668
+componentes del referente dependen de GEOS compartido, no son topología global
+actual. Intervalos de las cinco aristas comprobados con Fraction.
+Los estanques way/43059838 y way/43059839 ya se solapan 16,160265 m² en el
+diseño base; testigos racionales a >1,4 m de sus bordes y dos enlaces SOURCE
+robustos. No atribuir una unión nueva a su discontinuidad. Las otras cuatro
+aristas cruzan Шелонь, sin ID explícito de perfil; no inventar receptor/nivel.
+114 perfiles contabilizados: 77 seleccionados, 37 excluidos por tier, cero
+huérfanos/duplicados. 13 tests PASS y Claude SOUND-with-fixes integrado.
+R0 17,719/240 s; integración 17,469/120 s; backup SHA de siete entradas,
+fuentes intactas, procesos retirados. Producto e8bd5267 conservado.
+Plan: plans/baltic-water-reference-20261112.md. Evidencia: water-reference-20261112
+bajo E:/DayZ-Baltic-Build/baltic-resume-20261111; consumed-r1 y contact-proof-r1.
+Figura final views-r1/reference-context.png inspeccionada. Cero CUA o cambios
+de mapa. Q03/Q05, referente efectivo global y reparación siguen abiertos.
+Sonda28puentes pendiente por el mismo run ajeno; sin run/lease/cola propios.
