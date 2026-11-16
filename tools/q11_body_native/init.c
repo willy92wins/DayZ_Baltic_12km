@@ -455,24 +455,29 @@ class BalticQ11BodyMission : MissionServer
         {
             return;
         }
-        QProbe();
-        if (m_QDone)
+        int batch;
+        for (batch = 0; batch < 16; batch++)
         {
+            QProbe();
+            if (m_QDone)
+            {
+                return;
+            }
+            m_QProbeIndex++;
+            if (m_QProbeIndex != 1568)
+            {
+                continue;
+            }
+            if (m_QProbePass == 0)
+            {
+                m_QPrevious = GetGame().GetTime();
+                m_QProbePass = 1;
+                m_QProbeIndex = 0;
+                return;
+            }
+            QSave("CAPTURED", "");
             return;
         }
-        m_QProbeIndex++;
-        if (m_QProbeIndex != 1568)
-        {
-            return;
-        }
-        if (m_QProbePass == 0)
-        {
-            m_QPrevious = GetGame().GetTime();
-            m_QProbePass = 1;
-            m_QProbeIndex = 0;
-            return;
-        }
-        QSave("CAPTURED", "");
     }
 }
 ;

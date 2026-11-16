@@ -47,6 +47,11 @@ def source():
         if text.count(old) != count:
             raise ValueError('DELTA_COUNT:' + old)
         text = text.replace(old, new)
+    # Bounded batching removes the one-probe-per-tick dependency, not the deadline.
+    begin=text.index('        QProbe();',text.index('    override void OnUpdate'))
+    end=text.index('        QSave("CAPTURED", "");',begin)+len('        QSave("CAPTURED", "");')
+    block=text[begin:end]
+    text=text[:begin]+'        int batch;\n        for (batch = 0; batch < 16; batch++)\n        {\n'+''.join('    '+line+'\n' for line in block.splitlines()).replace('                return;\n            }\n            if (m_QProbePass == 0)','                continue;\n            }\n            if (m_QProbePass == 0)')+'            return;\n        }'+text[end:]
     return text
 
 
