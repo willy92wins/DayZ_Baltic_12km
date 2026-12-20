@@ -1,0 +1,51 @@
+:root{color-scheme:light;--tinta:#203630;--fondo:#f4f2eb;--oxido:#a74320;--gris:#516258;--linea:#cecfc3;--claro:#fffef9}
+*{box-sizing:border-box}
+body{margin:0;color:var(--tinta);background:var(--fondo);font:17px/1.53 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+a,button{color:inherit;text-underline-offset:4px}a:hover{color:var(--oxido)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #e99731;outline-offset:3px}
+main,.barra,footer{max-width:1392px;padding:0 clamp(18px,4.4vw,70px);margin:auto}
+header{background:#193b34;color:var(--claro);padding-block:15px}
+.barra,.pistas,nav,.leyenda,.pie{display:flex;align-items:center;gap:12px 30px;flex-wrap:wrap}
+.barra{justify-content:space-between}
+.barra a{text-decoration:none;color:#fcf9ef}
+.barra a:hover{text-decoration:underline}
+.marca{font-weight:730;font-size:19px;letter-spacing:3.3px}.marca svg{width:24px;vertical-align:-2px;margin-right:9px}
+nav{font-size:15px}
+nav a span{color:#c1d9c8;margin-right:5px}
+.intro{padding:clamp(34px,4.4vw,63px) 0 34px;border-bottom:1px solid var(--tinta)}
+.mini{font-size:12px;line-height:1.55;display:block;text-transform:uppercase;letter-spacing:1.8px;font-weight:720;color:#526960}
+h1,h2,h3,p,figure,dl{margin:0}
+h1,h2,h3{font-family:Georgia,serif;font-weight:400;line-height:1.06;letter-spacing:-.03em}
+h1{font-size:clamp(38px,5.3vw,77px);margin:9px 0 15px}
+.intro p{max-width:820px;color:var(--gris);font-size:clamp(16px,1.35vw,19px)}
+section{padding:30px 0 40px;scroll-margin-top:6px;border-bottom:1px solid var(--tinta)}
+.zona{display:grid;grid-template-columns:1fr 1.15fr;align-items:end;gap:16px;margin-bottom:24px}
+h2{font-size:clamp(36px,4.4vw,58px);margin-top:5px}
+.zona p{max-width:610px;color:var(--gris)}
+.mini em{font-style:normal;color:var(--oxido);margin-right:10px}
+.fotos{display:grid;grid-template-columns:1fr 1fr;gap:24px 20px}
+figure a{display:block;position:relative;cursor:zoom-in;background:#d6d9cd}
+figure img{display:block;width:100%;height:auto;object-fit:contain}
+figure a::after{content:"↗";position:absolute;bottom:10px;right:10px;display:grid;place-items:center;width:34px;height:34px;border-radius:20px;background:#172d25d1;color:white;font-size:20px}
+figure a:hover::after{background:#a74421}
+figcaption{padding:10px 0 0;display:grid;grid-template-columns:31px 1fr;gap:10px;color:var(--gris);font-size:15px}
+figcaption b{font:600 14px/1.6 Consolas,monospace;color:#984019}
+figcaption strong{display:block;font-weight:625;color:var(--tinta);font-size:17px;margin-bottom:1px}
+.paso{display:grid;grid-template-columns:minmax(320px,.9fr) 1fr;gap:clamp(22px,5vw,68px);align-items:center;margin-top:30px;padding:24px clamp(16px,2.1vw,30px);background:#e8e9df;border-top:1px solid var(--linea)}
+.paso img{display:block;width:100%;height:auto;border:1px solid #c9cbbf}
+.paso h3{font-size:clamp(27px,2.7vw,40px);margin:8px 0 18px}
+.leyenda{font-size:14px;color:#42554f;gap:6px 21px;margin-top:6px}
+.leyenda i{display:inline-block;width:19px;background:#08735b;height:4px;vertical-align:3px;margin-right:7px}.leyenda span+span i{height:11px;width:11px;vertical-align:0;background:#d88838}
+dl{margin-bottom:18px}dl div{display:flex;gap:10px;justify-content:space-between;border-top:1px solid #cacdbf;padding:9px 0}dd{font-weight:650;margin:0;text-align:right}
+.paso p,footer{font-size:15px;line-height:1.58;color:#45574e}
+footer{padding-block:22px 42px}.pie{justify-content:space-between;align-items:baseline;margin-top:10px}.pie small{font-size:13px}
+dialog{background:#101b19;color:white;border:0;padding:0;margin:auto;max-height:99dvh;max-width:98vw;width:fit-content}
+dialog::backdrop{background:#05110ff0}
+dialog img{max-width:97vw;display:block;width:auto;height:auto;max-height:78dvh;object-fit:contain;margin:auto}
+dialog .pie{padding:10px 13px 15px;margin-top:0;align-items:center;gap:12px}dialog button{background:#183c34;border:1px solid #5b7d72;border-radius:4px;padding:6px 14px;min-width:42px}
+dialog button:hover{background:#285b4f}
+dialog .pistas{gap:7px}dialog p{font-size:16px}
+body:has(dialog[open]){overflow:hidden}
+@media(max-width:770px){.zona,.fotos,.paso{grid-template-columns:1fr}.zona{gap:12px;margin-bottom:18px}nav{gap:8px 18px}.intro{padding-bottom:25px}section{padding:24px 0}.paso{padding:13px;font-size:15px}.paso h3{margin:4px 0 14px}.leyenda{font-size:13px;gap:12px}dialog .pie{flex-direction:column;align-items:flex-start}dialog img{max-height:67dvh}.pie{gap:7px}.barra{gap:5px 25px}body{font-size:16px}}
+@media print{dialog,nav,figure a::after,footer a{display:none}section{break-before:page}.paso{break-inside:avoid}.fotos{grid-template-columns:1fr 1fr}}
