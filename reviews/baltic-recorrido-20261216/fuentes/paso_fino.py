@@ -1,0 +1,39 @@
+from arenales3 import *
+from brotes import brotes
+def canto(i,t,water,h,p):
+ rng=np.random.default_rng(i)
+ # La grava descansa en prismas con el mismo contorno que se pisa. Interrumpirla con matojos solo en seco.
+ q=np.einsum('ij,ijk->ik',rng.dirichlet(np.ones(3),len(t)),t)
+ x,y,z=q.T;lecho=suelo1(q[:,::2]);altura=lamina(water,q[:,::2])
+ f=np.sin(x*.71+z*.51)-.57*np.sin(z*.91-x*.46)+np.sin(z*.63+.52*x)
+ sel=(y>lecho-.005)&(altura<y-.032)&(f>-.29)
+ arr=q[sel].copy();rng.shuffle(arr)
+ return brotes(h,p,arr[:355],i)
+def fabricar(out,src,exclude=()):
+ G[:]=np.load(D/'ribazos/relieve.npy')
+ if not (out/'project').exists():preparo(out)
+ info={};reg=capa('fijos')
+ spec=names+mdw['terreno']['catalogo']
+ for i,(x,z,r,n) in sitios.items():
+  if i in exclude:continue
+  top=np.load(src/(str(i)+'.npy'))
+  if not len(top):continue
+  assert np.allclose(pose(i)[:3],np.eye(3)) and i not in registro
+  assert np.sum(reg['model']==spec.index(model(i)))==1
+  p=pose(i)[3];a=original(i);w=a['vista'];water=a['agua']
+  assert len(w)>0 and len(water)>0 and not len(a['grava']) and not len(a['gravaV'])
+  assert not odol(i).lods[1].faces and len(odol(i).lods)==4
+  m=blank(True);h,geo,me,rd=m.lods
+  h.properties.update(odol(i).lods[0].named_properties)
+  tria(h,top,p,bed,scale=3.41);tria(h,w,p,pooltex,poolmat,16.)
+  tria(rd,top,p,st31.BED_ROAD);tria(rd,water,p,st31.WATER_ROAD)
+  soil=suelo1(top[:,:,::2].reshape(-1,2)).reshape(-1,3)
+  dep=np.maximum(.42,np.max(top[:,:,1]-soil,axis=1)+.14)
+  for j,face in enumerate(top):st31.add_prism(geo,face-p,j+1,depth=dep[j])
+  brush=canto(i,top,zonaT('vista',x,z,r+9),h,p)
+  vertices(h,[points(geo).min(0),points(geo).max(0)])
+  setbounds(h,np.zeros(3));couple(m)
+  print(i,len(top),brush,round(float(dep.max()),2),flush=True)
+  info[i]=save_model(out,i,m,path=model(i),world_space=True,cauce=n,matas=brush,caras_grava=len(top))
+ finish(out,info)
+if __name__=='__main__':fabricar(D/sys.argv[1],D/sys.argv[2],list(map(int,sys.argv[3:])))
