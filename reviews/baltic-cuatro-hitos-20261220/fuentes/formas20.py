@@ -4,6 +4,8 @@ PRO=Z/'modelos'
 RUT=read(EV/'origen5.json')['modelos'].copy()
 RUT.update({k:'dz/structures/'+m+'.p3d' for k,m in zip(['Land_Castle_Wall1_End1','Land_Castle_Wall1_End2','Land_Wreck_Uaz','StaticObj_Wall_Fen2_6','StaticObj_Misc_ConcreteBlock2','StaticObj_Misc_BagFence_3m','StaticObj_Lamp_Ind'],['specific/castles/castle_wall1_end1','specific/castles/castle_wall1_end2','wrecks/vehicles/wreck_uaz','walls/wall_fen2_6','military/misc/misc_concreteblock2','military/misc/misc_bagfence_3m','industrial/misc/lamp_ind'])})
 import csv
+from lotes20 import via,ORIG,ESTATICOS
+if ORIG.is_file():RUT.update(read(ORIG)['modelos'])
 with (EV/'montaje-narva.csv').open(encoding='utf-8-sig',newline='')as f:
  NV=list(csv.DictReader(f,delimiter=';'))
  assert [int(r['Ref'])for r in NV]==list(range(1,22))
@@ -18,12 +20,14 @@ def ruta(n):
  if n.endswith('.p3d'):return n
  if '/'in n:return 'dz/structures/'+n+'.p3d'
  raise KeyError(n)
-LOTE=os.environ.get('BALTIC_4_PIEZAS','piezas05')
+LOTE=os.environ.get('BALTIC_4_PIEZAS','piezas07')
 HITOS='dayz_baltic_12km_dev/tb/narva_trial/hitos20/'
 def path(n):
  q=ruta(n)
  if q.startswith(HITOS):return Z/LOTE/'native/output'/Path(q).name
- return (DZ if q.startswith('dz/')else PRO)/q
+ if q.startswith('dz/'):return DZ/q
+ if (q.startswith('mga_ctc/')or q.split('/')[0]in ESTATICOS)and ORIG.is_file():return via(q)
+ return PRO/q
 def xyz(v):return (v.x,v.y,v.z)
 def mat(a=0,b=0,c=0):
  u,v,w=np.radians([a,b,c])
@@ -35,8 +39,8 @@ def caras(l):
   a=t.vertex_indices
   for i in range(2,len(a)):yield (a[0],a[i-1],a[i])
 class Forma:
- def __init__(self,n):
-  self.n=n;self.r=ruta(n);b=path(n).read_bytes();self.sha=code(b)
+ def __init__(self,n,raw=None):
+  self.n=n;self.r=ruta(n);b=path(n).read_bytes() if raw is None else raw;self.sha=code(b)
   m=od.ODOL.from_bytes(b,strict=True);assert not m.lod_errors
   self.c=np.array(xyz(m.model_info.bounding_center))
   self.auto=m.model_info.auto_center;self.icon=m.model_info.map_type
