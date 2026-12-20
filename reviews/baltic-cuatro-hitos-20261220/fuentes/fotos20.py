@@ -1,6 +1,31 @@
 """Encuadres a altura del personaje. Solo visita visual, sin cambios de control, tráfico ni IA."""
 from pasos20 import *
 from fronda20 import ocupar
+from sembrar20 import PLAN6
+from puestos20 import DIEZ
+def oficios():
+ # Cámara y blanco, en el sistema local de cada objeto. El eje -Z da al visitante.
+ cuadro=[
+ ('El pez de vidrio de Bolshaya Vruda',(-4.37,-7.41),(0.,-.25,1.32)),
+ ('El último periódico de Moskovski',(1.40,-5.70),(.12,-.32,1.48)),
+ ('La báscula del lago de Gdov',(-1.07,-2.16),(.0,-.12,.66)),
+ ('El hospital de boyas de Ust-Luga',(3.76,-3.17),(.4,-.17,1.04)),
+ ('El turno de noche de Mgá',(-2.39,-5.37),(-.32,-.22,1.23)),
+ ('El cine de verano en Begunitsy',(1.16,-3.61),(.01,-.11,1.31)),
+ ('Los buzones de Sestroretsk',(1.68,-3.78),(0.,0.,1.02)),
+ ('El semáforo de Narva-Jõesuu',(-2.55,-6.61),(-.06,.02,2.52)),
+ ('Los vestidores de Sillamäe',(-3.89,-6.11),(-.14,-.38,1.12)),
+ ('La última recogida en Tosno',(-.78,-3.11),(.73,0.,.66)),
+ ('Las golondrinas de Gátchina',(4.37,-5.34),(.24,.22,.59)),
+ ('El cambio de turno en Slantsy',(.49,-4.82),(-.18,-.21,1.26)),
+ ('La libreta del humedal de Mshinskoye',(-.21,-2.47),(-.16,-.17,.92)),
+ ('Los resineros de Liubochazhie',(.92,-2.38),(.29,-.23,.56)),
+ ('El lavadero del Saba',(-1.92,-3.13),(.03,.06,.75)),
+ ('El restaurador de Nóvgorod',(2.11,-3.89),(.0,-.15,1.28))]
+ sitios=PLAN6+[(l,0.,0.,0.)for l in DIEZ.values()]
+ for (l,x,z,g),(t,u,b)in zip(sitios,cuadro,strict=True):
+  a=giro(g);v=np.array([x,z])
+  yield l,t,tuple(u@a+v),(*tuple(b[:2]@a+v),b[2]),1.26
 def miradores():
  return [
  (K,'La aduana y las vallas antes del puente',(-3.76,-38.22),(-1.9,-12.1,2.38),1.2),
@@ -15,7 +40,7 @@ def miradores():
  (M,'Edificio de señales de Mgá',(.12,-13.75),(0.,-5.85,3.54),1.1),
  (M,'El control de circulación y las dos vías',(-19.64,29.3),(0.,4.7,6.5),1.05),
  (M,'La salida de Mgá hacia las vías',(9.78,10.36),(8.07,5.62,1.02),1.),
- (M,'Desde el nivel de los operadores',(6.56,4.36),(-5.85,4.93,8.18),7.06),
+ (M,'El cuadro de circulación de Baltic',(-6.34,4.64),(-14.82,-1.84,6.48),7.06),
  (G,'El patio del ahumadero',(10.58,-2.14),(1.,-1.42,1.57),1.25),
  (G,'Del secadero a la entrada',(4.92,-7.95),(-1.5,-2.79,1.67),1.25),
  (G,'Los pescados en el interior',(2.29,-2.78),(-.82,.91,2.03),1.1),
@@ -29,7 +54,7 @@ def miradores():
  (EST,'Control de pasaportes, puesto 02',(-.754,-2.16),(-3.68,1.49,1.77),1.35),
  (EST,'El patio del carro de equipajes',(-9.742,5.67),(-5.21,1.42,1.45),1.25),
  (OES,'La salida hacia Ivangórod con el control a un lado',(-10.976,13.317),(-10.34,-10.28,1.93),1.3),
- (EST,'Regreso al puente por el acceso de la torre',(19.471,-10.51),(6.627,-.063,3.62),1.3)]
+ (EST,'Regreso al puente por el acceso de la torre',(19.471,-10.51),(6.627,-.063,3.62),1.3)]+list(oficios())
 @lru_cache(None)
 def verde(l):
  puntos=[];huecos=[]
