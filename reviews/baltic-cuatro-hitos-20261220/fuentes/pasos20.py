@@ -2,7 +2,7 @@ from cuatro import *
 import pasos_k as pkc
 from barrio20 import *
 from PIL import Image,ImageDraw,ImageFont
-DIR=Z/os.environ.get('BALTIC_SECTOR','terrenos04')
+DIR=Z/os.environ.get('BALTIC_SECTOR','terrenos05')
 RE=read(DIR/'registro.json')
 @lru_cache(None)
 def suelo_final():

@@ -78,6 +78,7 @@ def inventario(k,t):
  filas=filas[sh.contains_xy(um,filas['matrix'][:,9],filas['matrix'][:,11])]
  rr=[r for r in filas if r['model']in GR]
  dif=alturas()[0]
+ if not rr:return {},{},{},[ed,an,pas,net,pro]
  pos=np.array([raiz(r)[::2]for r in rr])
  cerca=sh.contains_xy(pro.buffer(18.),*pos.T)|(abs(cot(pos,dif)-cot(pos))>1.e-6)
  vivos={};mot={};ajustes={}

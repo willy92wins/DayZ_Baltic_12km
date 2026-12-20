@@ -1,4 +1,5 @@
 from anden20 import *
+from anden_frontera import rodillos,equipajes
 from aligerar import interiores_ocultos
 from anexos_k import par
 from material_k import COLORES
@@ -30,7 +31,7 @@ def bordes(m,k):
  l=SIT[k]
  for j in range(len(CAMINOS[k])):
   a,u,t,w=senda(k,j,[.58,.91,1.42,2.38][m.lod-1])
-  seed='MGSAVK'.index(k)*.531+j*.21
+  seed='MGSAVKWE'.index(k)*.531+j*.21
   e=1+.069*np.cos(t*1.14+seed)+.066*np.sin(t*.622+seed)
   # Terminar con dos pequeños abanicos de grava sobre terreno, lejos de las fachadas.
   e*=.36+.64*alisar(np.minimum(t,t[-1]-t)/(1.31*w))
@@ -38,6 +39,9 @@ def bordes(m,k):
   p=a[:,None,:]+u[:,None,:]*d[None,:,None]*e[:,None,None]*w
   b=suelo(l,p)-l.y
   b+=.012+j*.0038
+  if k in 'WE':
+   from plata20 import via
+   b-=.087*(1.-alisar(sh.distance(via(k),sh.points(p))/.71))
   if k=='S' and j==1:
    b=np.where(b+l.y<1.46,b-.06,b)
   q=np.concatenate([p,b[:,:,None]],-1)
@@ -50,11 +54,11 @@ def bordes(m,k):
      v=f[tri]
      if abs(np.linalg.det(v[1:,:2]-v[0,:2]))<.0001:continue
      Mesh.face(m,v,'camino',UP,r[tri])
-PIEZAS20={'S':'blc_ladoga_boatyard','M':'blc_mga_signals','A':'blc_koporie_platform','V':'blc_koporie_houses','K':'blc_koporie_court','G':'blc_gdov_yard'}
+PIEZAS20={'W':'blc_narva_customs','E':'blc_ivangorod_yard','S':'blc_ladoga_boatyard','M':'blc_mga_signals','A':'blc_koporie_platform','V':'blc_koporie_houses','K':'blc_koporie_court','G':'blc_gdov_yard'}
 CENTROS20={n:np.zeros(3)for n in PIEZAS20}
 def construir(k,i):
  m=Villa(i,'K01')
- {'S':nave,'M':mga,'A':estacion,'V':aldea,'G':gdov,'K':lienzo}[k](m)
+ {'S':nave,'M':mga,'A':estacion,'V':aldea,'G':gdov,'K':lienzo,'W':rodillos,'E':equipajes}[k](m)
  bordes(m,k)
  m.antes=m.counts()['tris']
  interiores_ocultos(m)

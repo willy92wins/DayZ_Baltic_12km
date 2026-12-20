@@ -35,5 +35,5 @@ if __name__=='__main__':
  for p in sorted(AUT.rglob('*.p3d')):
   n,s=contrastar(p);d[n]=s
   print(p.stem,len(s['lods']),sum(l['huerfanos']or 0 for l in s['lods']),s['extra'],round(max(l.get('error_caja',0)for l in s['lods']),6),sum(len(l['proxies'])for l in s['lods']),flush=True)
- assert len(d)==22
- save(EV/'comparacion-autor.json',d)
+ assert len(d)==31
+ save(EV/'comparacion-autor5.json',d)

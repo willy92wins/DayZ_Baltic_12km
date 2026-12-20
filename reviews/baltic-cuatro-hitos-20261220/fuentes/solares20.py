@@ -1,6 +1,7 @@
 """Cotas de implantación. Las coordenadas de las plantas locales siguen los ejes X Z del modelo."""
 from formas20 import *
 from plano20 import fijos,nodos
+from plata20 import firme,tierra
 def alisar(v):
  x=np.clip(v,0,1);return x*x*(3-2*x)
 def interpolar(a,b,t):return a+(b-a)*t
@@ -25,8 +26,10 @@ T=Lugar('T',4842.,8855.5,-110.,22.9,22)
 M=Lugar('M',10548.5,9060.3,-30.225,2.01,59,'M')
 G=Lugar('G',1281.74,3194.8,-19.,2.128,44,'G')
 S=Lugar('S',10834.5,10361.,-45.,2.458,57,'S')
-SIT={s.n:s for s in (K,A,V,I,T,M,G,S)}
-SITIOS={'K':'Recinto de Koporye','A':'Apeadero de Koporye','V':'Casas de Koporye','I':'Entrada de Koporye','T':'Memorial de Koporye','M':'Control de Mgá','G':'Ahumadero de Gdov','S':'Carpintería de Shlisselburg'}
+OES=Lugar('W',*CENT['W'],-81.24,10.796,72,'W')
+EST=Lugar('E',*CENT['E'],178.8,10.58,64,'E')
+SIT={s.n:s for s in (K,A,V,I,T,M,G,S,OES,EST)}
+SITIOS={'W':'Aduana de Narva','E':'Terminal de Ivangórod','K':'Recinto de Koporye','A':'Apeadero de Koporye','V':'Casas de Koporye','I':'Entrada de Koporye','T':'Memorial de Koporye','M':'Control de Mgá','G':'Ahumadero de Gdov','S':'Carpintería de Shlisselburg'}
 def foso(x,z,prev):
  # Corte ancho en la roca del alto, con dos extremos desiguales que se pierden en la arboleda.
  b=np.abs(x)
@@ -64,6 +67,20 @@ def foso(x,z,prev):
   salida[q]=interpolar(salida[q],K.y+np.interp(x[q],xr,line),u)
  return salida
 def explanada(l,x,z,old):
+ if l in (OES,EST):
+  # Dos ensanches en los terraplenes. La berma exterior se pierde a distinta distancia.
+  if l==OES:
+   b=np.maximum.reduce([bulto(x,z,[-8.2,-4.,8.,5.3],18.),bulto(x,z,[-7.74,-20.,9.2,-6.],19.),bulto(x,z,[-10.,-26.,2.8,14.4],12.)])
+   alto=l.y+.011+np.clip((-z-3.)/5.,0,1)*.056
+   alto-=.023*np.maximum(0,z-6.1)+.019*np.maximum(0,-z-21.3)
+   alto-=.042*np.maximum(0,x-10.-1.6*np.sin((z+4.)*.215))
+   m=alisar(np.maximum(0.,x-8.)/24)
+   alto=interpolar(alto,1.97+.1*np.sin(z*.31+x*.25),m)
+   return interpolar(old,alto,b)
+  b=np.maximum.reduce([bulto(x,z,[-7.8,-5.2,7.8,6.4],19.),bulto(x,z,[8.,-5.,17.,6.2],16.),bulto(x,z,[-13.65,-4.1,-7.,5.77],15.)])
+  alto=l.y+.016+.124*alisar((x-6.)/6.)
+  alto-=.043*np.maximum(0,z-7.3+1.05*np.sin(x*.31))+.02*np.maximum(-x-9.,0)
+  return interpolar(old,interpolar(alto,1.98+.15*np.sin(x*.28),alisar((z-7.2)/23)),b)
  if l==K:return foso(x,z,old)
  if l==A:
   # Conservar el balasto y el pie de la vía. El andén se apoya en una zapata escalonada.
@@ -93,6 +110,13 @@ def alturas():
    d=np.min([sh.distance(v,sh.points(p))-dict(tren=6.,pistas=2.1,carreteras=4.,principales=5.,caminos=1.6,senderos=1.15,playa=1.8)[k]for k,v in redes.items()],axis=0)
    y=interpolar(h[ix],y,alisar(d/4.7))
   y[estanco[ix]]=H[ix][estanco[ix]]
+  if l in (OES,EST):
+   zf=firme(l,p)|estanco[ix];y=tierra(l,p,H[ix],y,zf)
+   # Flanco real de la primera estructura metálica. Su LOD de tránsito rebasa el límite del asfalto.
+   if l==OES:
+    ala=(p[:,0]==2316.)&(p[:,1]==6918.)
+    assert ala.sum()==1
+    y[ala]=H[ix][ala]
   mod=(np.abs(y-h[ix])>.0015)
   assert np.all(H[ix][mod]==h[ix][mod])
   df=(y-h[ix])[mod]

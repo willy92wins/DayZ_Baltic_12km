@@ -3,9 +3,9 @@ from kingisepp import *
 from verifica20 import relpath
 import re
 from collections import Counter
-PRINCIPALES={'V%02d'%j for j in range(1,20)}
+PRINCIPALES={'V%02d'%j for j in range(1,28)}
 def relacionado(s):
- return bool(re.search(r'koporie|kpribera|hitos20|blc_|mga_ctc|baltic_ladoga|bl_ahumadero|bl_varadero|bl_pescado|kingisepp|bazaar|delivery_yard|devanado|begunitsy|baltic_(?:harbour|logyard|ustluga)|offices[.]p3d|stations[.]p3d|baltic_m01_|baltic_entornos_|baltic_dk_plaza|entornos|baldosa|oficios|brotes|rodera|ornato',s,re.I))
+ return bool(re.search(r'koporie|kpribera|hitos20|blc_|mga_ctc|baltic_ladoga|baltic_narva|narva_customs|narva_fortified|ivangorod|bl_ahumadero|bl_varadero|bl_pescado|kingisepp|bazaar|delivery_yard|devanado|begunitsy|baltic_(?:harbour|logyard|ustluga)|offices[.]p3d|stations[.]p3d|baltic_m01_|baltic_entornos_|baltic_dk_plaza|entornos|baldosa|oficios|brotes|rodera|ornato',s,re.I))
 def informes(f,visita):
  raw,=f.glob('*.RPT')
  lr=raw.read_text('utf-8-sig',errors='replace').splitlines()

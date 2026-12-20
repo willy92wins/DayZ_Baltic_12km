@@ -11,7 +11,7 @@ def preparar(stage,entrega,sector,only=''):
  assert raiz==fotos.DIR
  wr=read(raiz/'wrp.json')
  assert m['terreno']==wr and wr['base']==ANT['mundo']and m['mundo']==wr['wrp']==read(raiz/'recorridos.json')['mundo']
- assert len(m['archivos'])==10 and m['malla']==ANT['malla'] and wr['red']==ANT['terreno']['red']
+ assert len(m['archivos'])==11 and m['malla']==ANT['malla'] and wr['red']==ANT['terreno']['red']
  assert read(src/'registro_cuatro.json')==read(raiz/'registro.json')
  tag=code((m['mapa']+stage+only).encode())[:12]
  rk.tomas=fotos.tomas

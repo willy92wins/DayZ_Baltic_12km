@@ -46,15 +46,20 @@ def ambientes(l):
  return {a:o for a,o in detalles()}.get(l,[])
 def componer():
  tr=Brigada();tr.base()
- z=read(Z/LOTE/'piezas.json')
+ piezas=read(Z/LOTE/'piezas.json')
  for k,n in zip('SMAVKG','ladoga_boatyard mga_signals koporie_platform koporie_houses koporie_court gdov_yard'.split()):
   p='blc_'+n
   a=tr.pon(SIT[k],HITOS+p+'.p3d',0.,0.,h=0,t='entorno',ref='Entorno.'+k)
-  assert a['sha']==z['ficheros'][p]['odol']
+  assert a['sha']==piezas['ficheros'][p]['odol']
  for l,grupo in detalles():
   for n,x,z,g in grupo:tr.pon(l,n,x,z,g)
  for n,x,z,g in [(PEINE,3.316,.337,-26.),(BARRIL,3.724,4.692,2.),('misc_boxwooden',-3.453,4.793,9.711),('misc_boxwooden',-3.621,3.681,-15.86),('furniture/various/workbench_dz',3.47,2.542,90.)]:
   tr.pon(S,n,x,z,g,h=.109,t='interior')
+ from frontera20 import frontera
+ frontera(tr)
+ for l,p in [(OES,'blc_narva_customs'),(EST,'blc_ivangorod_yard')]:
+  a=tr.pon(l,HITOS+p+'.p3d',0.,0.,h=0,t='entorno',ref='Entorno.'+l.n)
+  assert a['sha']==piezas['ficheros'][p]['odol']
  return tr
 def planta(q,d=.04):
  s=forma(q['nombre'])

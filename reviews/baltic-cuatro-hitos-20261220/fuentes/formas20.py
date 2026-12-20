@@ -1,16 +1,24 @@
 from campo20 import *
 DZ=Path('P:/')
 PRO=Z/'modelos'
-RUT=read(EV/'origen.json')['modelos'].copy()
+RUT=read(EV/'origen5.json')['modelos'].copy()
 RUT.update({k:'dz/structures/'+m+'.p3d' for k,m in zip(['Land_Castle_Wall1_End1','Land_Castle_Wall1_End2','Land_Wreck_Uaz','StaticObj_Wall_Fen2_6','StaticObj_Misc_ConcreteBlock2','StaticObj_Misc_BagFence_3m','StaticObj_Lamp_Ind'],['specific/castles/castle_wall1_end1','specific/castles/castle_wall1_end2','wrecks/vehicles/wreck_uaz','walls/wall_fen2_6','military/misc/misc_concreteblock2','military/misc/misc_bagfence_3m','industrial/misc/lamp_ind'])})
-SIMPLE={Path(n).stem:n for n in list(N)+list(RUT.values())if n.split('/')[0]in ('dz','koporie','mga_ctc','baltic_ladoga','kpribera')}
+import csv
+with (EV/'montaje-narva.csv').open(encoding='utf-8-sig',newline='')as f:
+ NV=list(csv.DictReader(f,delimiter=';'))
+ assert [int(r['Ref'])for r in NV]==list(range(1,22))
+ for q in NV:
+  name,p=q['Clase'],q['Modelo'].lower()
+  if name in RUT:assert RUT[name]==p,(name,p,RUT[name])
+  else:assert p.startswith('dz/');RUT[name]=p
+SIMPLE={Path(n).stem:n for n in list(N)+list(RUT.values())if n.split('/')[0]in ('dz','koporie','mga_ctc','baltic_ladoga','kpribera','baltic_narva')}
 def ruta(n):
  if n in RUT:return RUT[n]
  if n in SIMPLE:return SIMPLE[n]
  if n.endswith('.p3d'):return n
  if '/'in n:return 'dz/structures/'+n+'.p3d'
  raise KeyError(n)
-LOTE=os.environ.get('BALTIC_4_PIEZAS','piezas04')
+LOTE=os.environ.get('BALTIC_4_PIEZAS','piezas05')
 HITOS='dayz_baltic_12km_dev/tb/narva_trial/hitos20/'
 def path(n):
  q=ruta(n)
@@ -66,4 +74,4 @@ if __name__=='__main__':
   s=forma(n);inv[n]=s.log()
   a=s.aabb().round(2)
   print(n,','.join(f'{v:g}'for v in a.ravel()),' '.join(s.v),s.c.round(2) if np.linalg.norm(s.c)>.01 else '',flush=True)
- save(EV/'formas.json',inv)
+ save(EV/'formas5.json',inv)

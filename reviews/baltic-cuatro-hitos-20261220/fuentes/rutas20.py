@@ -14,6 +14,14 @@ def giros():
  yield K,'Patio y rodeo',senda('K',3,.63)[0]
  yield G,'Camino al lago',senda('G',1,.51)[0]
  yield S,'Bajada de la playa',senda('S',1,.42)[0]
+ # Medir las aproximaciones con las hojas en su posición inicial.
+ yield OES,'Calzada y portón',[[-8.26,-20.71],[-5.66,-20.44],[-3.04,-19.78],[-1.78,-18.427],[-1.04,-16.37],[-.28,-12.1],[-.19,-7.42],[-.18,-2.36],[0.,-1.11]]
+ yield OES,'Rodeo exterior con portón cerrado',[[-7.16,-14.62],[-6.32,-8.07],[-6.61,-2.61],[-6.675,.71],[-7.061,3.98],[-7.59,6.96],[-7.41,12.76]]
+ yield OES,'Reincorporación',[[0.,1.16],[-.18,3.98],[-1.73,6.11],[-3.22,7.44],[-4.82,10.48],[-5.28,13.16],[-6.58,15.77],[-7.97,16.9]]
+ yield EST,'Entrada principal',[[-1.52,-8.56],[-1.52,-4.218]]
+ yield EST,'Pasillo de servicio',senda('E',1,.29)[0]
+ yield EST,'Rodeo de la oficina',senda('E',2,.29)[0]
+ yield EST,'Pie de la escalera de vigilancia',senda('E',3,.24)[0]
 def estudio():
  datos=[]
  for l,et,q in giros():

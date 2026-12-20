@@ -4,7 +4,7 @@ from collections import Counter
 ALTA0=19402633
 def simbolos(d,grupo):
  otros,pt=ens.separa(d,grupo);i=0
- anchos={3:44,4:44,20:44,23:16,24:40,29:44,32:40,35:33,39:16,40:16,42:44}
+ anchos={3:44,4:44,15:16,20:44,21:44,23:16,24:40,29:44,32:40,35:33,39:16,40:16,42:44}
  while i<len(otros):
   k,uid=struct.unpack_from('<II',otros,i);n=anchos[k]
   row,=grupo[grupo['ids']==uid]
@@ -71,13 +71,14 @@ def clases(a,b,c,esc):
   d=np.asarray(xyz)-ob['matrix'][9:]
   if np.max(abs(d))>=.00005:
    from formas20 import forma
-   assert ob['ref']in ('P10.005','P10.006','P06.N')and forma(path).pr.get('placement')in ('slopelandcontact','slopez')
+   permitidos={'P10.005','P10.006','P06.N','N3G.12','N3G.13','N3G.17','N3G.18','N3G.19','N3G.20'}
+   assert ob['ref']in permitidos and forma(path).pr.get('placement')in ('slopelandcontact','slopez','slope','landcontact'),(ob['ref'],d,path)
    assert np.max(abs(d[::2]))<.00005 and abs(d[1])<.17
    ampliado=ens.Mundo(Z/esc.get('control_ampliado','amplio02' if esc['piezas']=='piezas03' else 'entorno07')/'intervencion/nativo/output'/WRP)
    assert it in ampliado.atributos
    print('Cota de clase ajustada por Binarize',nom,round(d[1],5),flush=True)
   if j in altas:
-   if path.startswith(('mga_ctc/','koporie/','baltic_ladoga/','kpribera/')):
+   if path.startswith(('mga_ctc/','koporie/','baltic_ladoga/','kpribera/','baltic_narva/')):
     assert nom.lower()==ob['nombre'].lower(),(nom,path,ob['nombre'])
    else:assert path.startswith('dz/'),(path,nom)
    neu.append(it)
@@ -85,7 +86,7 @@ def clases(a,b,c,esc):
    antiguo,=[q for q in antes if q[:2]==it[:2]and q[3:5]==it[3:5]]
    assert np.max(abs(np.asarray(antiguo[2])-ob['antes'][9:]))<.00005
    lista[lista.index(antiguo)]=it;pendiente.remove(antiguo)
- reales={q['path']for q in esc['nuevos']if q['path'].startswith(('koporie/','mga_ctc/','baltic_ladoga/','kpribera/'))}
+ reales={q['path']for q in esc['nuevos']if q['path'].startswith(('koporie/','mga_ctc/','baltic_ladoga/','kpribera/','baltic_narva/'))}
  assert not pendiente and reales<={q[1]for q in neu},(pendiente,reales-{q[1]for q in neu})
  print('Nuevas clases reales',len(neu),'ajustadas',len(antes),flush=True)
  assert len(set(q[3:5]for q in neu))==len(neu) and not set(q[3:5]for q in neu)&set(q[3:5]for q in lista)
@@ -121,8 +122,22 @@ def juntar(root,raiz):
  if not np.array_equal(primary,a.s['tiles'][0]):sec['first']=ens.arbol(primary)
  sec['height']=b.secciones['height']
  va,vb,vc=[set(map(tuple,w.s['peaks']))for w in (a,b,c)]
- assert vc-vb<=va and not(vb-vc)&va
- if vb!=vc:sec['peaks']=ens.cumbres(a,b,c,esc)
+ assert not (vb-vc)&va
+ if vc-vb-va:
+  # Con dos radios aparece en el testigo una cota que no existía en el mapa completo.
+  # No hay nada que deshacer si el candidato también la omite y no ha variado ningún pico original.
+  aislada=tuple(np.array([2328.,a.h[2047-6960//6,2328//6],6960.],dtype='<f4'))
+  assert vc-vb=={aislada} and not vb-vc and aislada not in va
+  for modo,v in [('testigo',vc),('intervencion',vb)]:
+   ext=ens.Mundo(Z/esc['control_ampliado']/modo/'nativo/output'/WRP)
+   assert set(map(tuple,ext.s['peaks']))==v
+  from campo20 import cot
+  xy=np.array(list(va)+[aislada])[:,::2]
+  assert np.array_equal(cot(xy,a.h),cot(xy,b.h))
+  assert ((va-(vc-vb))|(vb-vc))==va
+  audit['referencia_solo_del_testigo']=[float(x)for x in aislada]
+  print('Se mantienen las cotas originales',len(va),'sin variar su bloque',flush=True)
+ elif vb!=vc:sec['peaks']=ens.cumbres(a,b,c,esc)
  data=bytearray(b''.join(sec.values()))
  data+=cat+ens.u32(len(cs))+b''.join(x[-1]for x in cs)
  data+=arboles+ens.bloque(per.tobytes())+ens.bloque(a.s['subdivision'])

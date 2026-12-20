@@ -30,7 +30,7 @@ def fuente(a,items,h):
  assert parsed['heights']==h[::-1].tobytes()
  return raw
 def agregar(proyecto,info):
- for pre,d in read(EV/'origen.json')['archivos'].items():
+ for pre,d in read(EV/'origen5.json')['archivos'].items():
   assert sha(BASE/d['paquete'])==d['pbo']
   for n,pin in d['compilado'].items():
    if n.endswith(('.p3d','.rvmat','.paa')):
@@ -54,7 +54,7 @@ def poblacion(a,root,info,con):
  if not camino.exists():sec._winapi.CreateJunction(str(original.resolve(strict=True)),str(camino))
  assert camino.is_junction()and camino.samefile(original)
  cfg=(CFG/'config.cpp' if con else pk.E/'cfg/config.cpp').read_bytes()
- assert code(cfg)==(read(EV/'configuracion.json')['plantillas'] if con else ANT['plantillas'])
+ assert code(cfg)==(read(EV/'configuracion5.json')['plantillas'] if con else ANT['plantillas'])
  grabar(world/'config.cpp',cfg)
  items=[];radio=ens.expandir(info['toca'],CONTEXTO)
  vec=np.concatenate([a.grupo(i) for i in np.flatnonzero(radio[ens.orden])])

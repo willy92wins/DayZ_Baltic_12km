@@ -59,7 +59,8 @@ def reordenar(k,t):
   if destino is None:raise ValueError((k,i,cl,o['tipo'],r,'fuera de radio'))
   registro=cambiar(o,destino,mot[i],k)
   cambios.append(registro);libre[i]=dict(o,p=destino,geo=q,vista=v)
- print('distancias',k,np.percentile([q['distancia']for q in cambios if q['distancia']>.002],[0,50,95,100]).round(2),flush=True)
+ dist=[q['distancia']for q in cambios if q['distancia']>.002]
+ if dist:print('distancias',k,np.percentile(dist,[0,50,95,100]).round(2),flush=True)
  return cambios,len(arboles)
 def sector(caja,tr):
  h,d=alturas()
