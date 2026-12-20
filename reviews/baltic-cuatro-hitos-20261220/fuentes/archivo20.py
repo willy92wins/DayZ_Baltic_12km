@@ -6,7 +6,7 @@ def origen(root,sector):
  assert m['zip_releido'] and m['padre']==PARENT and m['malla_sin_regenerar'] and m['malla']==ANT['malla']
  assert m['terreno']==wr and wr['wrp']==m['mundo']and wr['base']==ANT['mundo']
  assert set(m['archivos'])==set(PINS) and len(m['oficios'])==NUMERO and m['archivos']['baltic_narva.pbo']==NUEVOS['baltic_narva']['pbo']
- assert m['fichero']==NAME+'.zip'and m['bytes']==(root/m['fichero']).stat().st_size
+ assert m['fichero']==NAME+'.zip'
  assert huella(PRE/pk.MAN)==sha(MFILE)
  reg=read(root/'Baltic-Hitos.json')
  assert len(reg['integrados'])==12 and reg['integrados'][:6]==ANT['integrados']and reg['integrados']==m['integrados']
@@ -18,6 +18,9 @@ def origen(root,sector):
  d.mkdir(parents=True,exist_ok=True)
  assert not any(p.is_symlink()or p.is_junction()for p in (d,PUB,PUB.parent,PUB.parent.parent))
  assert d.resolve()==d and PRE.resolve()!=d.resolve() and PRE.resolve().parent.parent==d.resolve().parent.parent
+ archivo=root/m['fichero']
+ if not archivo.exists():archivo=d/m['fichero']
+ assert archivo.is_file()and not archivo.is_symlink()and m['bytes']==archivo.stat().st_size
  return m,reg,d
 def editorial(root,m):
  ed=read(root/'edicion.json')
@@ -38,8 +41,15 @@ def adjuntar(dest,c,p,h,n=None):
 def publicar(root,sector):
  m,reg,d=origen(root,sector);ed=editorial(root,m)
  c={}
- adjuntar(d,c,root/m['fichero'],m['mapa'])
- adjuntar(d,c,root/EDIT,ed['sha'])
+ # Si se trasladaron ambos ZIP en el mismo volumen, leer y cotejar los archivos finales.
+ for n,pin,total in ((m['fichero'],m['mapa'],m['bytes']),(EDIT,ed['sha'],ed['bytes'])):
+  if (root/n).is_file():adjuntar(d,c,root/n,pin)
+  else:
+   out=d/n
+   assert out.is_file()and not out.is_symlink()and out.resolve().parent==d
+   c[n]=ficha(out)
+   assert c[n]==dict(sha256=pin,bytes=total)
+   print('Cotejado',n,total,pin[:12],flush=True)
  adjuntar(d,c,root/'Baltic-Hitos.json',ed['hitos'])
  for n,q in ANT['material_entrega'].items():
   if n.endswith('.blend'):adjuntar(d,c,PRE/n,q['sha256'])

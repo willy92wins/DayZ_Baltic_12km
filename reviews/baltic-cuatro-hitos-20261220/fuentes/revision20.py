@@ -9,7 +9,11 @@ def medir(root,sector):
  assert w['objetos']==ANT['terreno']['objetos']+308 and m['altas']==w['altas']==308
  assert m['zip_releido'] and m['padre']==PARENT and m['malla_sin_regenerar'] and m['malla']==ANT['malla']
  assert set(m['archivos'])==set(PINS) and len(m['oficios'])==16
- assert m['bytes']==(root/m['fichero']).stat().st_size
+ archivo=root/m['fichero']
+ if not archivo.exists():
+  assert re.fullmatch('[a-f0-9]{64}',m['mapa']) and m['fichero']==NAME+'.zip'
+  archivo=PUB/m['mapa'][:8]/m['fichero']
+ assert archivo.is_file() and not archivo.is_symlink() and m['bytes']==archivo.stat().st_size
  h=read(root/'Baltic-Hitos.json')
  assert h['mapa']==m['mapa'] and h['mundo']==m['mundo']and h['oficios']==m['oficios']
  assert m['integrados']==h['integrados'] and m['integrados'][:6]==ANT['integrados']and len(m['integrados'])==12
