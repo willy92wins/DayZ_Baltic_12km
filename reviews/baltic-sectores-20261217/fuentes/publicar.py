@@ -1,0 +1,79 @@
+from comun import *
+import csv
+carpeta=Path('E:/DayZ-Baltic-Archive/entregas/2026-12-17')
+def leer_csv(b):return list(csv.DictReader(io.StringIO(b.decode('utf-8-sig')),delimiter=';'))
+def tabla(rows):
+ f=io.StringIO(newline='')
+ w=csv.DictWriter(f,fieldnames=list(rows[0]),delimiter=';',lineterminator='\r\n')
+ w.writeheader();w.writerows(rows)
+ return f.getvalue().encode('utf-8-sig')
+def paquete(f,lista,tag):
+ buf=io.BytesIO()
+ pins={n:code(b)for n,b in lista.items()}
+ with zipfile.ZipFile(buf,'w',allowZip64=True)as z:
+  for n,b in list(lista.items())+[('sha256.json',enc(dict(mapa=tag,contenido=pins)))]:
+   assert Path(n).as_posix()==n and '..'not in n and not n.startswith('/')
+   i=zipfile.ZipInfo(n,(2026,12,17,0,0,0))
+   i.compress_type=zipfile.ZIP_STORED if n.endswith(('.jpg','.webp','.png','.npz'))else zipfile.ZIP_DEFLATED
+   z.writestr(i,b)
+ with zipfile.ZipFile(buf)as z:
+  reg=json.loads(z.read('sha256.json'));assert reg['mapa']==tag and reg['contenido']==pins
+  assert z.namelist()==list(pins)+['sha256.json']
+  for n,h in pins.items():assert code(z.read(n))==h
+ put(f,buf.getvalue())
+ assert sha(f)==code(buf.getvalue())
+ print(f.name,len(lista),f.stat().st_size,sha(f),flush=True)
+def plano(root,pin):
+ p=root/'plano'
+ elementos={u.name:u.read_bytes()for u in sorted(p.iterdir())if u.name[0:2].isdigit()}
+ assert len(elementos)==8
+ a,b,c,d,geo,datos,e,ent=elementos
+ locales=json.loads(elementos[datos]);shp=json.loads(elementos[geo]);centros=leer_csv(elementos[a])
+ assert locales['mapa']==pin and len(centros)==74
+ puntos={i['id']:i for i in locales['propuestas']};assert len(puntos)==74
+ for u in centros:
+  l=puntos[u['id']];assert l['nombre']==u['nombre']and u['opcion']=='A'
+  assert l['p']==[float(u[k].replace(',','.'))for k in ('x','z')]
+ assert all(len(leer_csv(elementos[n]))==cnt for n,cnt in [(b,222),(c,14),(e,16),(ent,222)])
+ assert len(shp['features'])==len({r['id'] for r in shp['features']})==370
+ lleg=defaultdict(list)
+ for u in leer_csv(elementos[d]):
+  assert int(u['punto'])==len(lleg[u['id']])+1
+  lleg[u['id']].append([float(u[k].replace(',','.'))for k in ('x','z')])
+ assert lleg=={k:v['p'][::-1]for k,v in locales['llegadas'].items()}
+ elementos['09-Red-local.json']=(root/'lineas.json').read_bytes()
+ elementos['10-Carta.webp']=(root/'carta.webp').read_bytes()
+ assert Image.open(io.BytesIO(elementos['10-Carta.webp'])).size==(3072,3072)
+ elementos['LEEME.md']=(Path(__file__).parent/'guia-plano.md').read_bytes()
+ paquete(O/'Baltic-Plan.zip',elementos,pin)
+def album(root,orden,pin):
+ base=root/('visor-'+orden);filas=read(base/'lista.json')
+ p=read(base/'final.json')
+ assert p['local']==222 and p['caminos']==14 and p['csv']==74 and not p['incidencias'] and p['sectores']==16 and len(filas)==p['fotos']
+ assert p['archivo']==sha(base/'Baltic-Atlas.html')
+ rutas={}
+ for k in orden:
+  arch=read(D/('visita'+k)/'imagenes-locales.json')
+  meta=read(D/(k+'1')/(pack+'.json'))
+  for site,v in arch.items():rutas[site,meta['mapa']]=Path(v)
+ elementos={};ref=set();reg=[]
+ for t in filas:
+  id,m=t['id'],t['paquete']
+  f=rutas.pop((id,m));b=f.read_bytes();assert code(b)==t['sha'] and f.name==t['original']
+  archivo=('01-Ultima-por-punto'if id not in ref else '02-Anteriores')+'/'+t['archivo']
+  ref.add(id);elementos[archivo]=b
+  reg.append(dict(ruta=archivo,ultima_del_punto=archivo.startswith('01-'),version_final=m==pin,**t))
+ assert not rutas and len(reg)==len(elementos)==len(filas) and len(ref)==29
+ assert {t['sector']for t in filas}==set(range(1,17))
+ elementos['Fotos.csv']=tabla(reg);elementos['Fotos.json']=enc(reg)
+ elementos['LEEME.md']=('# Baltic · Fotos sin retoque\n\nLa carpeta 01 reúne la toma más reciente desde cada ángulo. La carpeta 02 contiene las anteriores. Todas son capturas originales del cliente en el portátil, a 1.600 × 900. Las columnas ultima_del_punto y version_final distinguen encuadre y paquete. Solo las fotos con el prefijo '+pin[:8]+' de versión corresponden al ZIP final. El resto documenta las iteraciones de esta serie.\n\nFotos.json conserva el nombre original, la versión, la posición medida del jugador y el objetivo de cada cámara en coordenadas locales. El atlas muestra estas mismas fotos y permite ampliarlas y compararlas.\n').encode()
+ paquete(O/'Baltic-Fotos.zip',elementos,pin)
+ put(O/'Baltic-Atlas.html',(base/'Baltic-Atlas.html').read_bytes())
+ assert sha(O/'Baltic-Atlas.html')==p['archivo']
+ print('Fotos por visita',Counter(t['version']for t in reg),'finales',[t['id']for t in reg if t['version_final']],flush=True)
+ save(E/'atlas.json',p);save(E/'capturas.json',reg)
+if __name__=='__main__':
+ root=D/sys.argv[1]
+ meta=read(root/(pack+'.json'))
+ if 'plan'in sys.argv:plano(root,meta['mapa'])
+ if 'fotos'in sys.argv:album(root,sys.argv[2],meta['mapa'])
