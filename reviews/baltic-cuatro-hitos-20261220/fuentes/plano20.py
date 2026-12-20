@@ -3,6 +3,7 @@ from PIL import Image,ImageDraw,ImageFont
 @lru_cache(None)
 def fijos():
  p=Path("E:/codex-tmp/baltic-poblamiento-1712/taller/datos/protecciones.npz")
+ if (DAT/'protecciones.npz').is_file():p=DAT/'protecciones.npz'
  assert sha(p)=='b30ef7c3ca7371ef7e3a3258d8977307179343f07dc64e012d714470d08ad958'
  with np.load(p)as l:return tuple(np.logical_or.reduce([l[s]for s in bloc.split()])for bloc in ('hum situacion_agua situacion_reserva situacion_navegable situacion_apoyos litoral_wet zonasv_agua zonasv_orillas zonas2_agua','situacion_tren situacion_firme zonas2_tren zonas2_vial'))
 def nodos(x,z,r):

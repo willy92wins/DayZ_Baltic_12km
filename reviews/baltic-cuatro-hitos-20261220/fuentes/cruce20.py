@@ -11,7 +11,7 @@ def control(sector=None):
   ficha=read(sector/'wrp.json')
   medios=ens.Mundo(sector/'intervencion/nativo/output'/WRP)
   assert code(medios.buf)==read(sector/'intervencion/recibo.json')['salida']
-  rutas,_=ens.nombres_finales(leer_mundo(),medios,info)
+  rutas,_=ens.nombres_finales(leer_mundo(),medios,dict(info,nuevos=info['nuevos']+[v for v in info['cambios']if 'prevpath'in v]))
   assert len(rutas)==ficha['catalogo'] and ens.inventario(rutas)==ficha['inventario']
   assert vv.LARGE_MODEL_INVENTORIES.setdefault(len(rutas),ficha['inventario'])==ficha['inventario']
   fin=ens.Mundo(sector/'final'/WRP)

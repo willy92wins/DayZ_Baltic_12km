@@ -1,5 +1,6 @@
 """Dos sectores nativos bajo el mismo compilador. Un testigo del terreno recibido y la propuesta."""
 from cuatro import *
+from lotes20 import CFG, ORIG, EST, base, via
 import subprocess as sp
 CONTEXTO=4
 def alturas(a,esc):
@@ -19,24 +20,39 @@ def fuente(a,items,h):
   if n:raw+=struct.pack('<I',len(n))+n
   raw+=bytes(4)
  assert len({q['id']for q in items})==len(items)and min(q['id']for q in items)>0
- for o in items:
+ tramos=[len(raw)]
+ for ind,o in enumerate(items):
+  if ind and ind%90000==0:tramos.append(len(raw))
   p=o['path'].replace('/',chr(92)).lower().encode('ascii')
   raw+=struct.pack('<12fII',*o['matrix'],o['id'],len(p))+p
  with (sec.VIAL/'mundo04'/WRP).open('rb')as f:
   f.seek(-56,2);end=f.read()
- assert end[-4:]==bytes(4);raw+=end
- parsed=sec.wr.source(raw,time.monotonic()+70.)
- assert len(parsed['objects'])==len(items)and all(o['id']==q['id']and o['name']==q['path']for o,q in zip(parsed['objects'],items))
- assert parsed['heights']==h[::-1].tobytes()
+ assert end[-4:]==bytes(4)
+ tramos.append(len(raw));raw+=end
+ # El lector de la herramienta vial admite 100 000 por lectura. Verificamos el flujo
+ # completo por lotes de registros, sin fraccionar el mundo que recibe Binarize.
+ vistos=set();n=0
+ for u,v in zip(tramos,tramos[1:]):
+  segmento=raw if len(tramos)==2 else raw[:tramos[0]]+raw[u:v]+end
+  parsed=sec.wr.source(segmento,time.monotonic()+70.)
+  obj=parsed['objects']
+  assert 0<len(obj)<=90000 and len(obj)==min(90000,len(items)-n)
+  assert parsed['heights']==h[::-1].tobytes() and np.array_equal(m,parsed['indices'])
+  for o,q in zip(obj,items[n:n+len(obj)],strict=True):
+   assert o['id']==q['id']and o['name']==q['path']and o['id']not in vistos
+   assert struct.pack('<12f',*o['matrix'])==struct.pack('<12f',*q['matrix'])
+   vistos.add(o['id'])
+  n+=len(obj)
+ assert n==len(items)==len(vistos)
  return raw
 def agregar(proyecto,info):
- for pre,d in read(EV/'origen5.json')['archivos'].items():
-  assert sha(BASE/d['paquete'])==d['pbo']
+ for pre,d in read(ORIG)['archivos'].items():
+  assert sha(base(BASE,d['paquete']))==d['pbo']
   for n,pin in d['compilado'].items():
    if n.endswith(('.p3d','.rvmat','.paa')):
-    b=(PRO/pre/n).read_bytes();assert code(b)==pin;grabar(proyecto/pre/n,b)
+    b=via(pre+'/'+n).read_bytes();assert code(b)==pin;grabar(proyecto/pre/n,b)
   for n in ('config.cpp','model.cfg','$PBOPREFIX$'):
-   grabar(proyecto/pre/n,(PRO/pre/n).read_bytes())
+   grabar(proyecto/pre/n,via(pre+'/'+n).read_bytes())
  lote=Z/info['piezas']
  assert sha(lote/'piezas.json')==info['lote']
  ref=read(lote/'piezas.json')
@@ -54,7 +70,7 @@ def poblacion(a,root,info,con):
  if not camino.exists():sec._winapi.CreateJunction(str(original.resolve(strict=True)),str(camino))
  assert camino.is_junction()and camino.samefile(original)
  cfg=(CFG/'config.cpp' if con else pk.E/'cfg/config.cpp').read_bytes()
- assert code(cfg)==(read(EV/'configuracion5.json')['plantillas'] if con else ANT['plantillas'])
+ assert code(cfg)==(read(EST)['plantillas'] if con else ANT['plantillas'])
  grabar(world/'config.cpp',cfg)
  items=[];radio=ens.expandir(info['toca'],CONTEXTO)
  vec=np.concatenate([a.grupo(i) for i in np.flatnonzero(radio[ens.orden])])
@@ -77,12 +93,17 @@ def poblacion(a,root,info,con):
   n=a.n[ob['model']];uid=int(ob['ids'])
   m=ob['matrix']
   if uid in ab:
-   q=ab[uid];assert q['path']==n and np.array_equal(q['antes'],m)
+   q=ab[uid];assert q.get('prevpath',q['path'])==n and np.array_equal(q['antes'],m)
+   if 'prevpath'in q:
+    assert uid==19401527 and n.endswith('/city_stand_news1.p3d')
+    n=q['path'];md[n]=q['sha']
    m=q['matrix']
   items.append(dict(path=n,sha=md[n],matrix=m,id=uid))
  nuevas=[]
  if con:
   agregar(proyecto,info)
+  for q in ab.values():
+   if 'prevpath'in q:assert sha(proyecto/q['path'])==q['sha']
   for q in info['nuevos']:
    n=q['path']
    assert sha(proyecto/n)==q['sha'],n

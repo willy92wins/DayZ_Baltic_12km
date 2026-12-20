@@ -2,7 +2,9 @@
 from cuatro import *
 import suelo_calle_k as sk
 from trazas20 import *
-PAR={(5,13),(6,13),(5,14),(6,14),(11,8),(11,9),(12,8),(12,9),(27,8),(3,23),(28,4),(28,5),(13,8),(13,9),(27,4),(27,5)}
+from huellas20 import huellas,teselas
+from banqueta20 import previo
+PAR={(5,13),(6,13),(5,14),(6,14),(11,8),(11,9),(12,8),(12,9),(27,8),(3,23),(28,4),(28,5),(13,8),(13,9),(27,4),(27,5)}|teselas(huellas(),sk.ancho)
 @lru_cache(None)
 def capas():
  d={};ta=table(BASE/PBO)[1]
@@ -44,7 +46,7 @@ def zonas():
  add(S,'estiba',S.camino([[-6.58,-3.48],[-6.42,3.75],[-5.58,6.87]]),.92,1.12)
  add(G,'oficio',G.camino([[2.,-6.46],[4.36,-4.98],[5.3,-1.45]]),.87,1.14)
  add(V,'baños',V.camino([[-11.55,2.37],[-9.84,.77],[-7.68,-1.051]]),1.25,1.14)
- return r
+ return r+huellas()
 @lru_cache(None)
 def lineas():
  return sh.union_all([sh.LineString(q) for q in RED['tren'] if len(q)>1])
@@ -64,7 +66,7 @@ def pintar(i,j,ma,sa):
  mascaras={};a=x[cerca];d=y[cerca];pts=sh.points(a,d)
  v=.37*np.sin(.89*a+.57*d)+.43*np.sin(2.33*d-.49*a)+.46*np.cos(1.64*a+1.153*d)+.272*np.sin(2.68*d-1.42*a)
  n=.35*np.sin(.33*a+.147*d)+.37*np.cos(.17*a-.23*d)+.42*np.sin(.34*d-.18*a)
- alt=cot(np.c_[a,d],alturas()[0]);veto=(alt<1.46)|sh.dwithin(lineas(),pts,2.53)
+ alt=cot(np.c_[a,d],previo()[1]);veto=(alt<1.46)|sh.dwithin(lineas(),pts,2.53)
  peso=np.zeros(len(a));objetivo=st[cerca].copy()
  for tag,pol,w0,p,rgb in rs:
   dist=sh.distance(pol,pts)

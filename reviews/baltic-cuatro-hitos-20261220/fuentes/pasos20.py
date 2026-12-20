@@ -4,6 +4,7 @@ from barrio20 import *
 from PIL import Image,ImageDraw,ImageFont
 DIR=Z/os.environ.get('BALTIC_SECTOR','terrenos05')
 RE=read(DIR/'registro.json')
+if (DIR/'sustituciones.json').is_file():RE+=read(DIR/'sustituciones.json')
 @lru_cache(None)
 def suelo_final():
  s=read(DIR/'wrp.json')
@@ -22,6 +23,13 @@ def obra(l):
    if t not in s.f:continue
    v=plano_obra(l,s.mundo(m,t));q=v[s.f[t]]
    out.extend(q);names.extend([r['ref']]*len(q))
+ if l.n in ('Q','U','D'):
+  from banqueta20 import herencia
+  for n,m,s in herencia(l):
+   for t,out,names in [('G',geo,nom),('W',via,vnombre)]:
+    if t not in s.f:continue
+    q=plano_obra(l,s.mundo(m,t))[s.f[t]]
+    out.extend(q);names.extend([n]*len(q))
  return np.array(geo),nom,np.array(via),np.array(vnombre)
 def mapa(l,z,dx,dz,rango,salida):
  q,n,_,_=obra(l)

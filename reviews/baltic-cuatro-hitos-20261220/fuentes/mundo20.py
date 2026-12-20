@@ -2,9 +2,14 @@
 from sector20 import *
 from collections import Counter
 ALTA0=19402633
+def sustituciones(esc):
+ q=[v for v in esc['cambios']if 'prevpath'in v]
+ if q:
+  assert len(q)==1 and q[0]['id']==19401527 and q[0]['prevpath']=='dz/structures/residential/stores/city_stand_news1.p3d' and q[0]['path']=='baltic_msk_press/baltic_msk_press.p3d'
+ return q
 def simbolos(d,grupo):
  otros,pt=ens.separa(d,grupo);i=0
- anchos={3:44,4:44,15:16,20:44,21:44,23:16,24:40,29:44,32:40,35:33,39:16,40:16,42:44}
+ anchos={3:44,4:44,15:16,20:44,21:44,23:16,24:40,29:44,31:40,32:40,35:33,39:16,40:16,42:44}
  while i<len(otros):
   k,uid=struct.unpack_from('<II',otros,i);n=anchos[k]
   row,=grupo[grupo['ids']==uid]
@@ -13,6 +18,36 @@ def simbolos(d,grupo):
   pt[reg]+=1;i+=n
  assert sum(len(s)*n for s,n in pt.items())==len(d)
  return pt
+def icono_estacion(w):
+ j=59162;uid=19402512
+ fila,=w.grupo(j)[w.grupo(j)['ids']==uid]
+ assert w.n[fila['model']]==WORLD+'/moskovski/baltic_moskovski_m01.p3d' and fila['shape']==2
+ v,=[bytes(s)for s in simbolos(w.trozo(j),w.grupo(j)).elements() if s[:8]==struct.pack('<II',3,uid)]
+ return fila['matrix'],v
+def conservar_estacion(a,b,c,esc):
+ # El área cambia por el quiosco. Aislamos el único símbolo heredado que Binarize
+ # colorea de otra manera incluso en los dos testigos sin quiosco.
+ if not sustituciones(esc):return {}
+ assert not any(t['id']==19402512 for t in esc['cambios']+esc['nuevos'])
+ matriz,original=icono_estacion(a)
+ assert len(original)==44 and original[-4:]==bytes([94,116,130,245])
+ generado=original[:40]+bytes([96,118,127,245])
+ dir7=Z/esc['control_ampliado']
+ assert read(dir7/'seleccion.json')==esc
+ for modo,w in [('testigo',c),('intervencion',b)]:
+  p=dir7/modo
+  ext=ens.Mundo(p/'nativo/output'/WRP)
+  r=read(p/'recibo.json')
+  assert read(p/'sector.json')['entorno']==7 and r['salida']==code(ext.buf)and r['codigo']==0
+  for u in (w,ext):
+   m,s=icono_estacion(u)
+   assert np.array_equal(m,matriz) and s==generado,(m-matriz,s.hex())
+  # Nueva vista del bloque de símbolos. Nunca se reescriben los WRP nativos.
+  buf=bytes(w.mapa)
+  assert buf.count(generado)==1 and original not in buf
+  w.mapa=memoryview(buf.replace(generado,original))
+  assert icono_estacion(w)[1]==original
+ return dict(id=19402512,antes=original.hex(),nativo_dos_radios=generado.hex(),conservado=original.hex())
 def confrontar(a,b,c,esc):
  radio=ens.expandir(esc['toca'],CONTEXTO)
  nuevos={q['id']for q in esc['nuevos']};viejos={q['id']for q in esc['cambios']}
@@ -67,7 +102,7 @@ def clases(a,b,c,esc):
   if it in set(c.atributos):continue
   nom,path,xyz,i,aux,raw=it
   j=i%0x400000;ob=todo[j]
-  assert path==ob['path']
+  assert path==ob['path'],(path,ob['path'])
   d=np.asarray(xyz)-ob['matrix'][9:]
   if np.max(abs(d))>=.00005:
    from formas20 import forma
@@ -77,8 +112,13 @@ def clases(a,b,c,esc):
    ampliado=ens.Mundo(Z/esc.get('control_ampliado','amplio02' if esc['piezas']=='piezas03' else 'entorno07')/'intervencion/nativo/output'/WRP)
    assert it in ampliado.atributos
    print('Cota de clase ajustada por Binarize',nom,round(d[1],5),flush=True)
-  if j in altas:
-   if path.startswith(('mga_ctc/','koporie/','baltic_ladoga/','kpribera/','baltic_narva/')):
+  if 'prevpath'in ob:
+   antiguo,=[q for q in antes if q[1]==ob['prevpath']and q[3]%0x400000==j]
+   assert nom.lower()==ob['nombre'].lower() and np.max(abs(np.asarray(antiguo[2])-ob['antes'][9:]))<.00005
+   assert not any(tt[3:5]==it[3:5]for tt in lista if tt!=antiguo)
+   lista[lista.index(antiguo)]=it;pendiente.remove(antiguo)
+  elif j in altas:
+   if path in read(ORIG)['modelos'].values() and not path.startswith('dz/'):
     assert nom.lower()==ob['nombre'].lower(),(nom,path,ob['nombre'])
    else:assert path.startswith('dz/'),(path,nom)
    neu.append(it)
@@ -86,7 +126,7 @@ def clases(a,b,c,esc):
    antiguo,=[q for q in antes if q[:2]==it[:2]and q[3:5]==it[3:5]]
    assert np.max(abs(np.asarray(antiguo[2])-ob['antes'][9:]))<.00005
    lista[lista.index(antiguo)]=it;pendiente.remove(antiguo)
- reales={q['path']for q in esc['nuevos']if q['path'].startswith(('koporie/','mga_ctc/','baltic_ladoga/','kpribera/','baltic_narva/'))}
+ reales={q['path']for q in esc['nuevos']if not q['path'].startswith(('dz/',WORLD+'/'))}
  assert not pendiente and reales<={q[1]for q in neu},(pendiente,reales-{q[1]for q in neu})
  print('Nuevas clases reales',len(neu),'ajustadas',len(antes),flush=True)
  assert len(set(q[3:5]for q in neu))==len(neu) and not set(q[3:5]for q in neu)&set(q[3:5]for q in lista)
@@ -100,10 +140,14 @@ def juntar(root,raiz):
   assert read(root/n/'sector.json')['entorno']==CONTEXTO
   r=read(root/n/'recibo.json')
   assert r['salida']==code(w.buf)and r['codigo']==0 and r['registro']==sha(root/n/'binarize.log')
+ estacion=conservar_estacion(a,b,c,esc)
  primary,per,audit=confrontar(a,b,c,esc)
- ns,cat=ens.nombres_finales(a,b,esc)
+ if estacion:audit["simbolo_estacion"]=estacion
+ cambios_modelo=sustituciones(esc)
+ altas_catalogo=esc['nuevos']+cambios_modelo
+ ns,cat=ens.nombres_finales(a,b,dict(esc,nuevos=altas_catalogo))
  cs,corr=clases(a,b,c,esc)
- assert ns[:len(a.n)]==a.n and set(ns[len(a.n):])==set(q['path']for q in esc['nuevos'])-set(a.n)
+ assert ns[:len(a.n)]==a.n and set(ns[len(a.n):])==set(q['path']for q in altas_catalogo)-set(a.n)
  t=alturas(a,esc)
  assert np.array_equal(b.h,t)
  datos={q['id']:q for q in esc['cambios']};e={};viejos={}
@@ -114,7 +158,8 @@ def juntar(root,raiz):
    viejos[uid]=row
    if uid in datos:
     q=datos[uid];o=row.copy()
-    assert a.n[o['model']]==q['path'] and np.array_equal(o['matrix'],q['antes'])
+    assert a.n[o['model']]==q.get('prevpath',q['path']) and np.array_equal(o['matrix'],q['antes'])
+    if 'prevpath'in q:o['model']=ns.index(q['path'])
     o['matrix']=q['matrix'];e[uid]=o
  assert set(e)==set(datos)
  df,iconos,arboles=ens.objetos(a,b,c,esc,e,ns)
@@ -148,6 +193,7 @@ def juntar(root,raiz):
  f=grabar(root/'final'/WRP,data)
  w=ens.Mundo(f)
  assert code(w.buf)==code(data);del data
+ if estacion:assert icono_estacion(w)[1].hex()==estacion["antes"]
  assert w.s['offset']==off and np.array_equal(w.obj,df)and w.n==ns and w.atributos==cs
  assert w.s['max_id']==int(df['ids'].max())and w.carretera==a.carretera
  assert w.s['materials']==a.s['materials']and w.s['subdivision']==a.s['subdivision']
@@ -180,6 +226,13 @@ def juntar(root,raiz):
  vv.roadnet.verify_serialized(roads,w.buf[w.ini:off])
  assert w.ini+roads['road_start']==w.pr
  save(root/'registro.json',registro)
+ for q in cambios_modelo:
+  s,=np.flatnonzero(w.obj['ids']==q['id']);o=w.obj[s]
+  assert ns[o['model']]==q['path']and np.array_equal(o['matrix'],q['matrix'])
+  assert sum(u[1]==q['path']and u[3]%0x400000==q['id']%0x400000 for u in w.atributos)==1
+  assert not any(u[1]==q['prevpath'] and u[3]%0x400000==q['id']%0x400000 for u in w.atributos)
+  q.update(indice=int(s),modelo=int(o['model']),tesela=int(ens.tile(o['matrix'])))
+ save(root/'sustituciones.json',cambios_modelo)
  meta=dict(base=code(a.buf),wrp=code(w.buf),bytes=len(w.buf),offset=off,objetos=len(w.obj),altas=len(registro),vegetacion=ANT['terreno']['vegetacion']+sum(q['uso']=='ribera'for q in registro),xyz=len(e),movidos=sum(q['distancia']>.002 for q in datos.values()),nodos=int((t!=a.h).sum()),alturas=code(w.h.tobytes()),catalogo=len(ns),inventario=ens.inventario(ns),clases=len(cs),clases_nuevas=len(cs)-len(a.atributos),clases_reubicadas=corr,picos_delta=len(vb^vc),vias=len(roads['roads']),red=code(w.carretera),simbolos=dict(antes=code(a.mapa),despues=code(w.mapa),**audit),teselas=esc['toca'],exteriores=int(afuera.sum()),banderas=dict(local=np.where(primary.ravel()!=a.s['tiles'][0].ravel())[0].tolist(),persistente=np.where(per!=a.per)[0].tolist()),testigo=code(c.buf),zona=code(b.buf))
  assert all(meta[k]==ANT['terreno'][k] for k in ('red','vias'))
  print('WRP',meta['wrp'],meta['objetos'],meta['clases'],meta['nodos'],flush=True)
