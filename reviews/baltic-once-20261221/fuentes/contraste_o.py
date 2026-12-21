@@ -42,7 +42,15 @@ def evaluar(stage):
  destino=E/stage/'rodadura';a=read(destino/'paso.json')
  assert a['envio']==pin and a['run']==idx['run']and a['control']==PROBE[2]and a['cierre_limpio']
  assert len(a['datos'])==2 and all(sha(destino/k)==h for k,h in a['archivos'].items())
- assert a['archivos']['init.c']==v['mission']['files']['init.c']=='1b61d33bcebb8c6b6b875f2f46bf8aeaccafc9581dd43d80248331b88f562438'
+ # Las únicas diferencias admisibles con la misión contrastada en visita61 son los nombres de sus dos logs.
+ identificador='baltic_paso_zf_'+v['graph_pin'][:12]
+ assert re.fullmatch('baltic_paso_zf_[a-f0-9]{12}',identificador)
+ assert v['mission']['log']==identificador+'.log'and v['mission']['placement']==identificador+'_placement.log'
+ original=(destino/'init.c').read_bytes()
+ assert a['archivos']['init.c']==v['mission']['files']['init.c']==code(original)
+ assert original.count(identificador.encode())==3
+ assert code(original.replace(identificador.encode(),b'baltic_paso_zf_792e7554a0e2'))=='1b61d33bcebb8c6b6b875f2f46bf8aeaccafc9581dd43d80248331b88f562438'
+ assert a['archivos']['routes.csv']==v['mission']['files']['routes.csv']=='cd92ec7a94bcf9275461f49f46c77e3f1896726935087ab6888bdcfc3b9cf7b1'
  assert a['archivos'][v['mission']['log']]==idx['files'][v['mission']['log']]
  datos=[medir_paso(log,i,a)for i in [0,1]]
  b=dict(prueba=sha(destino/'paso.json'),casos=datos,cruce_fisico=all(k['cruce_y_parada']for k in datos),

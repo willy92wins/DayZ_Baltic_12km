@@ -27,6 +27,7 @@ def informe(caja,caso,coche,notas):
   nativos.update(d['vanilla'])
   mat=areas_dz['modelos'][k]
   assert mat['pbo']==d['pbo'] and mat['modelo']==d['modelo'] and s['tris']==[v['triangulos']for v in mat['niveles']]
+  assert s['texturas']['porcentaje']==round(mat['niveles'][0]['porcentaje'],1)
   pc=local(mat['niveles'][0]['porcentaje'],1)+' %'
   assert editores[k]['sha']==d['archivos']['Modelo/'+k+'.blend']and editores[k]['codigo']==k
   if any(9990<=l['nivel']<11000 for l in d['lods']):con_sombra.append(k)
@@ -62,11 +63,13 @@ def informe(caja,caso,coche,notas):
   'Nueve edificios, una báscula y un colmenar. La versión '+m['mapa'][:8]+' mantiene las 2.589.736 colocaciones de Localidades 4fed30f7 y suma los once modelos originales. Se despejó la vegetación rasante bajo los nueve interiores, en los accesos y en la senda entre las colmenas. Se conservan las alturas, las carreteras, el ferrocarril y el agua.', '',
   '## Ver las imágenes','',
   'Abre [el álbum](Baltic-Album.html) en un navegador de escritorio o móvil. Funciona sin conexión. Puedes filtrar las '+str(conteo['juego'])+' capturas de DayZ, los '+str(conteo['modelo'])+' renders de los modelos y las once láminas generadas antes del modelado. Selecciona una foto para ampliarla, compararla o guardar el original. En el mapa puedes saltar a un lugar. Cada ficha incluye un plano desplegable de la planta baja o del paso exterior.', '',
+  'El [comparador de acabados](Baltic-Cambios.html) permite repasar once detalles en los ocho modelos retocados entre las dos visitas. Arrastra la línea o pulsa «En paralelo». Se conserva la luz de cada visita.', '',
   'En las vistas de estudio solo se exporta la pieza. El suelo, la luz, la vegetación y los silos de ambientación del estudio son auxiliares. Las fotos tomadas en el juego llevan la etiqueta «En DayZ».', '',
   '## Inventario', '',
   '| Código | Lugar | Obra | Color vanilla | Triángulos por nivel visual | Pasos A / B en m | DayZ |','|---|---|---|---:|---|---|---|',*lista,'',
   'Los once autores Astra partieron de los solares y materiales de referencia de cada encargo. Los modelos utilizan '+str(len(nativos))+' rutas únicas de recursos de DayZ instalados. Las piezas incorporan además materiales propios para carteles, pintura y otros acabados. Los ZIP de autor incluyen el archivo de Blender, la fuente MLOD, el PBO, las imágenes y una ficha.', '',
   'El '+local(areas_dz['porcentaje'],1)+' % del área modelada de cerca usa color vanilla. Se han identificado '+str(areas_dz['color_paa'])+' texturas de color de DayZ y '+str(areas_dz['vanilla_paa'])+' PAA nativos al contar también los mapas de los materiales. La medición incluye las caras interiores, ocultas y de doble cara. La iluminación y la distancia cambian lo que se ve en pantalla. El [desglose](superficies.json) recoge cada textura en cada nivel de detalle.', '',
+  'Las once piezas se reparten entre once lugares distintos. La suma de sus niveles de mayor detalle es de '+format(areas_dz['cerca'],',').replace(',','.')+' triángulos. A la máxima distancia de modelado baja a '+format(areas_dz['lejos'],',').replace(',','.')+', un '+local(100*(1-areas_dz['lejos']/areas_dz['cerca']),1)+' % menos. Estas cifras describen la geometría. La carga de una vista concreta depende de los objetos que entren en cámara.', '',
   '## Edición en Blender','',
   'Para ver las imágenes basta con el álbum. Para modificar una pieza, conserva el ZIP de autor y prepara una copia con [preparar_modelo.py](preparar_modelo.py). Elige el código en la tabla. El programa comprueba el ZIP elegido y prepara una copia de ese modelo con sus texturas. Respeta los ZIP originales y se detiene si ya hay una copia en el destino.', '',
   'En Windows, coloca el programa junto a Baltic-Modelos.zip o junto a las once carpetas individuales. Necesitas Python 3.10 o posterior, el catálogo local DZ y DayZ Tools. Desde esa carpeta, este ejemplo prepara el dispensario en E.', '',

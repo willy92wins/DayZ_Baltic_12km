@@ -48,6 +48,8 @@ def catalogo(caja=None,stages=(),refs=REFS,previa=False):
   m=read(T/caja/MAN)
   assert len(m['archivos'])==38 and m['padre']==MP
   fotos=probadas(m,stages)
+  materiales=read(E/('superficies.json'if caja=='entrega01'else'acabado/superficies.json'))
+  assert materiales['mapa']==m['mapa'] and materiales['mundo']==m['mundo']
   if not previa:assert set(fotos)=={clave(k,j)for k in REFS for j in range(4)}
  else:m=None;fotos={}
  sitios=[]
@@ -69,6 +71,12 @@ def catalogo(caja=None,stages=(),refs=REFS,previa=False):
   assert plan['ref']==k and plan['modelo']==modelo['modelo'] and plan['diametro_libre']>=plan['radio']*2
   ficha1['texturas']={clave:sum(n.endswith('.paa')for n in modelo[u]) for clave,u in (('juego','vanilla'),('propias','materiales'))}
   assert ficha1['texturas']['juego']>0
+  if m:
+   mat=materiales['modelos'][k]
+   assert mat['pbo']==ficha1['pbo'] and mat['modelo']==modelo['modelo']
+   assert ficha1['tris']==[l['triangulos'] for l in mat['niveles']]
+   ficha1['texturas']['porcentaje']=round(mat['niveles'][0]['porcentaje'],1)
+   assert 0<ficha1['texturas']['porcentaje']<=100
   ficha1.update(fotos=tomas,texto=NOTA[k],croquis=plan)
   sitios.append(ficha1)
  intro='Nueve edificios, una báscula y un colmenar. Desde las primeras referencias hasta la vista a pie de calle.' if fotos else 'Láminas de referencia y vistas de estudio de los modelos.'

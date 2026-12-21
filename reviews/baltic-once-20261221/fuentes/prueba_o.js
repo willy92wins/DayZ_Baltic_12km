@@ -5,19 +5,45 @@ const [pagina,dest,modo='prueba',seleccion='']=process.argv.slice(2);
 const work=path.resolve('E:/codex-tmp/baltic-once-2112');
 const target=path.resolve(dest);
 assert(target.startsWith(work+path.sep)&&path.basename(pagina).endsWith('.html'));
-assert(['prueba','estudio','juego','final','referencias'].includes(modo));
+assert(['prueba','estudio','juego','final','referencias','cambios'].includes(modo));
 function output(name){assert(/^[a-zA-Z0-9._-]+$/.test(name));return path.join(target,name)}
 async function iniciar(){
  fs.mkdirSync(dest,{recursive:true});
  const b=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,
  args:['--disable-background-networking','--disable-sync','--no-default-browser-check','--no-first-run']});
  try{
- for(const ancho of (modo==='prueba'||modo==='final'?[1440,390]:[1440])){
+ for(const ancho of (modo==='prueba'||modo==='final'||modo==='cambios'?[1440,390]:[1440])){
  const pg=await b.newPage({viewport:{width:ancho,height:ancho>500?958:844},offline:true,deviceScaleFactor:1});
  let errores=[];
  pg.on('pageerror',e=>errores.push(e.message));
  pg.on('requestfailed',q=>errores.push(q.url().split('/').pop().slice(0,125)));
  await pg.goto(pathToFileURL(pagina).href,{timeout:150000});
+ if(modo==='cambios'){
+  await pg.waitForFunction(()=>document.getElementById('fin').naturalWidth>0);
+  assert.equal(await pg.locator('#lista option').count(),11);
+  for(let j=0;j<11;j++){
+   await pg.locator('#lista').selectOption({index:j});
+   const ok=await pg.evaluate(async()=>{
+    const imgs=[...document.querySelectorAll('figure img')];
+    await Promise.all(imgs.map(el=>el.decode()));
+    return imgs.length===2&&imgs[0].src!==imgs[1].src&&imgs.every(el=>el.naturalWidth===1600&&el.naturalHeight===900)&&document.documentElement.scrollWidth<=innerWidth+1;
+   });
+   assert(ok);
+  }
+  await pg.locator('#next').click();
+  assert.equal(await pg.locator('#lista').inputValue(),'0');
+  await pg.locator('#bAntes').click();assert.equal(await pg.locator('#control').inputValue(),'100');
+  await pg.locator('#bDespues').click();assert.equal(await pg.locator('#control').inputValue(),'0');
+  await pg.locator('#bCorte').click();await pg.locator('#control').focus();await pg.keyboard.press('ArrowRight');
+  assert.equal(await pg.locator('#control').inputValue(),'51');
+  await pg.screenshot({path:output('Corte-'+ancho+'.png')});
+  await pg.locator('#bDoble').click();
+  assert(!(await pg.locator('#control').isVisible()));
+  assert(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await pg.screenshot({path:output('Paralelo-'+ancho+'.png'),fullPage:true});
+  assert.equal(errores.length,0);await pg.close();
+  console.log(ancho,'11 pares, originales, corte y paralelo comprobados');continue;
+ }
  await pg.waitForFunction(()=>document.querySelector('main article img')?.naturalWidth>0);
  const datos=await pg.evaluate(()=>({n:sitios.length,total:fotos.length,refs:sitios.map(t=>t.ref),filtros:[...document.querySelectorAll('.filters button')].map(e=>e.dataset.tipo),tipos:fotos.map(e=>e.tipo)}));
  assert(datos.n>0);if(modo==='final')assert.equal(datos.n,11);
@@ -34,6 +60,11 @@ async function iniciar(){
   }
   await pg.locator('#filters [data-tipo="todas"]').click();
   assert.equal(await pg.locator('article .pasos').count(),datos.n);
+  if(modo==='final'){
+   const cifras=await pg.locator('article .pasos .nota strong').allTextContents();
+   assert.equal(cifras.length,11);
+   assert(cifras.every(t=>t.endsWith(' %') && parseFloat(t)>0 && parseFloat(t)<=100));
+  }
   let muestra=pg.locator('article .pasos').first();
   await muestra.locator('summary').click();assert.equal(await muestra.locator('polyline').count(),2);
   assert.equal((await desborde()).ancho,ancho);

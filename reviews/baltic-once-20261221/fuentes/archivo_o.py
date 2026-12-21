@@ -96,7 +96,7 @@ def archivar(caja,caso,coche,hojas):
  copiar('editables.json',E/'acabado/editables.json')
  for n in ('capas','pisos'):copiar(n+'.json',r/(n+'.json'),m['hierba'][n])
  copiar('preparar_modelo.py',F/'preparar_modelo.py')
- for n in ('Baltic-Album.html','Baltic-Album.json','edicion.json'):copiar(n,r/n)
+ for n in ('Baltic-Album.html','Baltic-Album.json','Baltic-Cambios.html','edicion.json'):copiar(n,r/n)
  revisar=read(E/'revision.json')
  assert revisar['mapa']==m['mapa']and revisar['mundo']==m['mundo']and set(revisar['lugares'])==set(REFS)
  copiar('revision.json',E/'revision.json')
@@ -140,7 +140,7 @@ def archivar(caja,caso,coche,hojas):
  redactar(pub/'SHA256SUMS.txt',sums.encode())
  copia={n:dict(bytes=(pub/n).stat().st_size,sha256=hv)for n,hv in inventario.items()}
  guardar(E/('material-'+m['mapa'][:8]+'.json'),copia)
- for n in ['SHA256SUMS.txt','preparar_modelo.py',MAN,'Baltic-Album.html','Baltic-Album.json','LEEME.md','rodadura.json','contraste.json','superficies.json','Baltic-juego.jpg','Baltic-modelo.jpg','Baltic-ref.jpg']:
+ for n in ['SHA256SUMS.txt','preparar_modelo.py',MAN,'Baltic-Album.html','Baltic-Album.json','Baltic-Cambios.html','LEEME.md','rodadura.json','contraste.json','superficies.json','Baltic-juego.jpg','Baltic-modelo.jpg','Baltic-ref.jpg']:
   poner(OUT/n,(pub/n).read_bytes())
  print('Comprobados',len(inventario),'ficheros,',conteo,'imágenes.',flush=True)
 if __name__=='__main__':{'depositar':respaldar,'archivar':archivar}[sys.argv[1]](*sys.argv[2:])
