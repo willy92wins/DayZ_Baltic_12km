@@ -63,7 +63,7 @@ def plano(k):
   patas.append(sh.Polygon([h-l,h+l,j+l,j-l]));tramo.append(base-ad*.52)
   bocas.append(dict(nombre=q0['nombre'],punto=base.round(3).tolist(),dir=ad.tolist(),luz=q0['luz']))
  paso=sh.union_all([terreno,*patas])
- rad=1.30 if k=='GR01'else .36
+ rad=1.50 if k=='GR01'else .60 if k=='AL01'else .50
  interior=paso.buffer(-rad-.01,quad_segs=12).difference(g.buffer(rad+.01,quad_segs=12))
  pieza=next(p for p in poligonos(interior)if all(p.covers(sh.Point(x))for x in tramo))
  puntos=np.array(perfil(pieza,*tramo)).round(3)
