@@ -72,7 +72,7 @@ def archivos():
   pins[n]=o['pbo']
  assert len(pins)==len(set(n.lower()for n in pins))==38
  return rutas,pins
-def construir(caja,caso):
+def construir(caja,caso,piso):
  r=lote(caja);nativo=area(caso)
  w=final(caso)
  wr=read(nativo/'wrp.json')
@@ -80,6 +80,18 @@ def construir(caja,caso):
  cfg=read(E/'requisitos.json')
  repo={WRP:nativo/'final'/WRP,'config.bin':CFG/'config.bin'}
  assert cfg['config']==sha(repo['config.bin']) and cfg['plantillas']==sha(CFG/'config.cpp')
+ assert re.fullmatch('pisos[0-9]{2}',piso)
+ suelo=read(T/piso/'capas.json');dentro=read(T/piso/'pisos.json')
+ assert suelo['antes']==dentro['padre']==MP and suelo['union']>0 and dentro['capas']==sha(T/piso/'capas.json')
+ assert len(dentro['cobertura'])==46 and all(n and not resto for n,mx,resto in dentro['cobertura'].values())
+ with original(PBO).open('rb') as fb:
+  for n,c in suelo['capas'].items():
+   assert n not in repo and n.startswith('data/layers/') and n.endswith('.paa') and not c['exterior']
+   assert c['antes']==code(q.get(fb,tabla(PBO)[n]))
+   repo[n]=T/piso/'capas'/n
+   assert sha(repo[n])==c['despues']
+ guardar(r/'capas.json',suelo)
+ guardar(r/'pisos.json',dentro)
  rutas,pins=archivos()
  pack.ANT=M;pack.PINS=pins;pack.pbo_en=lambda base,n:rutas[n]
  path=r/(NOM+'.zip')
@@ -104,6 +116,7 @@ def construir(caja,caso):
  met={k:M[k]for k in ('malla','malla_generada_con_mundo','malla_corresponde_a_este_mundo','malla_sin_regenerar','navegacion','mod','hierba')}
  assert met['malla_sin_regenerar'] and not met['malla_corresponde_a_este_mundo']
  met.update(mundo=wr['wrp'],terreno=wr,unidad=NOM,fecha=date.today().isoformat(),estado='Nueve edificios, una báscula para carros de grano y un colmenar',actualiza=MP,padre=MP,paquete_origen=M['fichero'],mapa=sha(path),fichero=path.name,archivos=files,pbo=todas,bytes=path.stat().st_size,zip_releido=True,probado_en_servidor=False,probado_en_cliente=False,plantillas=cfg['plantillas'],config=cfg['config'])
+ met['hierba']=dict(fase=piso,origen=MP,capas=sha(r/'capas.json'),pisos=sha(r/'pisos.json'),archivos=len(suelo['capas']),solapes=suelo['union'])
  indexar(w,nativo,r,met)
  guardar(r/MAN,met)
  print('Mapa de prueba',met['mapa'],met['mundo'],met['bytes'],flush=True)

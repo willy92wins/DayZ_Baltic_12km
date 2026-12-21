@@ -92,7 +92,9 @@ def archivar(caja,caso,coche,hojas):
  copiar('contenido.json',r/'contenido.json')
  for n in ('PLAN.md','EDICION.md','LEEME.md'):copiar(n,REV/n)
  for n in ('once.json','camaras.json','wrp.json'):copiar(n,etapa/n)
- for n in ('requisitos.json','parcelas.json','editables.json'):copiar(n,E/n)
+ for n in ('requisitos.json','parcelas.json'):copiar(n,E/n)
+ copiar('editables.json',E/'acabado/editables.json')
+ for n in ('capas','pisos'):copiar(n+'.json',r/(n+'.json'),m['hierba'][n])
  copiar('preparar_modelo.py',F/'preparar_modelo.py')
  for n in ('Baltic-Album.html','Baltic-Album.json','edicion.json'):copiar(n,r/n)
  revisar=read(E/'revision.json')
@@ -102,11 +104,11 @@ def archivar(caja,caso,coche,hojas):
  u=E/coche/'rodadura/paso.json';test=read(u)
  assert test['mapa']==m['mapa'] and test['mundo']==m['mundo']and test['cierre_limpio']and test['casos']==len(test['datos'])==2
  copiar('rodadura.json',u)
- mat=read(E/'superficies.json');ctr=read(u.parent/'contraste.json')
+ mat=read(E/'acabado/superficies.json');ctr=read(u.parent/'contraste.json')
  assert mat['mapa']==m['mapa'] and mat['mundo']==m['mundo']and set(mat['modelos'])==set(REFS)
  assert ctr['prueba']==sha(u)and revisar['contraste']==ctr and ctr['cruce_fisico']
  copiar('contraste.json',u.parent/'contraste.json')
- copiar('superficies.json',E/'superficies.json')
+ copiar('superficies.json',E/'acabado/superficies.json')
  for n,pin in test['archivos'].items():assert sha(u.parent/n)==pin
  z={'Fotografias.json':(r/'Baltic-Album.json',inventario['Baltic-Album.json'])}
  for s in f['sitios']:

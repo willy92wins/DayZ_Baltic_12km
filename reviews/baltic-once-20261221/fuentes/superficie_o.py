@@ -79,4 +79,4 @@ def analizar(caja):
   modelos=objetos)
  print({k:v for k,v in x.items()if k not in ('modelos','metodo')})
  return x
-if __name__=='__main__':guardar(E/'superficies.json',analizar(sys.argv[1]))
+if __name__=='__main__':guardar(E/('superficies.json' if sys.argv[1]=='entrega01'else'acabado/superficies.json'),analizar(sys.argv[1]))

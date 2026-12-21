@@ -5,7 +5,14 @@ from huellas20 import teselas
 def huellas():
  lista=[]
  for k in REFS:
-  if k in EX:continue  # Mantener la pista de grava ya existente y la pradera del colmenar.
+  if k=='GR01':continue  # La plataforma ya descansa en la pista de grava.
+  if k=='AL01':
+   # V43. Sólo el pasillo de servicio entre las patas. Las colmenas quedan en la pradera.
+   p=ficha(k)
+   tr=np.array([[.09,-2.61],[0,-1.45],[-.04,-.2],[0.,1.66],[.12,2.1]])
+   linea=sh.LineString(tr@mat(p['giro'])[::2,::2]+p['p'])
+   lista.append((k+'-pasillo',linea,.84,.83,np.array([86.,83.,60.])))
+   continue
   p=ficha(k);o=dato(k);f=forma(k)
   v=f.mundo(np.asarray(o['pose']),'W')
   tris=v[f.f['W']]
@@ -20,13 +27,13 @@ def huellas():
    assert cuerpo.distance(sh.Point(senda.coords[0]))<.01
    ancho=pu['ancho']
    boca=sh.LineString([senda.coords[0],senda.interpolate(1.).coords[0]])
-   lista.append((k+'-puerta'+str(j),boca,ancho*.5,.79,tono-6.))
+   lista.append((k+'-puerta'+str(j),boca,max(.94,ancho*.5),.79,tono-6.))
    lista.append((k+'-paso'+str(j),senda,min(.86,ancho*.34)if not j else min(.62,ancho*.31),.9,tono-7.-3.*j))
  return lista
 def base_suelo():
  # tierra_n.py:49-87, suelo20.py:capas y suelo_calle_k.py:77. La entrada es el PBO de Localidades.
  lista=huellas()
- assert len(lista)==45
+ assert len(lista)==46
  so=tn.so
  so.PAR=teselas(lista,so.sk.ancho)
  so.BASE=T/'base';so.PARENT=MP;so.Z=T;so.zonas=lambda:lista
@@ -60,6 +67,8 @@ def aplicar(suelo):
    v=cubiertas.setdefault(tag,[0,0,0])
    v[0]+=len(a);v[1]=max(v[1],int(a.max()));v[2]+=int(np.sum(a.max(1)>30))
  assert all(k+'-sala'in cubiertas for k in REFS if k not in EX)
+ assert not any(c[2]for c in cubiertas.values()),cubiertas
+ assert not set(k for k,*_ in lista)-set(cubiertas),set(k for k,*_ in lista)-set(cubiertas)
  z=dict(padre=MP,capas=sha(raiz/'capas.json'),limites={k:p.bounds for k,p,*_ in lista},cobertura=cubiertas)
  guardar(raiz/'pisos.json',z)
  print('Capas',len(d),'píxeles',sum(x['pixeles']for x in d.values()),'no cubiertos',sorted(set(k for k,*_ in lista)-set(cubiertas)))

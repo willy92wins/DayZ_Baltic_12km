@@ -14,10 +14,10 @@ def informe(caja,caso,coche,notas):
  assert rodar['cierre_limpio']and rodar['mapa']==m['mapa']and rodar['modelo']==dato('GR01')['modelo']
  contraste=read(E/coche/'rodadura/contraste.json')
  assert contraste['prueba']==sha(E/coche/'rodadura/paso.json')and contraste['cruce_fisico'] and len(contraste['casos'])==2
- areas_dz=read(E/'superficies.json')
+ areas_dz=read(E/'acabado/superficies.json')
  assert areas_dz['mapa']==m['mapa']and areas_dz['mundo']==m['mundo']
  informe={};nativos=set();lista=[];observ=[];errores=[];areas=0;con_sombra=[];modelos=0
- editores=read(E/'editables.json')
+ editores=read(E/'acabado/editables.json')
  assert set(editores)==set(REFS) and all(t['proceso']==sha(F/'preparar_modelo.py')and not t['fallos']for t in editores.values())
  for s,row in zip(f['sitios'],ver['nuevos'],strict=True):
   k=s['ref'];assert k==row['ref']
@@ -59,7 +59,7 @@ def informe(caja,caso,coche,notas):
   lugares=informe,contraste=contraste,materiales={n:v for n,v in areas_dz.items()if n!='modelos'},blender=editores,visitas=sesiones,imagenes=conteo,album=detalles['album'],rodadura=rodar,reporte=detalles['carga'])
  guardar(E/'revision.json',respaldo)
  doc=['# Baltic · Once lugares', '',
-  'Nueve edificios, una báscula y un colmenar. La versión '+m['mapa'][:8]+' mantiene las 2.589.736 colocaciones de Localidades 4fed30f7 y suma los once modelos originales. Las alturas, las carreteras, el ferrocarril y el agua se conservan.', '',
+  'Nueve edificios, una báscula y un colmenar. La versión '+m['mapa'][:8]+' mantiene las 2.589.736 colocaciones de Localidades 4fed30f7 y suma los once modelos originales. Se despejó la vegetación rasante bajo los nueve interiores, en los accesos y en la senda entre las colmenas. Se conservan las alturas, las carreteras, el ferrocarril y el agua.', '',
   '## Ver las imágenes','',
   'Abre [el álbum](Baltic-Album.html) en un navegador de escritorio o móvil. Funciona sin conexión. Puedes filtrar las '+str(conteo['juego'])+' capturas de DayZ, los '+str(conteo['modelo'])+' renders de los modelos y las once láminas generadas antes del modelado. Selecciona una foto para ampliarla, compararla o guardar el original. En el mapa puedes saltar a un lugar. Cada ficha incluye un plano desplegable de la planta baja o del paso exterior.', '',
   'En las vistas de estudio solo se exporta la pieza. El suelo, la luz, la vegetación y los silos de ambientación del estudio son auxiliares. Las fotos tomadas en el juego llevan la etiqueta «En DayZ».', '',

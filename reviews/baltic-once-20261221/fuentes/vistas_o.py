@@ -4,7 +4,7 @@ import vistas_n as vn
 
 LETRAS={
  'TO01':('Llegada desde la calle','El patio de las ambulancias','La sala de espera','La consulta'),
- 'KR01':('La torre del puesto de salvamento','El taller junto al dique','El banco de trabajo','La red de secado'),
+ 'KR01':('La torre del puesto de salvamento','El taller junto al dique','Interior del taller','El tornillo y los boyarines'),
  'PE01':('La galería de los jardines','La parte de servicio del invernadero','La nave de cultivo','Macetas y herramientas'),
  'SL01':('El acceso de los mineros','La torre y el patio de servicio','Cambio de turno','Las duchas'),
  'SI01':('El café del paseo','El acceso de servicio','El salón y la barra','La cafetera'),
@@ -14,6 +14,15 @@ LETRAS={
  'SO01':('La entrada de los baños','El lado del pinar','El vestuario','La sala de vapor'),
  'GR01':('Desde las eras','Por el extremo opuesto','Sobre el tablero','El indicador'),
  'AL01':('El colmenar desde el camino','Desde el cobertizo','Por el pasillo de tierra','Las piqueras')}
+# Segunda visita. La cara de acceso y los detalles se complementan con una toma cercana desde el patio.
+PATIO={
+ 'V06':((10.4,12.6),(-1.6,2.38,1.66)),
+ 'V09':((-6.15,-22.85),(-.8,3.98,-1.7)),
+ 'V10':((5.2,12.6),(3.3,2.38,3.2)),
+ 'V17':((5.32,-16.10),(.63,2.17,-2.36)),
+ 'V26':((-1.44,10.75),(-3.2,2.33,3.15)),
+ 'V41':((1.53,-6.84),(.04,.85,-.44)),
+ 'V42':((2.57,4.68),(.8,.88,.15))}
 def norma(x):return np.linalg.norm(x,axis=-1)
 def nombre(ref,i):
  k=ficha(ref)['k']
@@ -91,11 +100,20 @@ def a_fachada(ref,i,z):
   linea=np.linspace(.05,.95,13)
   pendiente=vn.elev(ps[:,None]*(1-linea[:,None])+pt*linea[:,None])-((g[:,None]+1.55)*(1-linea)+(sl['cota']+.65)*linea)
   risk+=c*np.maximum(0,(np.max(pendiente,1)+.14)*3)
+ pedido=PATIO.get(nombre(ref,i)[1])
+ if pedido:
+  posicion,toma=pedido
+  coste=norma(l-posicion)*1.6
+  risk*=.5
  j=np.argmin(coste+risk)
  meta=origen+target[j]@rot
  altura=g[j]+1.55+focal[j]*np.tan((py0[j]+py1[j])*.5)
  if ref in ('NI01','KR01'):altura-=.52
  if ref=='GR01':altura=sl['cota']+.24
+ if pedido:
+  meta=origen+np.array(toma)[::2]@rot
+  altura=sl['cota']+toma[1]
+  assert coste[j]<7.6,(ref,i,l[j],coste[j])
  pies=np.array([ps[j,0],g[j],ps[j,1]])
  objetivo=np.array([meta[0],altura,meta[1]])
  return objeto(ref,i,pies,objetivo,g[j],f[j],w[j],dt[j],risk[j],abertura=np.round(np.rad2deg([xangle[j],yangle[j]])*2,2))
@@ -107,7 +125,7 @@ def exteriores():
  for ref in REFS:
   z=obstaculos(ref,d)
   fotos[ref]=[a_fachada(ref,i,z)for i in [0,1]]
- guardar(T/'visuales01/desde-calle.json',dict(antes=WP,terreno=A['alturas'],fotos=fotos))
+ guardar(T/'visuales01/desde-calle02.json',dict(antes=WP,terreno=A['alturas'],fotos=fotos))
 def primer_impacto(eye,point,ts):
  vec=point-eye;dist=norma(vec);vec=vec/dist
  a=ts[:,1]-ts[:,0];b0=ts[:,2]-ts[:,0]
@@ -148,7 +166,7 @@ def oficios(ref,coords,h,d):
   resultados.append(objeto(ref,i,feet,goal,g,a,clearance,0.,0.,impacto=linea,objetivo=dist,interior=bool(inside)))
  return resultados
 def montar(refs,caso=None):
- aux=read(T/'visuales01/desde-calle.json')
+ aux=read(T/'visuales01/desde-calle02.json')
  assert aux['antes']==WP and aux['terreno']==A['alturas']
  coords=read(F/'interiores.json')
  assert set(refs)<=set(coords)
