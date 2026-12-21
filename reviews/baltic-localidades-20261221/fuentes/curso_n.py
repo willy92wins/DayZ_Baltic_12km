@@ -1,5 +1,6 @@
 """Lectura de ambos niveles del mundo final. La prueba negativa usa los mismos puntos y el relieve padre."""
 from cauce_n import *
+import huerta_n as hu
 from paquete_n import cargar_w,localizar,pack
 from placa_n import caras,previsto,ARCHIVO,MODELO,OBJETO,cotejar,fondo
 from ribera_n import terreno_sv,defensas,control_raiz,Parque,norm
@@ -7,15 +8,19 @@ def localizar_pieza(root,info,h):
  v=info['placa'];p=T/v['carpeta']/ARCHIVO
  assert sha(p)==v['pbo'] and v['modelo']==MODELO
  hd,ta,pref=pack.table(p)
- assert len(ta)==v['conservados']+1 and pref['prefix']+'/'+OBJETO==MODELO
- with p.open('rb') as f:raw=q.get(f,ta[OBJETO])
+ assert len(ta)==v['conservados']+2 and pref['prefix']+'/'+OBJETO==MODELO
+ with p.open('rb') as f:
+  raw=q.get(f,ta[OBJETO])
+  raw2=q.get(f,ta[Path(hu.MODELO2).name])
+ u=hu.verificar(raw2)
+ assert all(u[k]==v['huerta'][k] for k in u)
  assert code(raw)==v['compiled']
  mat=np.array(v['pose']);t=previsto(mat)
  capas,grava,geo=caras(raw,mat,True)
  err=[cotejar(t,a)for a in capas]
  assert fondo.control(h,grava,geo,mat)==v['lecho']
  assert err==v['error']
- return dict(pbo=v['pbo'],modelo=MODELO,version=code(raw),visible=len(t),contacto=len(t),diferencias=err,instancias=1,lecho=v['lecho']),grava
+ return dict(pbo=v['pbo'],modelo=MODELO,version=code(raw),visible=len(t),contacto=len(t),diferencias=err,instancias=1,lecho=v['lecho'],huerta=u),grava
 def recortar(arr,caso,radio=9.):
  x,z,u,v=FRENTE[caso]
  if not len(arr):return arr
@@ -89,6 +94,29 @@ def quiebros(f,h,paso):
    assert r['antes']['0.01']['conexion'] and not r['antes']['0.08']['conexion'] and not r['antes']['0.18']['conexion']
    assert r['vista']['perfil']['ancho_18']>3.5
  return resultado
+def comprobar_pisada(f,caso,paso,h):
+ # Misma cota de terreno, piezas anteriores del mapa base y nueva superficie tras compilar.
+ pg,wv,gv=malla_agua(caso,False,paso,capturar(f,caso,['placa','rio','grava']))
+ _,wp,gp=malla_agua(caso,False,paso,capturar(f,caso,['contacto','rioFisico','gravaFisica']))
+ # El mapa de partida solo registraba el agua visible. Leer las tres piezas físicas directamente del PBO padre.
+ x,z,u,v=FRENTE[caso]
+ an=hu.piezas_base(h,(x-.1,z-.1,u+.1,v+.1))[len(hu.suelo(h)):]
+ assert len(an)>0
+ g0=obtn(an)
+ grid=pg.reshape(-1,2)
+ g0=np.concatenate([g0.top(a,-100.)for a in np.array_split(grid,1+len(grid)//48000)]).reshape(pg.shape[:2])
+ assert np.array_equal(wv,wp)
+ t=cota(h,pg);v=np.maximum(t,gv)
+ def revisar_grava(g):
+  u=np.maximum(t,g)
+  return np.abs(v-u),((wv>v)^(wp>u))
+ dx,antes=revisar_grava(g0);dy,despues=revisar_grava(gp)
+ datos=dict(desfase_anterior=float(dx.max()),desfase_actual=float(dy.max()),puntos=dy.size,
+  error_visible_anterior_m2=round(float(np.sum(dx>.0005)*paso**2),4),cambio_estado_anterior_m2=round(float(np.sum(antes&(dx>.0005))*paso**2),4),
+  desajustes_antes=int(antes.sum()),desajustes_despues=int(despues.sum()),nuevos_desajustes=int(np.sum(despues&~antes)))
+ print('Pisada',caso,datos,flush=True)
+ assert dx.max()>.06 and np.any(antes) and dy.max()<.00001 and not np.any(despues)
+ return datos
 def resolver(caja,paso=.05):
  p=T/caja;wr=read(p/'wrp.json')
  w=cargar_w(caja);es=read(p/'seleccion.json')
@@ -125,15 +153,9 @@ def resolver(caja,paso=.05):
     e[label]=comparar(caso,model,alt,paso,pre)
     print(caso,label,e[label]['0.01']['piezas'],[round(e[label][n]['radio']*2,2)for n in ('0.01','0.08','0.18')],e[label]['margen'][0],flush=True)
    if caso=='huerta':
-    # Acotar el borde físico ya heredado de la grava, también en las tres celdas que tocaba el corte.
-    pg,wv,gv=malla_agua(caso,False,paso,visible)
-    _,wp,gp=malla_agua(caso,False,paso,fisico)
-    def discrepancia(nh):
-     t=cota(nh,pg);y=np.maximum(t,gv);z=np.maximum(t,gp)
-     return abs(y-z),((wv>y)^(wp>z))
-    dx,antes0=discrepancia(H);dy,despues0=discrepancia(h)
-    assert np.array_equal(wv,wp)and dy.max()<=dx.max()+.0005 and not np.any(despues0&~antes0)
-    e['grava']=dict(desfase_anterior=float(dx.max()),desfase_actual=float(dy.max()),nuevos_desajustes=int(np.sum(despues0&~antes0)))
+    e['grava']=comprobar_pisada(f,caso,paso,h)
+    FRENTE['grava_total']=hu.MARCO
+    e['conjunto_grava']=comprobar_pisada(f,'grava_total',paso,h)
    e['diferencia_visible_contacto']=sh.from_wkt(e['vista']['superficie']).symmetric_difference(sh.from_wkt(e['contacto']['superficie'])).area
    print('Superficie distinta',e['diferencia_visible_contacto'])
  save(p/'rio.json',dict(mundo=wr['wrp'],base=WP,alturas=wr['alturas'],pieza=v,control=res,quiebros=angulos,paso=paso))

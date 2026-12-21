@@ -18,9 +18,11 @@ def fuentes_mapa(info):
 def localizar(w,info):
  p=info.get('placa')
  if p:
-  j=w.n.index(p['modelo'])
-  a,=w.obj[w.obj['model']==j]
-  assert a['ids']==p['oid'] and np.array_equal(a['matrix'].reshape(4,3),p['pose'])
+  for pieza in (p,p.get('huerta')):
+   if not pieza:continue
+   j=w.n.index(pieza['modelo'])
+   a,=w.obj[w.obj['model']==j]
+   assert a['ids']==pieza['oid'] and np.array_equal(a['matrix'].reshape(4,3),pieza['pose'])
 def cargar_w(nativo):
  f,info,a=referencias(nativo)
  assert a['base']==WP and info['origen']==WP
@@ -125,12 +127,14 @@ def empaquetar(caja,nativo,piso):
  assert {n for n in files if files[n]!=M['archivos'][n]}=={PBO,*repoagua}
  extra=set()
  if repoagua:
-  v=info['placa'];n=v['archivo'];nombre=v['modelo'];extra.add(nombre)
-  assert files[n]==v['pbo'] and control[nombre]==v['compiled']and todas[n]['conservados']==v['conservados']+1
-  todas[n].update(antes=v['pbo_anterior'],conservados=v['conservados'],modificados=1,recursos={Path(nombre).name:v['compiled']})
+  v=info['placa'];n=v['archivo'];piezas=(v,v['huerta'])
+  extra={k['modelo']for k in piezas}
+  assert len(extra)==2 and all(control[k['modelo']]==k['compiled']for k in piezas)
+  assert files[n]==v['pbo']and todas[n]['conservados']==v['conservados']+2
+  todas[n].update(antes=v['pbo_anterior'],conservados=v['conservados'],modificados=2,recursos={Path(k['modelo']).name:k['compiled']for k in piezas})
  origen=read(ANT/'contenido.json')
  assert control.keys()==origen.keys()and {k for k in control if control[k]!=origen[k]}=={WORLD+'/'+v for v in repo}|extra
- if repoagua:assert origen[nombre]==info['placa']['anterior']
+ if repoagua:assert all(origen[k['modelo']]==k['anterior']for k in piezas)
  assert not any(o['path']in control for o in info['nuevos']+info['cambios'])
  save(r/'contenido.json',control)
  print('Recursos',len(control),'incluidos, cambiados',len(repo)+len(extra),flush=True)

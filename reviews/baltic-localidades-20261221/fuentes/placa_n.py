@@ -3,6 +3,7 @@ from cauce_n import *
 from paquete_n import pack,cargar_w
 import hashlib,subprocess as sp
 import lecho_n as fondo
+import huerta_n as segunda
 from ribera_n import terreno_sv
 AUT=F.parents[2]/'tools/water/pond_author_v31.py'
 assert sha(AUT)=='798fc34645c9d913b60e853a8cf6a0edbf1c4db3cc9b5fb3958191fe77b91767'
@@ -77,29 +78,45 @@ def dibujar(root,mat,t):
 def compilar(root,src):
  p=root/'project';out=root/'native';r=out/'resources/water'
  sec.vinculos(p)
+ for nombre,pin in [('riberas51_arena.rvmat','1d8da1bc08cb785a2684f915886fefadae50d124d31c434e868c046023b2f3d0'),
+  ('riberas51.rvmat','e2b23ad6602699858c578813e0f839d74fb9675dc31de0c12c7b72dc8c58ccaf'),
+  ('riberas51_mask.paa','1c830512608f6351c6788b85dcbbc3e4ffd82bce8eb52f5f8acda2f4450c74bf')]:
+  nom=WORLD+'/streams/data/'+nombre
+  b=contenido(*capas.fuente(nom))
+  assert code(b)==pin
+  outdata(p/nom,b)
  r.mkdir(parents=True,exist_ok=True)
  (out/'output').mkdir(parents=True,exist_ok=True)
  cmd=sec.cc.directory_command(p,out,src)
  cmd[6]='-textures='+str(r);cmd[-1]='*.p3d'
- assert sha(cmd[0])==sec.PINBIN and [*src.parent.glob('*.p3d')]==[src]
+ assert sha(cmd[0])==sec.PINBIN and set(src.parent.glob('*.p3d'))=={src,p/segunda.MODELO2}
  dst=out/'output'/OBJETO
  if not dst.exists():
   with (out/'native.log').open('wb') as log:
    c=sp.run(sec.cc.raw_command(cmd),cwd=p,executable=cmd[0],stdin=sp.DEVNULL,stdout=log,stderr=sp.STDOUT,creationflags=sp.CREATE_NO_WINDOW)
   assert c.returncode==0
- assert dst.stat().st_size>1000
+ registro=(out/'native.log').read_text('latin1')
+ fallos=[l for l in registro.splitlines()if re.search('Too many vertices|Material not loaded|Loading of model .*failed|^Error:',l,re.I)]
+ assert not fallos,fallos[:5]
+ assert dst.stat().st_size>1000 and (dst.parent/Path(segunda.MODELO2).name).stat().st_size>1000
  return dst
-def empaquetar(root,src):
+def empaquetar(root,src,seg):
  original=BASE/ARCHIVO;destino=root/ARCHIVO
  assert sha(original)==M['archivos'][ARCHIVO]
  h,ta,pref=pack.table(original)
  assert len(ta)==5367 and pref['prefix']+'/'+OBJETO==MODELO
- cabe=pack.cabecera(h,ta,{OBJETO:src},{})
+ reemplazar={OBJETO:src,seg.name:seg}
+ cabe=pack.cabecera(h,ta,reemplazar,{})
  datos=original.read_bytes()
  assert datos[-21:]==b'\0'+hashlib.sha1(datos[:-21]).digest()
- old=ta[OBJETO]
- assert code(datos[old.offset:old.offset+old.size])==PIN
- blob=cabe+datos[len(h):old.offset]+src.read_bytes()+datos[old.offset+old.size:-21]
+ nuevo=bytearray(cabe);pos=len(h)
+ for n,ruta in sorted(reemplazar.items(),key=lambda g:ta[g[0]].offset):
+  old=ta[n]
+  assert code(datos[old.offset:old.offset+old.size])==(PIN if n==OBJETO else segunda.PIN2)
+  assert pos<=old.offset
+  nuevo.extend(datos[pos:old.offset])
+  nuevo.extend(ruta.read_bytes());pos=old.offset+old.size
+ nuevo.extend(datos[pos:-21]);blob=bytes(nuevo)
  outdata(destino,blob+b'\0'+hashlib.sha1(blob).digest())
  check=destino.read_bytes()
  hh,tb,pr=pack.table(destino)
@@ -108,22 +125,26 @@ def empaquetar(root,src):
  rest=hashlib.sha256()
  for n,v in ta.items():
   ot=tb[n];cop=check[ot.offset:ot.offset+ot.size]
-  if n==OBJETO:assert code(cop)==sha(src)
+  if n in reemplazar:assert code(cop)==sha(reemplazar[n])
   else:
    assert cop==datos[v.offset:v.offset+v.size]
    rest.update(cop)
- return dict(archivo=ARCHIVO,pbo=code(check),pbo_anterior=code(datos),conservados=len(ta)-1,conjunto=rest.hexdigest())
+ return dict(archivo=ARCHIVO,pbo=code(check),pbo_anterior=code(datos),conservados=len(ta)-2,conjunto=rest.hexdigest())
 def hacer(nombre):
  assert nombre.startswith('placa')and nombre[5:].isdigit()
  root=T/nombre
  mat=pose();t=previsto(mat)
  src=dibujar(root,mat,t)
  print('Fuente',sha(src),len(t),flush=True)
+ m2=segunda.fuente(p31.py3d,root)
  binary=compilar(root,src)
+ bin2=binary.parent/m2.name
+ hu=segunda.verificar(bin2.read_bytes());hu['source']=sha(m2)
  placas,grava,geo=caras(binary.read_bytes(),mat,True)
  check=[cotejar(t,layer)for layer in placas]
  datos=fondo.control(terreno_sv()[0],grava,geo,mat)
- v=empaquetar(root,binary)
+ v=empaquetar(root,binary,bin2)
+ hu['pose']=[*np.eye(3).tolist(),hu['puesto']];v['huerta']=hu
  v.update(lecho=datos,carpeta=nombre,modelo=MODELO,oid=OID,pose=mat,antes=52,ahora=len(t),altura=NIVEL,
   anterior=PIN,source=sha(src),compiled=sha(binary),error=check,extension=EXT[OID],autor=sha(AUT),compilador=sec.PINBIN)
  save(root/'placa.json',v)

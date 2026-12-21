@@ -46,12 +46,20 @@ def preparar(caja,nativo,prueba=False):
   # Se conserva el modelo propio anterior junto con su huella para una comparación local del cauce.
   b=contenido(pl['archivo'],Path(n).name)
   anotar('control/'+MP[:8]+'/odol/'+n,b,pl['anterior'])
+  from huerta_n import CAJA2,MODELO2
+  h2=pl['huerta'];n2=h2['modelo']
+  assert n2==MODELO2 and huella(CAJA2)==h2['fuente_anterior']
+  anotar('mlod/'+n2,a/'project'/n2,h2['source'])
+  anotar('odol/'+n2,a/'native/output'/Path(n2).name,h2['compiled'])
+  anotar('control/'+MP[:8]+'/odol/'+n2,contenido(pl['archivo'],Path(n2).name),h2['anterior'])
+  with zipfile.ZipFile(CAJA2)as base2:
+   anotar('control/Riberas51-V/mlod/'+n2,base2.read('mlod/'+n2),h2['mlod_anterior'])
  an('EDICION.md',REV/'EDICION.md')
  an('sector/capas.json',r/'capas.json',m['hierba']['capas'])
  for pieza in ('portales','objetos','nombres','regional','postes02'):an('datos/'+pieza+'.json',T/('datos/'+pieza+'.json'))
  an('continuidad.json',sect/'continuidad.json')
  an('datos/obra.json',T/read(sect/'seleccion.json')['obra']/'obra.json')
- for f in sorted(x+'_n.py'for x in 'entrada base regional puestos area lectura trama barrios parcelas soleras frentes jardines ambiente enseres mesas patios parques ronda atraque destinos apoyo obra control continuidad red vistas sector union contraste fusion tierra paquete edicion encargos pasos cauce placa lecho ribera lindes curso orillas laminas orilla'.split()):
+ for f in sorted(x+'_n.py'for x in 'entrada base regional puestos area lectura trama barrios parcelas soleras frentes jardines ambiente enseres mesas patios parques ronda atraque destinos apoyo obra control continuidad red vistas sector union contraste fusion tierra paquete edicion encargos pasos cauce placa lecho huerta ribera lindes curso orillas laminas orilla'.split()):
   an('fuentes/'+f,F/f)
  for z in (read(sect/'seleccion.json')['testigo'],nativo):
   for modo in ['testigo','intervencion']:
@@ -84,10 +92,10 @@ def preparar(caja,nativo,prueba=False):
  mapa=read(r/'contenido.json')
  odol={k[5:]for k in idx if k.startswith('odol/')}
  mlod={k[5:]for k in idx if k.startswith('mlod/')}
- assert odol==mlod and len(odol)==M['edicion_modelos']+int(bool(pl))
+ assert odol==mlod and len(odol)==M['edicion_modelos']+2*int(bool(pl))
  assert all(o['path']in odol or o['path'].startswith('dz/')for o in read(r/ADJ))
  pares={k.split('/',1)[1].lower():v for k,v in idx.items()if k.startswith(('odol/',directorio,'material/'))and not k.startswith('material/fuentes/')}
- assert len(pares)==M['edicion_contrastes']+int(bool(pl))
+ assert len(pares)==M['edicion_contrastes']+2*int(bool(pl))
  pares[WORLD+'/'+WRP]=idx[meta['wrp_actual']]
  pares[WORLD+'/config.bin']=idx[meta['config_bin_actual']]
  pares[WORLD+'/'+q.NM]=M['malla']

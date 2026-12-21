@@ -154,7 +154,7 @@ const nuevo=d=>d.enc&&!['GA01','LU01','NO01'].includes(d.enc)
  let img=d.foto?'<div><a class="photo '+(d.foto.endsWith('.svg')?'plant':'')+'" href="'+d.foto+'" target="_blank" rel="noopener"><img alt="'+d.n+'. '+d.pie+'" src="'+d.foto+'"><span>'+d.marca+' &nbsp; ↗</span></a><p class="fig">'+d.pie+'</p></div>':''
  let plano=d.plano?'<a href="'+d.plano+'" target="_blank" rel="noopener">Plano local ↗</a>':''
  let fotos=d.vistas.length?'<a href="Galeria.html#'+d.vistas[0].id+'">'+(d.vistas.length===1?'Ver la foto':'Ver las '+d.vistas.length+' fotos')+' ↗</a>':''
- let rio=d.id==='L2648'?'<a href="Orilla.html">Comparar el río ↗</a>':''
+ let rio=d.id==='L2648'?'<a href="Orilla.html">Comparar el río ↗</a><a href="Orilla3D.html">Relieve en 3D ↗</a>':''
  let obra=d.enc?'<a href="Pendientes.html#'+(nuevo(d)?d.enc:'lista')+'">'+d.enc+' · Encargo ↗</a><a href="Encaje.html#'+d.enc+'">Perfiles de terreno ↗</a>':''
  let xz=d.solar?'<div class="solar">★ '+d.enc+' &nbsp; X '+d.solar[0]+' &nbsp; Z '+d.solar[1]+' m</div>':''
  let l=d.calles?'<div class="vial">'+d.calles+'</div>':''
@@ -185,6 +185,8 @@ def crear(nativo,atlas,dest,caja,con_foto=False):
  t,loc,stages,net=censo(nativo,atlas,carpeta,fo)
  from orilla_n import dibujar
  dibujar(nativo,dest)
+ from relieve_n import exportar
+ exportar(nativo,dest)
  from perfiles_n import publicar
  publicar(nativo,dest)
  from contactos_n import emitir
@@ -192,6 +194,6 @@ def crear(nativo,atlas,dest,caja,con_foto=False):
  tag=m['mapa'][:8]
  assert m['mundo']==read(T/atlas/'plantas.json')['mundo']
  for n,b in [('Censo.csv',csv_vivos(loc)),('Mapa.html',hacer(t,loc,stages,net,tag,con_foto))]:outdata(carpeta/n,b)
- save(carpeta/'Censo.json',dict(mundo=m['mundo'],mapa=m['mapa'],lugares=loc,plano=sha(carpeta/'Mapa.html'),tabla=sha(carpeta/'Censo.csv'),orilla=sha(carpeta/'Orilla.html'),encaje=sha(carpeta/'Encaje.html'),perfiles=sha(carpeta/'Perfiles.json'),umbrales=umbrales))
+ save(carpeta/'Censo.json',dict(mundo=m['mundo'],mapa=m['mapa'],lugares=loc,plano=sha(carpeta/'Mapa.html'),tabla=sha(carpeta/'Censo.csv'),orilla=sha(carpeta/'Orilla.html'),relieve=sha(carpeta/'Orilla3D.html'),encaje=sha(carpeta/'Encaje.html'),perfiles=sha(carpeta/'Perfiles.json'),umbrales=umbrales))
  print(len(loc),'destinos',len([x for x in loc if x.get('obra')]),'actuaciones',sum(len(x['vistas'])for x in loc),'fotos',sha(carpeta/'Mapa.html'))
 if __name__=='__main__':crear(*sys.argv[1:5],len(sys.argv)>5)

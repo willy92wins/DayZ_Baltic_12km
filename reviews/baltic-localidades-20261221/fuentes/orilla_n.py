@@ -78,7 +78,7 @@ footer{padding:20px 0 12px;color:#4d6358;font-size:13px}
 @media(max-width:730px){main,header>div{padding:15px 13px}.fila{gap:9px}#vista{gap:8px}.banda{padding:9px 7px;display:block}h2{font-size:17px}.dato{font-size:12px}#seccion{padding:15px 11px}button{padding:9px 13px}small{font-size:10px}.intro{font-size:14px}.ley{font-size:12px;gap:6px 12px}#texto{font-size:14px}}
 @media(max-width:580px){#vista{grid-template-columns:1fr}#vista .banda{display:flex}}
 </style>
-<header><div><small>Baltic &nbsp; / &nbsp; L2648 &nbsp; · &nbsp; Síverski</small><a href="Mapa.html#L2648">Volver al mapa ↗</a></div></header>
+<header><div><small>Baltic &nbsp; / &nbsp; L2648 &nbsp; · &nbsp; Síverski</small><nav aria-label="Otras vistas"><a href="Orilla3D.html">Recorrer en 3D ↗</a>&nbsp; · &nbsp;<a href="Mapa.html#L2648">Volver al mapa ↗</a></nav></div></header>
 <main><div class="fila"><h1>El Orédezh junto al pueblo</h1><span class="mon">Geometría &nbsp; · &nbsp; EL_MUNDO</span></div>
 <p class="intro">Cinco crestas de tierra dividían el recodo. Un sexto corte aparecía junto a la huerta. Compara las orillas, los tres quiebros cercanos y el fondo de grava. Elige «Lecho» en el recodo para seguir el río durante 42 metros.</p>
 <nav id="tabs" aria-label="Zona del río"><button id="a">El recodo</button><button id="b">La huerta</button><button id="c">El vivero</button><button id="d">La curva del bosque</button><button id="e">La punta oeste</button></nav>

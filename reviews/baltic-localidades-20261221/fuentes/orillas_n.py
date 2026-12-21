@@ -30,7 +30,9 @@ def aguas(nativo):
   if file not in pack:return contenido(file,rel)
   ta,pr=tablas[file];assert pr+'/'+rel==n
   raw=q.get(pack[file],ta[rel])
-  if info.get('placa',{}).get('modelo')==n:assert code(raw)==info['placa']['compiled']
+  pl=info.get('placa',{})
+  for pieza in (pl,pl.get('huerta',{})):
+   if pieza.get('modelo')==n:assert code(raw)==pieza['compiled']
   return raw
  sc=recuperar(R51,'c706aa6617bd8a4bc9df7f1119fbbc6d56504365275a6fd7fe3f2dad5542ac8b',('face','materialize'),np=np,pairwise=itertools.pairwise,xyz=lambda v:np.asarray(fm.xyz(v)),od=fm.od,children={},data=dato)
  mode=-1;tipos=collections.Counter();ras=collections.defaultdict(list);pin=[]
