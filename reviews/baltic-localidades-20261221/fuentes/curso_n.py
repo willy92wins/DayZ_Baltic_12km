@@ -1,7 +1,7 @@
 """Lectura de ambos niveles del mundo final. La prueba negativa usa los mismos puntos y el relieve padre."""
 from cauce_n import *
 from paquete_n import cargar_w,localizar,pack
-from placa_n import caras,previsto,ARCHIVO,MODELO,OBJETO,cotejar
+from placa_n import caras,previsto,ARCHIVO,MODELO,OBJETO,cotejar,fondo
 from ribera_n import terreno_sv,defensas,control_raiz,Parque,norm
 def localizar_pieza(root,info,h):
  v=info['placa'];p=T/v['carpeta']/ARCHIVO
@@ -11,9 +11,11 @@ def localizar_pieza(root,info,h):
  with p.open('rb') as f:raw=q.get(f,ta[OBJETO])
  assert code(raw)==v['compiled']
  mat=np.array(v['pose']);t=previsto(mat)
- err=[cotejar(t,a)for a in caras(raw,mat)]
+ capas,grava,geo=caras(raw,mat,True)
+ err=[cotejar(t,a)for a in capas]
+ assert fondo.control(h,grava,geo,mat)==v['lecho']
  assert err==v['error']
- return dict(pbo=v['pbo'],modelo=MODELO,version=code(raw),visible=len(t),contacto=len(t),diferencias=err,instancias=1)
+ return dict(pbo=v['pbo'],modelo=MODELO,version=code(raw),visible=len(t),contacto=len(t),diferencias=err,instancias=1,lecho=v['lecho']),grava
 def recortar(arr,caso,radio=9.):
  x,z,u,v=FRENTE[caso]
  if not len(arr):return arr
@@ -21,7 +23,7 @@ def recortar(arr,caso,radio=9.):
  return arr[((m.max(1)>[x-radio,z-radio])&(m.min(1)<[u+radio,v+radio])).all(1)]
 def capturar(file,caso,keys):
  return [obtn(recortar(file[k],caso))for k in keys]
-def cotejar_antes(caso,a,b):
+def cotejar_antes(caso,a,b,grava):
  def filas(m):
   return collections.Counter(tuple(sorted(tuple(x)for x in t))for t in m.t)
  for j,(m,u)in enumerate(zip(a,b)):
@@ -30,6 +32,8 @@ def cotejar_antes(caso,a,b):
   mas=y-x
   if j==0 and caso=='recodo':
    assert mas==filas(obtn(anadir()))
+  elif j==2 and caso=='recodo':
+   assert mas==filas(obtn(np.asarray(grava[0],dtype='f')))
   else:assert not mas
 def comparar(caso,mod,h,paso,antes):
  pg,w,g=malla_agua(caso,antes,paso,mod)
@@ -43,13 +47,55 @@ def comparar(caso,mod,h,paso,antes):
   assert e['0.01']['piezas']==1 and not e['islas']and e['margen'][0]>.03
   assert e['0.18']['radio']>(2.8 if caso=='recodo'else .8)
  return e
+def aristas(pg,d):
+ x,z=pg[0,0];u,v=pg[-1,-1]
+ forma=profundidad_a_contorno(pg[0,:,0],pg[:,0,1],d)
+ lista=[]
+ for reg in sh.get_parts(forma):
+  pts=np.array(reg.simplify(.35).exterior.coords)[:-1]
+  t=pts-np.roll(pts,1,axis=0);l=np.linalg.norm(t,axis=1)
+  t=t/l[:,None]
+  g=np.degrees(np.arccos(np.clip(np.einsum('ij,ij->i',t,np.roll(t,-1,axis=0)),-1.,1.)))
+  for i in np.argsort(-g):
+   x1,z1=pts[i]
+   if x+.9<x1<u-.9 and z+.9<z1<v-.9 and g[i]>=18 and min(l[i],l[(i+1)%len(t)])>.11:
+    lista.append([round(float(g[i]),1),*np.round(pts[i],2).tolist()])
+ return sorted(lista,reverse=True)[:6]
+def quiebros(f,h,paso):
+ resultado={}
+ for caso in PERIFERIA:
+  a=capas_locales(caso,False)
+  v=capturar(f,caso,['placa','rio','grava'])
+  g=capturar(f,caso,['contacto','rioFisico','gravaFisica'])
+  r=resultado[caso]={}
+  for label,model,alt in [('antes',a,H),('vista',v,h),('contacto',g,h)]:
+   pg,w,gr=malla_agua(caso,True,paso,model)
+   forma,d,e=eslabon(caso,pg,w,gr,alt,paso)
+   e['giros']=aristas(pg,d)
+   e['margen']=comprobar_borde(model[0],alt,sh.box(*FRENTE[caso]))
+   e['superficie']=forma.simplify(.075).wkt
+   e['islas']=[v0.area for v0 in sh.get_parts(forma)if v0.area<.4*forma.area]
+   e['perfil']=dict(ancho_01=2*e['0.01']['radio'],ancho_18=2*e['0.18']['radio'])
+   r[label]=e
+   if label!='antes':
+    assert all(e[j]['conexion'] for j in ('0.01','0.08','0.18'))and e['margen'][0]>.03
+    assert e['giros'][0][0]<55 and e['giros'][0][0]<r['antes']['giros'][0][0]*.4
+    if label=='vista':dd=d
+    else:
+     r['desfase']=float(np.max(abs(d-dd)))
+     assert r['desfase']<.0005
+   print(caso,label,e['giros'][0][0],round(e['perfil']['ancho_01'],3),round(e['perfil']['ancho_18'],3),flush=True)
+  if caso=='vivero':
+   assert r['antes']['0.01']['conexion'] and not r['antes']['0.08']['conexion'] and not r['antes']['0.18']['conexion']
+   assert r['vista']['perfil']['ancho_18']>3.5
+ return resultado
 def resolver(caja,paso=.05):
  p=T/caja;wr=read(p/'wrp.json')
  w=cargar_w(caja);es=read(p/'seleccion.json')
  h=zona_alturas(es)
  assert np.array_equal(w.h,h) and np.array_equal(h,terreno_sv()[0])
- assert code(w.buf)==wr['wrp']and np.sum(H!=h)==60 and len(w.obj)==wr['objetos']
- v=localizar_pieza(p,es,h);res={}
+ assert code(w.buf)==wr['wrp']and np.sum(H!=h)==93 and len(w.obj)==wr['objetos']
+ v,grava=localizar_pieza(p,es,h);res={}
  j=Parque('SV','patios04')
  v['defensas']=defensas(j.s,j.c,h)
  ajustes=read(p/'ajustes.json');v['raices']=[]
@@ -63,6 +109,7 @@ def resolver(caja,paso=.05):
  del w
  with np.load(p/'cotas-hidricas.npz',allow_pickle=False)as f:
   assert str(f['wrp'])==wr['wrp']
+  angulos=quiebros(f,h,paso)
   for caso in ZONAS:
    antes=capas_locales(caso,False)
    # La ventana de extracción inicial usa seis metros para el margen de la pieza.
@@ -70,7 +117,9 @@ def resolver(caja,paso=.05):
    fisico=capturar(f,caso,['contacto','rioFisico','gravaFisica'])
    x,z,u,b=FRENTE[caso];box=sh.box(x-5.8,z-5.8,u+5.8,b+5.8)
    def dentro(m):return [obtn(t.t[np.unique(t.tree.query(box))])for t in m]
-   cotejar_antes(caso,dentro(antes),dentro(visible))
+   cotejar_antes(caso,dentro(antes),dentro(visible),grava)
+   if caso=='recodo':
+    assert np.array_equal(dentro(visible)[2].t,dentro(fisico)[2].t)or fondo.comparar_grava(dentro(visible)[2].t,dentro(fisico)[2].t)<.0001
    e=res[caso]={}
    for label,model,alt,pre in [('antes',antes,H,True),('vista',visible,h,False),('contacto',fisico,h,False)]:
     e[label]=comparar(caso,model,alt,paso,pre)
@@ -87,5 +136,5 @@ def resolver(caja,paso=.05):
     e['grava']=dict(desfase_anterior=float(dx.max()),desfase_actual=float(dy.max()),nuevos_desajustes=int(np.sum(despues0&~antes0)))
    e['diferencia_visible_contacto']=sh.from_wkt(e['vista']['superficie']).symmetric_difference(sh.from_wkt(e['contacto']['superficie'])).area
    print('Superficie distinta',e['diferencia_visible_contacto'])
- save(p/'rio.json',dict(mundo=wr['wrp'],base=WP,alturas=wr['alturas'],pieza=v,control=res,paso=paso))
+ save(p/'rio.json',dict(mundo=wr['wrp'],base=WP,alturas=wr['alturas'],pieza=v,control=res,quiebros=angulos,paso=paso))
 if __name__=='__main__':resolver(sys.argv[1])

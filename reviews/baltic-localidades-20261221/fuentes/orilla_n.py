@@ -11,11 +11,12 @@ def recoger(caja):
  res={}
  with np.load(t/'cotas-hidricas.npz',allow_pickle=False)as f:
   assert str(f['wrp'])==ri['mundo']
-  for name in ('recodo','huerta'):
+  for name in [*ZONAS,*PERIFERIA]:
    antes=capas_locales(name,False)
    actual=capturar(f,name,['placa','rio','grava'])
-   x,z,u,v=FRENTE[name];cas=ri['control'][name]
+   x,z,u,v=FRENTE[name];cas=ri['control'if name in ZONAS else'quiebros'][name]
    base={'marco':[x,z,u,v],'agua':{},'perfil':[],'curvas':[]}
+   if name in PERIFERIA:base['giro']=[cas[k]['giros'][0][0]for k in ('antes','vista')]
    for stamp in ('antes','vista','contacto'):
     formas=sh.get_parts(sh.from_wkt(cas[stamp]['superficie']))
     base['agua'][stamp]=[[linea(p.exterior.coords)]+[linea(s.coords)for s in p.interiors]for p in formas]
@@ -24,12 +25,21 @@ def recoger(caja):
     q=np.stack(np.meshgrid(X,Z),-1)
     y=cota(nh,q)
     base['curvas'].append([[linea(o.exterior.simplify(.105).coords)for o in sh.get_parts(profundidad_a_contorno(X,Z,y-c))if o.area>1.]for c in np.arange(4.,8.26,.5)])
-   pts=[(7941+j*6,6801+j*6)for j in range(5)] if name=='recodo'else[(7851,6705),(7853,6706),(7848,6703)]
-   ang=np.array([-1.,1.])/np.sqrt(2.)if name=='recodo'else np.array([-.422618,.906308])
-   for pos in pts:
-    eje=np.linspace(-13.,13.,261)if name=='recodo'else np.linspace(-8.,8.,161)
+   pts,vec,radio={
+    'recodo':([(7941+j*6,6801+j*6)for j in range(5)]+[(7953,6813)],[-1.,1.],13.),
+    'huerta':([(7851,6705),(7853,6706),(7848,6703)],[-.422618,.906308],8.),
+    'vivero':([(7874,6712),(7889,6715),(7901,6721)],[-.30,.954],5.85),
+    'codo':([(8008,6788),(8010,6793),(8010,6799)],[-1.,.09],9.15),
+    'pico':([(7839,6699)],[-.875,.485],5.35)
+   }[name]
+   for j,pos in enumerate(pts):
+    largo=name=='recodo'and j==5
+    ang=np.array([-1.,-1.]if largo else vec);ang/=np.linalg.norm(ang)
+    long=15.*np.sqrt(2.) if largo else radio
+    eje=np.linspace(-long,long,1+2*round(long*15))
     q=np.array(pos)[None,:]+ang[None,:]*eje[:,None]
-    col=dict(x=pos[0],z=pos[1],extremos=linea(q[[0,-1]]),ancho=float(eje[-1]-eje[0]))
+    col=dict(x=pos[0],z=pos[1],extremos=linea(q[[0,-1]]),ancho=float(eje[-1]-eje[0]),largo=largo)
+    if largo:col['tierra']=np.round(cota(h,q),3).tolist()
     for stamp,m,nh in [('antes',antes,H),('vista',actual,h)]:
      a,g,agua=orilla(q,m,nh);y=np.maximum(a,g);ag=agua-y
      col[stamp]=np.round(y,3).tolist()
@@ -70,19 +80,20 @@ footer{padding:20px 0 12px;color:#4d6358;font-size:13px}
 </style>
 <header><div><small>Baltic &nbsp; / &nbsp; L2648 &nbsp; · &nbsp; Síverski</small><a href="Mapa.html#L2648">Volver al mapa ↗</a></div></header>
 <main><div class="fila"><h1>El Orédezh junto al pueblo</h1><span class="mon">Geometría &nbsp; · &nbsp; EL_MUNDO</span></div>
-<p class="intro">Cinco crestas de tierra dividían el recodo. Un sexto corte aparecía junto a la huerta. Compara los dos terrenos y elige una sección para ver dónde asomaba el fondo.</p>
-<nav id="tabs" aria-label="Zona del río"><button id="a">El recodo</button><button id="b">La huerta</button></nav>
+<p class="intro">Cinco crestas de tierra dividían el recodo. Un sexto corte aparecía junto a la huerta. Compara las orillas, los tres quiebros cercanos y el fondo de grava. Elige «Lecho» en el recodo para seguir el río durante 42 metros.</p>
+<nav id="tabs" aria-label="Zona del río"><button id="a">El recodo</button><button id="b">La huerta</button><button id="c">El vivero</button><button id="d">La curva del bosque</button><button id="e">La punta oeste</button></nav>
 <div id="vista">
 <section class="antes"><div class="banda"><h2>Antes</h2><span class="dato" id="partes"></span></div><svg id="izq" class="plano" role="img" aria-label="Planta antes del ajuste"></svg></section>
-<section><div class="banda"><h2>Ahora</h2><span class="dato">Cauce continuo</span></div><svg id="der" class="plano" role="img" aria-label="Planta tras el ajuste"></svg></section>
+<section><div class="banda"><h2>Ahora</h2><span class="dato" id="nuevo">Cauce continuo</span></div><svg id="der" class="plano" role="img" aria-label="Planta tras el ajuste"></svg></section>
 </div>
 <div class="ley"><b>Agua</b><b class="ant">Tierra ahora sumergida</b><b class="ve">Relieve</b><b class="sec">Sección elegida</b></div>
 <section id="seccion"><div class="fila"><h2 id="titulo"></h2><nav id="indices" aria-label="Seleccionar sección"></nav></div>
-<p class="sub">Elige un número del plano o de la fila. El corte parte de la margen noroeste. La línea discontinua muestra el perfil anterior.</p>
-<svg id="traza" role="img" aria-label="Sección transversal en metros"></svg><div id="texto" aria-live="polite"></div></section>
-<footer>La planta usa la misma escala a ambos lados. Las curvas de nivel se separan 50 cm. La sección amplía la altura para distinguir centímetros. Las cotas incorporan terreno y grava visible. El nivel del agua se conserva en 3,975 m. Los dibujos se calculan con el relieve y los modelos del mapa. Las fotos del cliente se identifican aparte.</footer>
+<p class="sub" id="pista"></p>
+<svg id="traza" role="img" aria-label="Perfil del lecho en metros"></svg><div id="texto" aria-live="polite"></div></section>
+<footer>La planta usa la misma escala a ambos lados. Las curvas de nivel se separan 50 cm. La sección amplía la altura para distinguir centímetros. Las cotas incorporan terreno y grava visible. El nivel del agua se conserva en 3,975 m. Los dibujos se calculan con el relieve y los modelos del mapa. Los ángulos indican el mayor cambio de dirección en el interior de cada ventana, con una simplificación de 35 cm. Las fotos del cliente se identifican aparte.</footer>
 </main><script>
 const geo=SUSTITUIR_DATOS, by=id=>document.getElementById(id), num=t=>t.toLocaleString('es-ES',{maximumFractionDigits:2}), path=(linea,xy)=>'M'+linea.map(a=>xy(a).join(',')).join('L')
+const tabs={a:'recodo',b:'huerta',c:'vivero',d:'codo',e:'pico'}
 let key='recodo', elegida=0
 function planta(id,d,before){
  const [x0,z0,x1,z1]=d.marco,k=590/(x1-x0),h=(z1-z0)*k,el=by(id)
@@ -110,7 +121,7 @@ function planta(id,d,before){
 }
 function seccion(t){
  const el=by('traza'),w=el.getBoundingClientRect().width,an=Math.max(300,Math.round(w))
- const vmin=Math.floor(2*Math.min(...t.vista,...t.antes))*.5-.25,vmax=Math.ceil(2*Math.max(...t.antes,...t.vista))*.5+.2
+ const vmin=Math.floor(2*Math.min(...t.vista,...t.antes,...(t.tierra||[])))*.5-.25,vmax=Math.ceil(2*Math.max(...t.antes,...t.vistaW))*.5+.2
  const piso=187,left=43,right=an-12,y=v=>+(piso-169*(v-vmin)/(vmax-vmin)).toFixed(2)
  const x=u=>+(left+(right-left)*u).toFixed(2)
  const puntos=a=>a.map((v,i)=>[x(1-i/(a.length-1)),y(v)])
@@ -118,6 +129,7 @@ function seccion(t){
  const relleno=a=>linea(a)+'L'+left+','+piso+'L'+right+','+piso+'Z'
  el.setAttribute('viewBox','0 0 '+an+' 216')
  let s='<path d="'+relleno(t.vistaW)+'" fill="#80bacc"/><path d="'+relleno(t.vista)+'" fill="#cad7b3"/>'
+ if(t.largo)s+='<path d="'+relleno(t.tierra)+'" fill="#c1aa89"/><path d="'+linea(t.tierra)+'" stroke="#67472f" stroke-width="1.6" fill="none"/>'
  for(let i=Math.ceil(vmin);i<=vmax;i++){
   s+='<path d="M'+left+' '+y(i)+'H'+right+'" stroke="#516448" opacity=".28"/><text x="'+(left-6)+'" y="'+(y(i)+4)+'" fill="#364939" font-size="12" text-anchor="end">'+i+' m</text>'
  }
@@ -126,27 +138,32 @@ function seccion(t){
  el.innerHTML=s
  const frase=n=>Math.abs(n)<.005?'el terreno toca la lámina':n>0?'hay '+num(n*100)+' cm de agua':'el terreno sobresale '+num(-n*100)+' cm'
  const ayer=n=>Math.abs(n)<.005?'el terreno tocaba la lámina':n>0?'había '+num(n*100)+' cm de agua':'el terreno sobresalía '+num(-n*100)+' cm'
+ by('pista').textContent=t.largo?'Del suroeste al noreste. En pardo aparece el terreno ajustado y en verde la grava sumergida. La línea discontinua indica el perfil original.':'Selecciona una línea en la planta o un número. La línea discontinua indica el perfil original. Las alturas y distancias están en metros.'
+ if(t.largo){
+  const dif=g=>num(100*(Math.max(...g)-Math.min(...g)))
+  by('texto').textContent='En estos '+num(t.ancho)+' m, la diferencia de altura en el fondo pasa de '+dif(t.tierra)+' cm con el terreno solo a '+dif(t.vista)+' cm con la grava. El agua conserva la misma cota.'
+  return
+ }
  by('texto').textContent='En el centro de la sección '+ayer(t.antesh)+' y ahora '+frase(t.vistah)+'.'
 }
 function iniciar(){
  let d=geo[key]
- by('a').setAttribute('aria-pressed',String(key==='recodo'))
- by('b').setAttribute('aria-pressed',String(key==='huerta'))
- by('partes').textContent=key==='recodo'?'6 pozas':'2 tramos'
+ for(let n in tabs)by(n).setAttribute('aria-pressed',String(key===tabs[n]))
+ by('partes').textContent=d.giro?'Giro de '+num(d.giro[0])+'°':key==='recodo'?'6 pozas':'2 tramos'
+ by('nuevo').textContent=d.giro?'Giro de '+num(d.giro[1])+'°':'Cauce continuo'
  by('indices').replaceChildren()
  d.perfil.forEach((t,i)=>{
   let b=document.createElement('button')
-  b.textContent=i+1
-  b.setAttribute('aria-label','Sección '+(i+1));b.setAttribute('aria-pressed',String(elegida===i))
+  b.textContent=t.largo?'6 · Lecho':i+1
+  b.setAttribute('aria-label',t.largo?'6 · Lecho':'Sección '+(i+1));b.setAttribute('aria-pressed',String(elegida===i))
   b.onclick=()=>{elegida=i;iniciar();by('indices').children[i].focus({preventScroll:true})}
   by('indices').append(b)
  })
  const t=d.perfil[elegida]
- by('titulo').textContent='Sección '+(elegida+1)+' · X '+t.x+' / Z '+t.z
+ by('titulo').textContent=t.largo?'Fondo a lo largo del recodo':'Sección '+(elegida+1)+' · X '+t.x+' / Z '+t.z
  planta('izq',d,true);planta('der',d,false);seccion(t)
 }
-by('a').onclick=()=>{key='recodo';elegida=0;iniciar()}
-by('b').onclick=()=>{key='huerta';elegida=0;iniciar()}
+for(let n in tabs)by(n).onclick=()=>{key=tabs[n];elegida=0;iniciar()}
 iniciar()
 addEventListener('resize',()=>seccion(geo[key].perfil[elegida]))
 </script></html>'''

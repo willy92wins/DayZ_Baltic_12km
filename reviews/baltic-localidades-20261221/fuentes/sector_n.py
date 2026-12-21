@@ -108,8 +108,8 @@ def correr(caja,plan,modo='ambos',radio='2'):
  assert esc['mapa']==MP and esc['origen']==WP and esc['config']==M['config']
  if esc['nodos']:
   assert esc['nodos']==esc['ribera']['nodos'] and esc['terreno']==esc['ribera']['alturas']
-  assert esc['terreno']=='552f630065225b606a15ace9de25b02d98ec3a9bc2609eef2570fb5f39b9c300' and len(esc['nodos'])==60
-  assert esc['placa']['pbo']=='de9447065c565c059a6ca62e6b208d8c4d57b6673f45f04ce0c15bc9c1077ba5'
+  assert esc['terreno']=='8247bc41c6e573a95c46a3ca29c9720d4076d7ec3ffcccd358b1f2656ea69912' and len(esc['nodos'])==93
+  assert esc['placa']['pbo']=='8dcd7df3d5096e1d97036136be57386ee72bf5e74738f30723f5c36d0e542e14'
   ss.alturas(a,esc)
  else:assert esc['terreno']==A['alturas']
  esc['radio']=RADIO

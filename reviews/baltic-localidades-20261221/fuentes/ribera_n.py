@@ -1,16 +1,16 @@
 """Asiento del arbolado real y protección de la pista a ambos lados de los dos cortes."""
 from parques_n import *
 import humedad_b
-from cauce_n import ZONAS,FRENTE,EXT,E0,NIVEL,muestras,obtn,anadir,cota,nuevo,huella
+from cauce_n import ZONAS,NODOS_SV,FRENTE,EXT,E0,NIVEL,muestras,obtn,anadir,cota,nuevo,huella
 from functools import lru_cache
 def terreno_sv():
- h,nodos=nuevo(sum(ZONAS.values(),[]))
- assert len(nodos)==60 and len(ZONAS['huerta'])==2
+ h,nodos=nuevo(NODOS_SV)
+ assert len(nodos)==93 and len(ZONAS['huerta'])==2
  return h,nodos
 def dominio():
  # Soporte completo de cada vértice, incluidas las diagonales largas.
  d=np.array([[6,0],[0,6],[-6,6],[-6,0],[0,-6],[6,-6]])
- a=np.array(sum(ZONAS.values(),[]))[:,:2]
+ a=np.array(NODOS_SV)[:,:2]
  anillo=np.unique(np.vstack([a,(a[:,None]+d[None]).reshape(-1,2),anadir()[:,:,::2].reshape(-1,2)]),axis=0)
  return sh.union_all(sh.polygons(a[:,None]+d[None])),anillo
 def defensas(s,c,h):
@@ -44,7 +44,7 @@ def defensas(s,c,h):
  return dict(huella=float(zona.area),anillo=len(pp),mascaras=n,calles=vias,caras_controladas=len(old),max_antes=old.max(),max_ahora=now.max())
 @lru_cache(maxsize=1)
 def aguas():
- box=sh.box(7800,6660,8020,6870);a=[]
+ box=sh.box(7800,6660,8050,6870);a=[]
  for m in muestras():
   t=m.t[np.unique(m.tree.query(box))]
   a.append(obtn(t))

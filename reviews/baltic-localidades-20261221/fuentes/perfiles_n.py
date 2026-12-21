@@ -121,7 +121,7 @@ footer{margin:19px 0 12px;font-size:14px;color:var(--pf)}#enlaces{margin-top:20p
 @media(max-width:790px){.cuerpo{grid-template-columns:1fr}#planta{max-width:370px;margin:10px auto}button,select{min-height:44px}.fila{gap:8px}#datos{margin-bottom:16px}#lectura{padding:9px 10px}.puertas{margin-top:10px}#lados{margin:12px 0}.puertas strong{font-size:16px}#enlaces{margin:14px 0 0}}
 @media(max-width:480px){.puertas{grid-template-columns:1fr}.cuerpo{gap:13px}#lados button{flex:1 1 43%;text-align:center}section{padding:14px 12px}header nav{gap:10px;font-size:13px}}
 </style>
-<header><div><small>Baltic &nbsp; / &nbsp; Guía de modelado</small><nav><a href="Pendientes.html">Ver encargos</a><a href="Mapa.html" id="mapa">Situar en el mapa ↗</a></nav></div></header>
+<header><div><small>Baltic &nbsp; / &nbsp; Guía de modelado</small><nav><a href="Umbrales.html" id="umbrales">Guías de entrada ↗</a><a href="Pendientes.html">Ver encargos</a><a href="Mapa.html" id="mapa">Situar en el mapa ↗</a></nav></div></header>
 <main><div class="fila"><span class="tag" id="fase"></span><select id="solar" aria-label="Cambiar solar"></select></div>
 <h1 id="titulo"></h1><p id="datos"></p>
 <div class="cuerpo">
@@ -233,6 +233,7 @@ function cargar(id){
  $('fase').textContent=d.id+'   /   '+d.ciudad+'   ·   '+d.fase
  $('titulo').textContent=d.titulo
  $('mapa').href='Mapa.html#'+d.zona
+ $('umbrales').href='Umbrales.html#'+d.id
  $('datos').textContent='Envolvente '+fmt(d.ancho)+' × '+fmt(d.fondo)+' m     ·     Resguardo '+fmt(d.resguardo)+' m     ·     Altura '+(extra?'máxima ':'propuesta ')+fmt(d.alto)+' m     ·     Giro '+fmt(d.giro,0)+'°'
  $('extremo').innerHTML='Terreno bajo la huella &nbsp; <b>'+ncm(d.bajo[2])+' a '+ncm(d.altoT[2])+'</b>.'
  $('uso').textContent=extra?(d.id==='AL01'?'Mantén 1,30 m de paso entre caballetes. Ajusta cada apoyo a su cota local.':'Mantén el paso de 3,20 m entre lados. El borde de la plataforma debe seguir el camino sin crear un escalón.'):'El suelo interior está en Y = 0. Prolonga el zócalo por debajo del punto más bajo. Reserva el espacio para salvar el desnivel dentro del edificio.'

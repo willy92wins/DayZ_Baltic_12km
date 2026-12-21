@@ -187,9 +187,11 @@ def crear(nativo,atlas,dest,caja,con_foto=False):
  dibujar(nativo,dest)
  from perfiles_n import publicar
  publicar(nativo,dest)
+ from contactos_n import emitir
+ umbrales=emitir(nativo,dest)
  tag=m['mapa'][:8]
  assert m['mundo']==read(T/atlas/'plantas.json')['mundo']
  for n,b in [('Censo.csv',csv_vivos(loc)),('Mapa.html',hacer(t,loc,stages,net,tag,con_foto))]:outdata(carpeta/n,b)
- save(carpeta/'Censo.json',dict(mundo=m['mundo'],mapa=m['mapa'],lugares=loc,plano=sha(carpeta/'Mapa.html'),tabla=sha(carpeta/'Censo.csv'),orilla=sha(carpeta/'Orilla.html'),encaje=sha(carpeta/'Encaje.html'),perfiles=sha(carpeta/'Perfiles.json')))
+ save(carpeta/'Censo.json',dict(mundo=m['mundo'],mapa=m['mapa'],lugares=loc,plano=sha(carpeta/'Mapa.html'),tabla=sha(carpeta/'Censo.csv'),orilla=sha(carpeta/'Orilla.html'),encaje=sha(carpeta/'Encaje.html'),perfiles=sha(carpeta/'Perfiles.json'),umbrales=umbrales))
  print(len(loc),'destinos',len([x for x in loc if x.get('obra')]),'actuaciones',sum(len(x['vistas'])for x in loc),'fotos',sha(carpeta/'Mapa.html'))
 if __name__=='__main__':crear(*sys.argv[1:5],len(sys.argv)>5)

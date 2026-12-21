@@ -10,8 +10,10 @@ def privar(caja,nativo,web='publico'):
   ri=read(p/'rio.json')
   assert ri['mundo']==wr['wrp']and ri['alturas']==wr['alturas']==m['nucleos']['ribera']['alturas']
   assert pl==exp['placa'] and pl['pbo']==ri['pieza']['pbo']==m['archivos'][pl['archivo']]
-  assert len(m['nucleos']['ribera']['nodos'])==wr['nodos']==60
-  assert ri['pieza']['diferencias']==[0.,0.]and len(set(ri['pieza']['raices']))==32
+  assert len(m['nucleos']['ribera']['nodos'])==wr['nodos']==93
+  assert ri['pieza']['diferencias']==[0.,0.]and len(set(ri['pieza']['raices']))==47
+  assert ri['pieza']['lecho']==pl['lecho']and pl['lecho']['triangulos']==1407
+  assert set(ri['quiebros'])=={'pico','vivero','codo'} and all(x['desfase']<.0005 for x in ri['quiebros'].values())
   assert set(ri['control'])=={'recodo','huerta'}
   for caso,v in ri['control'].items():
    assert not v['antes']['0.01']['conexion']
@@ -69,6 +71,16 @@ def privar(caja,nativo,web='publico'):
  assert all(sha(OUT/k)==v0 for k,v0 in kits['kit'].items())
  assert fichas['encaje']==sha(destino/'Encaje.html')and fichas['perfiles']==sha(destino/'Perfiles.json')
  datos_perfiles=read(destino/'Perfiles.json')
+ uniones=read(destino/'Umbrales.json')
+ assert fichas['umbrales']==sha(destino/'Umbrales-Baltic.zip')and set(uniones['guias'])==set(datos_perfiles['solares'])
+ assert uniones['mundo']==m['mundo']and uniones['alturas']==wr['alturas']
+ for ref,u in uniones['guias'].items():
+  f=datos_perfiles['solares'][ref]
+  assert sha(destino/u['ruta'])==u['guia']and u['solar']==f['guia']and len(u['pasos'])==len(f['pasos'])==2
+  for x,y in zip(u['pasos'],f['pasos'],strict=True):
+   assert x['origen']==y['centro']and x['luz']==y['ancho']and x['union']<.000003 and x['holgura']>-.000003
+   assert abs(x['desnivel']+y['centro'][1])<.00001
+ assert uniones['tabla']['lineas']==65 and uniones['tabla']['union']<1.e-6 and uniones['tabla']['pendiente']<.034
  assert datos_perfiles['mundo']==m['mundo']and datos_perfiles['alturas']==wr['alturas']and len(datos_perfiles['solares'])==14
  assert {d0['enc']:d0['id']for d0 in fichas['lugares']if d0['enc']}=={k:d0['zona']for k,d0 in datos_perfiles['solares'].items()}
  assert len(fichas['lugares'])==74 and sum(1 for x in fichas['lugares']if 'plano'in x)==61
@@ -89,6 +101,7 @@ def privar(caja,nativo,web='publico'):
   s=m['nucleos']['ribera']
   salida.update(nodos=wr['nodos'],arboles_ribera=len(ri['pieza']['raices']),recolocados=s['recolocados'],max_traslado=s['max_distancia'],linderos={k:sum(len(ids)for ids in v.values())for k,v in m['nucleos']['linderos'].items()},rio=sha(p/'rio.json'),pbo_agua=pl['pbo'])
   assert sum(salida['linderos'].values())==175 and salida['vegetacion']==329 and salida['detalle']==1676
+ salida.update(umbrales=fichas['umbrales'],guias=len(uniones['guias']),rodadas=uniones['tabla']['lineas'])
  return salida
 def resumen(caja,nativo,web):
  salida=privar(caja,nativo,web)

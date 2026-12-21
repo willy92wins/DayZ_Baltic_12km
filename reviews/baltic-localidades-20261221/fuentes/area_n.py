@@ -11,7 +11,7 @@ def celdas(s,r=47):
  a,b=np.nonzero(terreno()[2047-z-r:2047-z+r+1,x-r:x+r+1])
  i=(x+b-r)*6;j=(z+r-a)*6
  return sh.box(i-3,j-3,i+3,j+3)
-ALTURA_SV='552f630065225b606a15ace9de25b02d98ec3a9bc2609eef2570fb5f39b9c300'
+ALTURA_SV='8247bc41c6e573a95c46a3ca29c9720d4076d7ec3ffcccd358b1f2656ea69912'
 def zona_alturas(info):
  if not info.get('nodos'):
   assert info['terreno']==A['alturas']
@@ -21,7 +21,7 @@ def zona_alturas(info):
  for i,j,base,y in info['nodos']:
   assert h[i,j]==base and y!=base
   h[i,j]=y
- assert np.sum(h!=H)==60 and code(h.tobytes())==ALTURA_SV
+ assert np.sum(h!=H)==93 and code(h.tobytes())==ALTURA_SV
  return h
 def utilizar(h):
  global superficie

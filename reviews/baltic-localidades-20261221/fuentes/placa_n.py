@@ -2,6 +2,8 @@
 from cauce_n import *
 from paquete_n import pack,cargar_w
 import hashlib,subprocess as sp
+import lecho_n as fondo
+from ribera_n import terreno_sv
 AUT=F.parents[2]/'tools/water/pond_author_v31.py'
 assert sha(AUT)=='798fc34645c9d913b60e853a8cf6a0edbf1c4db3cc9b5fb3958191fe77b91767'
 sys.path.insert(0,str(AUT.parent))
@@ -19,14 +21,22 @@ def pose():
  mat=a['matrix'].reshape(4,3).astype(float)
  assert np.array_equal(mat[:3],np.eye(3))and np.array_equal(mat[3],[7941.,NIVEL,6792.])
  return mat
-def caras(b,mat):
+def caras(b,mat,lecho=False):
  ob=fm.od.ODOL.from_bytes(b,strict=True)
  assert not ob.lod_errors and ob.version==56 and len(ob.lods)==4
  a,geo,mem,u=ob.lods
- assert a.textures==[p31.VIS_TEX] and u.textures==[p31.ROAD_TEX] and p31.VIS_MAT.encode() in b
- assert not geo.faces and not mem.faces and abs(u.resolution-3e15)<1e9
+ assert p31.VIS_MAT.encode() in b
+ assert set(a.textures)==({p31.VIS_TEX,fondo.PIEDRA} if lecho else {p31.VIS_TEX})
+ assert set(u.textures)==({p31.ROAD_TEX,fondo.SUELO} if lecho else {p31.ROAD_TEX})
+ assert bool(geo.faces)==lecho and not mem.faces and abs(u.resolution-3e15)<1e9
  face=recuperar(R51,'c706aa6617bd8a4bc9df7f1119fbbc6d56504365275a6fd7fe3f2dad5542ac8b',('face',),np=np,pairwise=itertools.pairwise,xyz=lambda v:np.asarray(fm.xyz(v)))['face']
  d,c=face(a,mat,'vista'),face(u,mat,'agua')
+ if lecho:
+  assert fondo.ARENA.encode()in b and dict(geo.named_properties)['class']=='pond'
+  va,ga=face(a,mat,'gravaV'),face(u,mat,'grava')
+  assert len(d)+len(va)==len(a.faces)==len(u.faces)==len(c)+len(ga)
+  assert len(d)==len(c)and len(ga)==len(va)>0
+  return (c,d),(va,ga),geo
  assert len(d)==len(a.faces)==len(u.faces)==len(c)
  return c,d
 def orientar(t):
@@ -57,7 +67,7 @@ def dibujar(root,mat,t):
  modelo=p31.build_model(local.tolist(),huella(local).bounds,local.tolist())
  modelo.lods[1].properties['autocenter']='0'
  # Las cuatro anclas de tamaño son simétricas y carecen de caras. La matriz del mundo se conserva.
- extent=np.maximum(np.abs(local.reshape(-1,3)).max(0),[.05,.001,.05])
+ extent=fondo.preparar(p31.py3d,modelo,mat,terreno_sv()[0])
  for lod in (modelo.lods[0],modelo.lods[2]):
   if lod.resolution==1.e15:lod.points.clear()
   for sign in [(-1,-1,-1),(-1,1,1),(1,1,-1),(1,-1,1)]:
@@ -110,9 +120,11 @@ def hacer(nombre):
  src=dibujar(root,mat,t)
  print('Fuente',sha(src),len(t),flush=True)
  binary=compilar(root,src)
- check=[cotejar(t,layer)for layer in caras(binary.read_bytes(),mat)]
+ placas,grava,geo=caras(binary.read_bytes(),mat,True)
+ check=[cotejar(t,layer)for layer in placas]
+ datos=fondo.control(terreno_sv()[0],grava,geo,mat)
  v=empaquetar(root,binary)
- v.update(carpeta=nombre,modelo=MODELO,oid=OID,pose=mat,antes=52,ahora=len(t),altura=NIVEL,
+ v.update(lecho=datos,carpeta=nombre,modelo=MODELO,oid=OID,pose=mat,antes=52,ahora=len(t),altura=NIVEL,
   anterior=PIN,source=sha(src),compiled=sha(binary),error=check,extension=EXT[OID],autor=sha(AUT),compilador=sec.PINBIN)
  save(root/'placa.json',v)
  print(v)

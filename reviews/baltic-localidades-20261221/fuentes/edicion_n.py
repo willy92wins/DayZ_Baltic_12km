@@ -51,7 +51,7 @@ def preparar(caja,nativo,prueba=False):
  for pieza in ('portales','objetos','nombres','regional','postes02'):an('datos/'+pieza+'.json',T/('datos/'+pieza+'.json'))
  an('continuidad.json',sect/'continuidad.json')
  an('datos/obra.json',T/read(sect/'seleccion.json')['obra']/'obra.json')
- for f in sorted(x+'_n.py'for x in 'entrada base regional puestos area lectura trama barrios parcelas soleras frentes jardines ambiente enseres mesas patios parques ronda atraque destinos apoyo obra control continuidad red vistas sector union contraste fusion tierra paquete edicion encargos pasos cauce placa ribera lindes curso orillas laminas orilla'.split()):
+ for f in sorted(x+'_n.py'for x in 'entrada base regional puestos area lectura trama barrios parcelas soleras frentes jardines ambiente enseres mesas patios parques ronda atraque destinos apoyo obra control continuidad red vistas sector union contraste fusion tierra paquete edicion encargos pasos cauce placa lecho ribera lindes curso orillas laminas orilla'.split()):
   an('fuentes/'+f,F/f)
  for z in (read(sect/'seleccion.json')['testigo'],nativo):
   for modo in ['testigo','intervencion']:

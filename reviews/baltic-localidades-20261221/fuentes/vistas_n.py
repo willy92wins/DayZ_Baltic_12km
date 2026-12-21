@@ -132,7 +132,9 @@ def orillas(datos,inicio):
  solidos=sh.STRtree([g for j,(t,g)in s.fijos.items()if t!='ribera']+[casco(v)for v in reg if 'casco'in v])
  for j,(nombre,p,meta)in enumerate([('Orédezh desde el camino alto',[7935.17,6824.36],[7952,6811]),
    ('Vuelta del río desde la otra margen',[7973.72,6815.45],[7954,6815]),
-   ('El paso de grava bajo la huerta',[7849.98,6720.82],[7852,6706])]):
+   ('El paso de grava bajo la huerta',[7849.98,6720.82],[7852,6706]),
+   ('El estrecho junto al vivero',[7919.76,6704.95],[7893,6716]),
+   ('La curva del bosque desde la orilla sur',[8007.01,6776.31],[8009,6792])]):
   pt=np.array(p);meta=np.array(meta);vid='V%02d'%(inicio+j)
   m,g,w=orilla(pt[None],aguas()[1],relieve())
   v,gr,agua=orilla(meta[None],aguas()[1],relieve())
@@ -171,7 +173,7 @@ def preparar(nativo):
  assert not pendientes,pendientes
  if esc['nodos']:
   for f,a in orillas(datos,len(todas)+1):todas.append(f);aux.append(a)
-  assert len(todas)==76
+  assert len(todas)==78
  if not es:save(root/'camaras.json',dict(mundo=read(root/'wrp.json')['wrp'],fuente=sha(F/'vistas_n.py'),filas=todas,datos=aux))
  else:print('riesgos',[(v['id'],v['k'],round(v['riesgo'],2))for v in aux if v['riesgo']>3.1],flush=True)
 if __name__=='__main__':preparar(sys.argv[1])
