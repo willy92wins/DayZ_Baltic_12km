@@ -7,7 +7,7 @@ El ZIP de edición conserva la base de Ciudades 8ff690ee y sus predecesoras. Abr
 1. Abrir `wrp_actual`, `config_actual`, `config_bin_actual` y `suelo_actual` del descriptor. El origen mundial es el vértice suroeste. El eje X va al este y Z al norte. Y es la cota, siempre en metros. Las posiciones de modelo incorporan el centro del P3D. Cruzar cada ID con su matriz y su ruta en el registro correspondiente.
 2. En `nucleos/` están el registro actual y los ocho conjuntos de referencias con los índices de esta versión del mundo. En el caso de objetos que caen exactamente entre dos teselas, manda la pertenencia física en el WRP compilado. La selección, los trasplantes, las altas y el contraste de la compilación están en `nucleos/sector/`. En `nucleos/controles/` hay dos radios y un testigo sin intervención por radio.
 3. En `nucleos/solares.json` se conservan nueve solares y en `nucleos/equipos.json` los dos emplazamientos menores. En `ciudades/solares.json` siguen GA01, LU01 y NO01. Respetar los dos accesos, el espacio libre y la cota interior de cada encargo. Los aleros y las rampas deben quedar dentro de la planta útil. El juego incluye el entorno y la llegada al solar. Las piezas futuras están pendientes de modelado e integración.
-4. Consultar `nucleos/urbanizacion.json` para ejes y plazas, `nucleos/accesos.json` para el despeje real y `nucleos/red-peatonal.json` para la continuidad con el solar ocupado. La llegada al islote P01 es en lancha. En P08 solo se interviene en la superficie. La báscula GR01 ocupa el desvío de P13. En P26 se preserva el paso en agua. Los 299 recorridos anteriores se contrastan en `nucleos/continuidad.json`. Las medidas de paso son geométricas. No implican conducción o cruce en el cliente de todas las puertas.
+4. Consultar `nucleos/urbanizacion.json` para ejes y plazas, `nucleos/accesos.json` para el despeje real y `nucleos/red-peatonal.json` para la continuidad con el solar ocupado. La llegada al islote P01 es en lancha. En P08 solo se interviene en la superficie. La báscula GR01 ocupa el desvío de P13. En P26 se preserva el paso en agua. Consultar `nucleos/pasos-exteriores.json` para la báscula y el circuito alrededor de las colmenas. Los 299 recorridos anteriores se contrastan en `nucleos/continuidad.json`. Las medidas de paso son geométricas. No implican conducción o cruce en el cliente de todas las puertas.
 5. Conservar la malla heredada. La navegación final queda para después de los edificios, San Petersburgo y su metro. Comprobar el origen y los permisos de los recursos y usar las instalaciones locales para resolver las referencias de catálogo.
 
 ## Preparación de otra edición
@@ -35,6 +35,7 @@ fusion_n.py <zonaB> <zonaA>
 tierra_n.py <plan> <suelo>
 control_n.py <zonaB>
 red_n.py <zonaB>
+pasos_n.py <zonaB>
 continuidad_n.py <zonaB>
 vistas_n.py <zonaB>
 paquete_n.py <entrega> <zonaB> <suelo>
