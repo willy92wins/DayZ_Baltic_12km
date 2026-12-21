@@ -50,6 +50,18 @@ def abrir(k):
   assert fuentes,(k,'fuente de generación')
  return dict(ref=k,archivo=pkg.name,zip=pin,pbo=code(pbo),bytes=len(blob),archivos=digest,vistas=vis,fuentes=fuentes)
 def auditar(o):
+ from correspondencia_o import cotejo,lectura_estandar
+ k=o['ref'];pre=pref(k);r=carpeta(k,o['zip'])
+ p=r/(pre+'.pbo');bb=p.read_bytes()
+ assert code(bb)==o['pbo']
+ _,tabla,_=q.pbo_table(io.BytesIO(bb),len(bb))
+ info,=[i for n,i in tabla.items()if norm(n)==pre+'.p3d']
+ raw=q.get(io.BytesIO(bb),info)
+ comp=cotejo(k,(r/'Fuente'/modelo(k)).read_bytes(),raw)
+ guardar(r/'caras.json',comp)
+ with lectura_estandar(comp['variante']=='estandar'):
+  return verificar(o)
+def verificar(o):
  k=o['ref'];pre=pref(k);r=carpeta(k,o['zip']);src=r/'Fuente'/pre;dest=r/'project'/pre
  p=r/(pre+'.pbo');bb=p.read_bytes()
  assert code(bb)==o['pbo'] and bb[-21:]==b'\0'+hashlib.sha1(bb[:-21]).digest()
@@ -142,6 +154,9 @@ def dato(k):
 def forma(k):
  d=dato(k);raw=(carpeta(k)/'project'/d['ruta']).read_bytes()
  assert code(raw)==d['modelo']
- return Forma(d['ruta'],raw)
+ from correspondencia_o import lectura_estandar
+ comp=read(carpeta(k)/'caras.json')
+ assert comp['ref']==k and comp['odol']==code(raw) and comp['mlod']==d['archivos']['Fuente/'+modelo(k)]
+ with lectura_estandar(comp['variante']=='estandar'):return Forma(d['ruta'],raw)
 if __name__=='__main__':
  for k in sys.argv[1:]:auditar(abrir(k))

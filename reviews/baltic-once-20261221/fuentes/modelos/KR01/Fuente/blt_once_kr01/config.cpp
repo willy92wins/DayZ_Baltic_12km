@@ -1,0 +1,2 @@
+class CfgPatches {class blt_once_kr01 {units[]={"Land_BLT_Once_KR01"};weapons[]={};requiredVersion=0.1;requiredAddons[]={"DZ_Data","DZ_Structures"};};};
+class CfgVehicles {class HouseNoDestruct;class Land_BLT_Once_KR01: HouseNoDestruct {scope=2;displayName="Kronstadt - Rescue Station 01";model="\blt_once_kr01\blt_once_kr01.p3d";};};

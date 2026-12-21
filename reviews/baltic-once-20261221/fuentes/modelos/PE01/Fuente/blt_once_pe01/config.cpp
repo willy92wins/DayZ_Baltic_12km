@@ -1,0 +1,2 @@
+class CfgPatches { class blt_once_pe01 {units[]={"Land_BLT_Once_PE01"};weapons[]={};requiredVersion=0.1;requiredAddons[]={"DZ_Data","DZ_Structures"};};};
+class CfgVehicles {class HouseNoDestruct; class Land_BLT_Once_PE01: HouseNoDestruct {scope=2;displayName="Peterhof Orangery";model="\blt_once_pe01\blt_once_pe01.p3d";};};

@@ -1,0 +1,2 @@
+class CfgPatches { class blt_once_si01 {units[]={"Land_BLT_Once_SI01"};weapons[]={};requiredVersion=0.1;requiredAddons[]={"DZ_Data","DZ_Structures"};};};
+class CfgVehicles {class HouseNoDestruct; class Land_BLT_Once_SI01: HouseNoDestruct {scope=2;displayName="Sillamae Promenade Cafe";model="\blt_once_si01\blt_once_si01.p3d";};};
