@@ -1,0 +1,111 @@
+"""Atlas y encargos transportables. Se puede descomprimir y leer sin red en cualquier equipo."""
+from fichas_n import *
+from html.parser import HTMLParser
+from urllib.parse import urlsplit
+class Links(HTMLParser):
+ def __init__(self):
+  super().__init__()
+  self.links=[];self.ids=set()
+ def handle_starttag(self,tag,attrs):
+  parts=dict(attrs)
+  if parts.get('id'):
+   value=parts['id'];assert value not in self.ids,value
+   self.ids.add(value)
+  for n in ('href','src','poster'):
+   url=parts.get(n)
+   if url and not url.startswith('data:'):self.links.append(url)
+def comprobar(a,lugares,fotos):
+ hojas={};n=0
+ for h in a:
+  if h.endswith('.html'):
+   hoja=Links();hoja.feed(a[h].decode('utf-8-sig'));hoja.close()
+   hojas[h]=hoja
+ for h,hoja in hojas.items():
+  for link in hoja.links:
+   if link=='https://www.openstreetmap.org/copyright':continue
+   u=urlsplit(link)
+   assert not (u.scheme or u.netloc or u.query),link
+   p=u.path or h
+   assert p in a,(h,link)
+   if u.fragment:
+    if p=='Mapa.html':assert u.fragment in lugares
+    elif p=='Galeria.html'and u.fragment in fotos:pass
+    else:assert u.fragment in hojas[p].ids,(h,u.fragment)
+   n+=1
+ return n
+def juntas(raiz,m,visita):
+ c=read(raiz/'Censo.json')
+ assert c['mapa']==m['mapa'] and c['mundo']==m['mundo']
+ a={s:(raiz/s).read_bytes() for s in ('Mapa.html','Censo.csv','Censo.json')}
+ assert code(a['Mapa.html'])==c['plano']and code(a['Censo.csv'])==c['tabla']
+ datos=read(OUT/'Encargos.json');tabla=leer_fichas()
+ assert datos['kit']['Encargos-Baltic.zip']==sha(OUT/'Encargos-Baltic.zip')
+ with zipfile.ZipFile(OUT/'Encargos-Baltic.zip')as z:
+  for f in z.namelist():
+   if f!='Pendientes.html':assert code(z.read(f))==datos['kit'][f]
+   a[f]=z.read(f)
+ z0=ANT/'Encargos-Baltic.zip'
+ assert sha(z0)==M['archivos_fuente'][z0.name]
+ with zipfile.ZipFile(z0)as z:
+  for k in VIEJOS:
+   for s in ['Solar.obj','Solar.mtl','Solar.json','Encargo.md']:
+    f,=[v for v in z.namelist()if v.endswith(k+'/'+s)]
+    a['En-curso/'+k+'/'+s]=z.read(f)
+ mark=a['Pendientes.html'].decode('utf8')
+ for k in VIEJOS:
+  literal='<b>'+tabla[k]['nombre']+'</b>'
+  assert mark.count(literal)==1,k
+  mark=mark.replace(literal,literal+'<a href="En-curso/'+k+'/Encargo.md">Ficha en curso ↗</a>')
+ mark=mark.replace('<a href="Pendientes.csv"', '<a class="principal" href="Mapa.html">Mapa general ↗</a><a href="Pendientes.csv"',1)
+ for k in NUEVOS:
+  tag='href="Solares/'+k+'/Plano.png">Plano</a>'
+  assert mark.count(tag)==1
+  mark=mark.replace(tag,tag+'<a href="Mapa.html#'+k+'">Situar en el mapa</a>')
+ a['Pendientes.html']=mark.encode('utf8')
+ fotos={}
+ if visita:
+  fo=read(raiz/'Fotografias.json');fotos=fo['fotos']
+  assert fo['mapa']==c['mapa']and fo['mundo']==c['mundo']and fo['galeria']==sha(raiz/'Galeria.html')
+  for name in ['Fotografias.json','Galeria.html']:a[name]=(raiz/name).read_bytes()
+  for v in fotos.values():
+   for name,h in [(v['ruta'],v['sha256'])]+([(v['antes'],v['sha_antes'])]if 'antes'in v else []):
+    assert re.fullmatch('(Fotos|Antes)/V[0-9][0-9][.]jpg',name) and sha(raiz/name)==h
+    a[name]=(raiz/name).read_bytes()
+ hilos=set();lugares=set()
+ for x in c['lugares']:
+  lugares.add(x['id'])
+  if x['enc']:lugares.add(x['enc'])
+  for link in (x.get('foto'),x.get('plano')):
+   if not link:continue
+   assert re.fullmatch(r'(Archivo|Planos|Fotos)/(L\d{4}|P\d\d|V\d\d)[.](jpg|svg)',link),link
+   if link not in a:
+    a[link]=(raiz/link).read_bytes()
+  for p in x['vistas']:
+   key=p['id'];hilos.add(key)
+   assert p['ruta']==fotos[key]['ruta'] and p['ruta']in a and p['titulo']==fotos[key]['texto']
+  if x['enc']:
+   assert x['enc'] in tabla and x['pieza']==tabla[x['enc']]['nombre']
+ assert len(c['lugares'])==74 and len(lugares)==88 and hilos==set(fotos)
+ assert sum(f.startswith('Planos/')for f in a)==61 and sum(f.startswith('Archivo/')for f in a)==7
+ titulo='BALTIC    /    ATLAS DE CAMPO   ·   '+m['mapa'][:8]
+ notas=[titulo,'','Extraer la carpeta completa y abrir Mapa.html. No se requiere conexión.','El mapa reúne 47 localidades y 27 destinos. Cada zona intervenida permite abrir su plano local en otra pestaña. Usar el buscador por nombre, código o sector. Las siete imágenes rotuladas como Archivo corresponden a revisiones previas.','','Pendientes.html reúne los once encargos nuevos. Las piezas de los tres edificios que ya se están haciendo están en En-curso. Los OBJ de las fichas reproducen suelo y pasos, son referencias para el modelado. Los planos a escala de calle están en Planos. Las flechas numeradas indican la dirección de la cámara.','']
+ if visita:notas+=['Galeria.html contiene las '+str(len(fotos))+' vistas del cliente, con la versión de cada una y acceso al archivo JPG. Para verlas a tamaño completo, pulsar en la foto.','']
+ else:notas+=['Esta edición del atlas se ha obtenido del terreno compilado. Las cámaras todavía están pendientes de visita.','']
+ notas+=['No se ha regenerado la malla de navegación. La capital y el metro quedan para diseño conjunto.','']
+ a['LEEME.txt']=('\r\n'.join(notas)).encode('utf-8-sig')
+ links=comprobar(a,lugares,fotos)
+ return a,links
+def crear(caja,web,modo):
+ assert modo in ('campo','planos')
+ raiz=OUT if web=='publico'else T/web
+ m=read(T/caja/MAN)
+ a,n=juntas(raiz,m,modo=='campo')
+ zipname='Baltic-Atlas.zip' if web=='publico'else 'Atlas-'+m['mapa'][:8]+'.zip'
+ path=(T/caja if web=='publico'else T/web)/zipname
+ h=empaquetar_archivos(path,a)
+ assert re.fullmatch(r'(Baltic-Atlas|Atlas-[0-9a-f]{8})[.]zip',zipname)
+ outdata(OUT/zipname,path.read_bytes());assert sha(OUT/zipname)==h
+ acta=dict(mapa=m['mapa'],mundo=m['mundo'],fichero=zipname,sha256=h,bytes=path.stat().st_size,enlaces=n,archivos=len(a),fotos=sum(f.startswith('Fotos/')for f in a))
+ save((E if web=='publico' else T/web)/'atlas.json',acta)
+ print(acta)
+if __name__=='__main__':crear(*sys.argv[1:])
