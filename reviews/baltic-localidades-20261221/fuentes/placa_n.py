@@ -4,6 +4,7 @@ from paquete_n import pack,cargar_w
 import hashlib,subprocess as sp
 import lecho_n as fondo
 import huerta_n as segunda
+import margenes_n as mg
 from ribera_n import terreno_sv
 AUT=F.parents[2]/'tools/water/pond_author_v31.py'
 assert sha(AUT)=='798fc34645c9d913b60e853a8cf6a0edbf1c4db3cc9b5fb3958191fe77b91767'
@@ -68,7 +69,10 @@ def dibujar(root,mat,t):
  modelo=p31.build_model(local.tolist(),huella(local).bounds,local.tolist())
  modelo.lods[1].properties['autocenter']='0'
  # Las cuatro anclas de tamaño son simétricas y carecen de caras. La matriz del mundo se conserva.
- extent=fondo.preparar(p31.py3d,modelo,mat,terreno_sv()[0])
+ fondo.preparar(p31.py3d,modelo,mat,terreno_sv()[0])
+ extent=mg.add_mesh(p31.py3d,modelo,mat,mg.NORTE,1.125)
+ assert extent[0]<87. and extent[2]<55. and extent[1]<3.
+ segunda.normales(modelo.lods[1])
  for lod in (modelo.lods[0],modelo.lods[2]):
   if lod.resolution==1.e15:lod.points.clear()
   for sign in [(-1,-1,-1),(-1,1,1),(1,1,-1),(1,-1,1)]:
@@ -89,7 +93,7 @@ def compilar(root,src):
  (out/'output').mkdir(parents=True,exist_ok=True)
  cmd=sec.cc.directory_command(p,out,src)
  cmd[6]='-textures='+str(r);cmd[-1]='*.p3d'
- assert sha(cmd[0])==sec.PINBIN and set(src.parent.glob('*.p3d'))=={src,p/segunda.MODELO2}
+ assert sha(cmd[0])==sec.PINBIN and set(src.parent.glob('*.p3d'))=={src,p/segunda.MODELO2,p/mg.MODELO3}
  dst=out/'output'/OBJETO
  if not dst.exists():
   with (out/'native.log').open('wb') as log:
@@ -100,19 +104,20 @@ def compilar(root,src):
  assert not fallos,fallos[:5]
  assert dst.stat().st_size>1000 and (dst.parent/Path(segunda.MODELO2).name).stat().st_size>1000
  return dst
-def empaquetar(root,src,seg):
+def empaquetar(root,src,seg,ter):
  original=BASE/ARCHIVO;destino=root/ARCHIVO
  assert sha(original)==M['archivos'][ARCHIVO]
  h,ta,pref=pack.table(original)
  assert len(ta)==5367 and pref['prefix']+'/'+OBJETO==MODELO
- reemplazar={OBJETO:src,seg.name:seg}
+ reemplazar={OBJETO:src,seg.name:seg,ter.name:ter}
+ pin={OBJETO:PIN,seg.name:segunda.PIN2,ter.name:mg.PIN3}
  cabe=pack.cabecera(h,ta,reemplazar,{})
  datos=original.read_bytes()
  assert datos[-21:]==b'\0'+hashlib.sha1(datos[:-21]).digest()
  nuevo=bytearray(cabe);pos=len(h)
  for n,ruta in sorted(reemplazar.items(),key=lambda g:ta[g[0]].offset):
   old=ta[n]
-  assert code(datos[old.offset:old.offset+old.size])==(PIN if n==OBJETO else segunda.PIN2)
+  assert code(datos[old.offset:old.offset+old.size])==pin[n]
   assert pos<=old.offset
   nuevo.extend(datos[pos:old.offset])
   nuevo.extend(ruta.read_bytes());pos=old.offset+old.size
@@ -129,7 +134,7 @@ def empaquetar(root,src,seg):
   else:
    assert cop==datos[v.offset:v.offset+v.size]
    rest.update(cop)
- return dict(archivo=ARCHIVO,pbo=code(check),pbo_anterior=code(datos),conservados=len(ta)-2,conjunto=rest.hexdigest())
+ return dict(archivo=ARCHIVO,pbo=code(check),pbo_anterior=code(datos),conservados=len(ta)-len(reemplazar),conjunto=rest.hexdigest())
 def hacer(nombre):
  assert nombre.startswith('placa')and nombre[5:].isdigit()
  root=T/nombre
@@ -137,13 +142,18 @@ def hacer(nombre):
  src=dibujar(root,mat,t)
  print('Fuente',sha(src),len(t),flush=True)
  m2=segunda.fuente(p31.py3d,root)
+ m3=mg.modelo(p31.py3d,root)
+ print('Fuentes de la huerta y el vivero',sha(m2),sha(m3),flush=True)
  binary=compilar(root,src)
  bin2=binary.parent/m2.name
+ bin3=binary.parent/m3.name
  hu=segunda.verificar(bin2.read_bytes());hu['source']=sha(m2)
+ marg=mg.comprobar(bin3.read_bytes());marg['source']=sha(m3)
  placas,grava,geo=caras(binary.read_bytes(),mat,True)
  check=[cotejar(t,layer)for layer in placas]
- datos=fondo.control(terreno_sv()[0],grava,geo,mat)
- v=empaquetar(root,binary,bin2)
+ datos,bordes=mg.recodo(terreno_sv()[0],grava,geo,mat)
+ v=empaquetar(root,binary,bin2,bin3)
+ v.update(margen=marg,orillas=bordes)
  hu['pose']=[*np.eye(3).tolist(),hu['puesto']];v['huerta']=hu
  v.update(lecho=datos,carpeta=nombre,modelo=MODELO,oid=OID,pose=mat,antes=52,ahora=len(t),altura=NIVEL,
   anterior=PIN,source=sha(src),compiled=sha(binary),error=check,extension=EXT[OID],autor=sha(AUT),compilador=sec.PINBIN)

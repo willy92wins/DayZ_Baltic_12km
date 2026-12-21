@@ -4,7 +4,7 @@ def privar(caja,nativo,web='publico'):
  r=T/caja;m=read(r/MAN);wr=m['terreno'];ed=read(r/'edicion.json');p=T/nativo
  destino=OUT if web=='publico'else T/web
  assert m['mapa']==ed['mapa'] and m['mundo']==ed['mundo']==wr['wrp']
- pl=m['nucleos'].get('placa');corr=2*int(bool(pl))
+ pl=m['nucleos'].get('placa');corr=3*int(bool(pl))
  exp=read(p/'seleccion.json')
  if pl:
   ri=read(p/'rio.json')
@@ -67,7 +67,7 @@ def privar(caja,nativo,web='publico'):
  assert n==535
  original=read(ANT/'contenido.json');mod=read(r/'contenido.json')
  cambios={k for k in mod if mod[k]!=original[k]}
- assert original.keys()==mod.keys()and cambios=={WORLD+'/'+v for v in [WRP,*read(r/'capas.json')['capas']]}|({pl['modelo'],pl['huerta']['modelo']}if pl else set())
+ assert original.keys()==mod.keys()and cambios=={WORLD+'/'+v for v in [WRP,*read(r/'capas.json')['capas']]}|({pl['modelo'],pl['huerta']['modelo'],pl['margen']['modelo']}if pl else set())
  assert mod[WORLD+'/'+WRP]==m['mundo']and mod[WORLD+'/'+q.NM]==m['malla']
  kits=read(OUT/'Encargos.json');fichas=read(destino/'Censo.json')
  assert m['mapa']==fichas['mapa']and m['mundo']==fichas['mundo']
@@ -102,19 +102,28 @@ def privar(caja,nativo,web='publico'):
  salida=dict(mapa=m['mapa'],mundo=m['mundo'],anterior=MP,config=m['config'],edicion=ed['sha'],malla=m['malla'],malla_heredada=True,generada_con_mundo=m['malla_generada_con_mundo'],entradas=len(mod),entradas_conservadas=len(mod)-len(cambios),entradas_modificadas=len(cambios),pbo=len(m['archivos']),objetos=wr['objetos'],modelos=wr['catalogo'],clases=wr['clases'],viales=wr['vias'],altura=wr['alturas'],red=wr['red'],altas=len(ingresos),movidos=len(ajuste),vegetacion=dato('vegetacion'),edificios=len(casas),detalle=dato('complementos'),portales=n,portales_centros=sum(nucs[k]['portales']for k in pre),edificios_centros=sum(nucs[k]['edificios']for k in pre),sin_suelo_horizontal=[v['ref']for v in comprobados.values()if v['piso']==None],pisos=len(pisos),min_piso=min(pisos),anterior_menor=min(d['distancia']for d in old['anteriores']),paso_menor=min(v['margen']for l in det.values()for v in l['accesos']),tronco_menor=min(v['tronco']for l in det.values()for v in l['accesos']if v['tronco']!=None),ejes=dato('ejes'),plazas=dato('plazas'),ejes_m=sum(g['metros']for d in det.values()for g in d['calles']),muestras_agua=sum(a['muestras']for a in agua['muestras'].values()),anteriores=len(old['anteriores']),reservas=len(m['nucleos']['reservas']),exteriores=len(pasos['pasos']),encargos=len(kits['nuevos']),en_curso=len(kits['anteriores']),nucleos=nucs)
  assert salida['edificios_centros']==243 and salida['portales_centros']==481
  if pl:
-  for pieza in (pl,pl['huerta']):
+  j=ri['pieza']['margen']
+  assert all(pl['margen'][k]==v for k,v in j.items())and pl['orillas']==ri['pieza']['orillas']
+  cortes=j['piezas']['encuentro']['cosido']
+  assert cortes['ahora']==0 and cortes['antes']>=18 and cortes['max_ahora']<.005
+  cubiertas=[*pl['orillas'].values(),*j['piezas'].values()]
+  salida.update(encuentros=cortes,triangulos_orillas=sum(v['triangulos']for v in cubiertas),
+    bordes_enterrados=min(v['margen']for v in cubiertas))
+  assert salida['bordes_enterrados']>.06
+  for pieza in (pl,pl['huerta'],pl['margen']):
    assert mod[pieza['modelo']]==pieza['compiled']and original[pieza['modelo']]==pieza['anterior']
   salida.update(grava_huerta=g0,apoyos_huerta=hu['apoyos'],pisada_huerta=hu['contactos'])
   s=m['nucleos']['ribera']
   salida.update(nodos=wr['nodos'],arboles_ribera=len(ri['pieza']['raices']),recolocados=s['recolocados'],max_traslado=s['max_distancia'],linderos={k:sum(len(ids)for ids in v.values())for k,v in m['nucleos']['linderos'].items()},rio=sha(p/'rio.json'),pbo_agua=pl['pbo'])
   assert sum(salida['linderos'].values())==175 and salida['vegetacion']==329 and salida['detalle']==1676
- salida.update(umbrales=fichas['umbrales'],guias=len(uniones['guias']),rodadas=uniones['tabla']['lineas'])
+ assert fichas['taller']==sha(destino/'Taller.html')==sha(OUT/'Taller.html')
+ salida.update(taller=fichas['taller'],umbrales=fichas['umbrales'],guias=len(uniones['guias']),rodadas=uniones['tabla']['lineas'])
  return salida
 def resumen(caja,nativo,web):
  salida=privar(caja,nativo,web)
  if web=='publico':
   p=T/nativo;r=T/caja
-  for name in ['accesos','camaras','wrp','continuidad','solares','urbanizacion','red-peatonal','equipos','pasos-exteriores','agua-y-pasos']+(['rio'] if 'rio'in salida else []):
+  for name in ['accesos','camaras','wrp','continuidad','solares','urbanizacion','red-peatonal','equipos','pasos-exteriores','agua-y-pasos']+(['rio','orden'] if 'rio'in salida else []):
    outdata(E/(name+'.json'),(p/(name+'.json')).read_bytes())
   outdata(E/'registro.json',(r/ADJ).read_bytes());outdata(E/'capas.json',(r/'capas.json').read_bytes())
   save(E/'estado-01.json',salida)

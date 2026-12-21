@@ -46,20 +46,35 @@ def preparar(caja,nativo,prueba=False):
   # Se conserva el modelo propio anterior junto con su huella para una comparación local del cauce.
   b=contenido(pl['archivo'],Path(n).name)
   anotar('control/'+MP[:8]+'/odol/'+n,b,pl['anterior'])
-  from huerta_n import CAJA2,MODELO2
+  from margenes_n import CAJA2,MODELO2,MODELO3
+  an('datos/orden-local.bin',T/'datos/orden-local.bin',read(sect/'orden.json')['orden'])
+  an('sector/orden.json',sect/'orden.json')
+  if (sect/'relectura.json').is_file():
+   rev=read(sect/'relectura.json')
+   assert rev['mundo']==wr['wrp']and rev['testigos']==esc['testigos']
+   assert rev['registro']==sha(sect/'registro.json')and rev['ajustes']==sha(sect/'ajustes.json')
+   assert set(rev['controles'])=={n+'.json'for n in ('accesos','solares','equipos','red-peatonal','continuidad','pasos-exteriores','camaras','urbanizacion')}
+   assert all(sha(sect/f)==v for f,v in rev['controles'].items())
+   an('sector/relectura.json',sect/'relectura.json')
+  h3=pl['margen'];n3=h3['modelo']
+  assert n3==MODELO3 and h3['fuente_anterior']==pl['huerta']['fuente_anterior']
+  anotar('mlod/'+n3,a/'project'/n3,h3['source'])
+  anotar('odol/'+n3,a/'native/output'/Path(n3).name,h3['compiled'])
+  anotar('control/'+MP[:8]+'/odol/'+n3,contenido(pl['archivo'],Path(n3).name),h3['anterior'])
   h2=pl['huerta'];n2=h2['modelo']
   assert n2==MODELO2 and huella(CAJA2)==h2['fuente_anterior']
   anotar('mlod/'+n2,a/'project'/n2,h2['source'])
   anotar('odol/'+n2,a/'native/output'/Path(n2).name,h2['compiled'])
   anotar('control/'+MP[:8]+'/odol/'+n2,contenido(pl['archivo'],Path(n2).name),h2['anterior'])
   with zipfile.ZipFile(CAJA2)as base2:
+   anotar('control/Riberas51-V/mlod/'+n3,base2.read('mlod/'+n3),h3['mlod_anterior'])
    anotar('control/Riberas51-V/mlod/'+n2,base2.read('mlod/'+n2),h2['mlod_anterior'])
  an('EDICION.md',REV/'EDICION.md')
  an('sector/capas.json',r/'capas.json',m['hierba']['capas'])
  for pieza in ('portales','objetos','nombres','regional','postes02'):an('datos/'+pieza+'.json',T/('datos/'+pieza+'.json'))
  an('continuidad.json',sect/'continuidad.json')
  an('datos/obra.json',T/read(sect/'seleccion.json')['obra']/'obra.json')
- for f in sorted(x+'_n.py'for x in 'entrada base regional puestos area lectura trama barrios parcelas soleras frentes jardines ambiente enseres mesas patios parques ronda atraque destinos apoyo obra control continuidad red vistas sector union contraste fusion tierra paquete edicion encargos pasos cauce placa lecho huerta ribera lindes curso orillas laminas orilla'.split()):
+ for f in sorted(x+'_n.py'for x in 'entrada base regional puestos area lectura trama barrios parcelas soleras frentes jardines ambiente enseres mesas patios parques ronda atraque destinos apoyo obra control continuidad red vistas sector union contraste fusion tierra paquete edicion encargos pasos cauce placa lecho huerta margenes ribera lindes curso orillas laminas orilla'.split()):
   an('fuentes/'+f,F/f)
  for z in (read(sect/'seleccion.json')['testigo'],nativo):
   for modo in ['testigo','intervencion']:
@@ -92,10 +107,10 @@ def preparar(caja,nativo,prueba=False):
  mapa=read(r/'contenido.json')
  odol={k[5:]for k in idx if k.startswith('odol/')}
  mlod={k[5:]for k in idx if k.startswith('mlod/')}
- assert odol==mlod and len(odol)==M['edicion_modelos']+2*int(bool(pl))
+ assert odol==mlod and len(odol)==M['edicion_modelos']+3*int(bool(pl))
  assert all(o['path']in odol or o['path'].startswith('dz/')for o in read(r/ADJ))
  pares={k.split('/',1)[1].lower():v for k,v in idx.items()if k.startswith(('odol/',directorio,'material/'))and not k.startswith('material/fuentes/')}
- assert len(pares)==M['edicion_contrastes']+2*int(bool(pl))
+ assert len(pares)==M['edicion_contrastes']+3*int(bool(pl))
  pares[WORLD+'/'+WRP]=idx[meta['wrp_actual']]
  pares[WORLD+'/config.bin']=idx[meta['config_bin_actual']]
  pares[WORLD+'/'+q.NM]=M['malla']

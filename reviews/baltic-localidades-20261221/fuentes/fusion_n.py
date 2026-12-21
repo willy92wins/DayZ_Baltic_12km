@@ -1,9 +1,67 @@
 """Incorporar únicamente los objetos y los cambios de los 61 sectores verificados."""
 from union_n import *
+# Los índices del censo y los de las guías de umbral se conservan cuando solo cambia el contacto de un modelo.
+WRP_FIJO='ce5cc6bd63bfb14546068eff2db21d3f61fc2fb2b37100f42e9030f1b934af81'
+ORDEN_FIJO='0931f1604a2153386e52442ccce839aeb566ac4f3c3ee7a1c52b39fb03f500cf'
+OBJ_FIJO='50985d3da12293639214f7ec7d96c2ff498e775a998befabfa121ad8c19c1bc6'
+def conservar_orden(df,esc,root,datos,off,lim):
+ # Se exige la misma colección de objetos, en la misma tesela y con cada matriz intacta.
+ # No se toma ninguna posición ni modelo de una versión anterior. Solo se conserva la secuencia de identificadores.
+ src=T/'datos/orden-local.bin'
+ if not src.is_file():
+  from paquete_n import cargar_w
+  a=cargar_w('zona08')
+  assert code(a.buf)==WRP_FIJO
+  ix=ens.expandir(esc['toca'],0)[ens.orden]
+  ids=a.obj['ids'][np.repeat(ix,np.diff(a.limobj))]
+  outdata(src,ids.astype('<u4').tobytes())
+ assert sha(src)==ORDEN_FIJO
+ ids=np.fromfile(src,dtype='<u4')
+ sel=np.flatnonzero(np.repeat(ens.expandir(esc['toca'],0)[ens.orden],np.diff(lim)))
+ assert len(ids)==len(sel)==len(np.unique(ids))==23173
+ ix=np.argsort(ids);tipos=df['ids'][sel];iy=np.argsort(tipos)
+ assert np.array_equal(ids[ix],tipos[iy])
+ nuevo=sel[ix];origen=sel[iy]
+ assert np.array_equal(np.searchsorted(lim,nuevo,side='right'),np.searchsorted(lim,origen,side='right'))
+ bruto=code(datos)
+ igual=int(np.sum(nuevo==origen))
+ df[nuevo]=df[origen]
+ assert code(df[sel].tobytes())==OBJ_FIJO
+ datos[off:off+df.nbytes]=memoryview(df).cast('B')
+ assert code(datos)==WRP_FIJO
+ r=dict(referencia=WRP_FIJO,antes=bruto,orden=ORDEN_FIJO,activos=len(ids),verificados=OBJ_FIJO,indices_distintos=len(sel)-igual)
+ print('Mismas instancias por tesela',len(sel),'cambios de orden',len(sel)-igual,flush=True)
+ save(root/'orden.json',r)
+def par_de_cauce(base,local):
+ # Dos registros puntuales de un arroyo ajeno al tramo de Síverski pueden salir permutados.
+ # Fijar su orden relativo al del padre. Las coordenadas y los identificadores deben ser los mismos.
+ nd=96
+ for v in (base,local):
+  assert len(v)>=nd+32
+  assert {struct.unpack_from('<II',v,q)for q in (nd,nd+16)}=={(22,16831567),(22,16831566)}
+ a,b=base[nd:nd+16],base[nd+16:nd+32]
+ assert struct.unpack_from('<II',a)==(22,16831567)
+ assert local[nd:nd+32]in (a+b,b+a)
+ if local[nd:nd+32]==b+a:local=local[:nd]+local[nd+16:nd+32]+local[nd:nd+16]+local[nd+32:]
+ assert code(local)=='23494b02058ce3ed998568cd1e2f3474ee64fac90b9c593c7609edad393ee8fe'
+ return local
+def respetar_simbolos(a,b,esc):
+ j=40273
+ assert ens.orden[j]==46165 and int(ens.orden[j])in esc['toca']
+ base,local=bytes(a.trozo(j)),bytes(b.trozo(j))
+ orden=par_de_cauce(base,local)
+ assert simbolos(orden,b.grupo(j))==simbolos(local,b.grupo(j))
+ if orden!=local:
+  m=bytearray(b.mapa)
+  m[b.limmap[j]:b.limmap[j+1]]=orden
+  b.mapa=memoryview(m)
+ assert bytes(b.trozo(j))==orden
+ return dict(tesela=46165,ids=[16831567,16831566],antes=code(local),despues=code(orden))
 def fusion(root,otro):
  a,b,c,esc=cargar(root)
  ALTA0=int(a.obj['ids'].max())+1
  audit=iconos(a,b,c,esc)
+ if 'margen'in esc.get('placa',{}):audit['orden_cauce']=respetar_simbolos(a,b,esc)
  primary,per,anotaciones,otras=banderas(root,a,b,c,esc,otro)
  cs,corr=clases(a,b,c,esc,otras)
  ns,cat=ens.nombres_finales(a,b,dict(esc,nuevos=esc['nuevos']+esc['cambios']))
@@ -42,6 +100,11 @@ def fusion(root,otro):
  data+=ens.u32(df['ids'].max())+ens.u32(len(a.carretera))+a.carretera
  off=len(data)
  data.extend(memoryview(df).cast('B'));data+=simbolos
+ if 'margen'in esc.get('placa',{}):
+  local=ens.expandir(esc['toca'],0)[ens.orden]
+  limites=np.r_[0,np.cumsum(np.where(local,np.diff(b.limobj),np.diff(a.limobj)))]
+  assert limites[-1]==len(df)
+  conservar_orden(df,esc,root,data,off,limites)
  print('WRP',len(data),'catálogo',len(ns),'clases',len(cs),'inicio',off,flush=True)
  f=ss.grabar(root/'final'/WRP,data)
  w=ens.Mundo(f)

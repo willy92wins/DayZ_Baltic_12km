@@ -18,7 +18,7 @@ def fuentes_mapa(info):
 def localizar(w,info):
  p=info.get('placa')
  if p:
-  for pieza in (p,p.get('huerta')):
+  for pieza in (p,p.get('huerta'),p.get('margen')):
    if not pieza:continue
    j=w.n.index(pieza['modelo'])
    a,=w.obj[w.obj['model']==j]
@@ -127,11 +127,11 @@ def empaquetar(caja,nativo,piso):
  assert {n for n in files if files[n]!=M['archivos'][n]}=={PBO,*repoagua}
  extra=set()
  if repoagua:
-  v=info['placa'];n=v['archivo'];piezas=(v,v['huerta'])
+  v=info['placa'];n=v['archivo'];piezas=(v,v['huerta'],v['margen'])
   extra={k['modelo']for k in piezas}
-  assert len(extra)==2 and all(control[k['modelo']]==k['compiled']for k in piezas)
-  assert files[n]==v['pbo']and todas[n]['conservados']==v['conservados']+2
-  todas[n].update(antes=v['pbo_anterior'],conservados=v['conservados'],modificados=2,recursos={Path(k['modelo']).name:k['compiled']for k in piezas})
+  assert len(extra)==3 and all(control[k['modelo']]==k['compiled']for k in piezas)
+  assert files[n]==v['pbo']and todas[n]['conservados']==v['conservados']+len(extra)
+  todas[n].update(antes=v['pbo_anterior'],conservados=v['conservados'],modificados=len(extra),recursos={Path(k['modelo']).name:k['compiled']for k in piezas})
  origen=read(ANT/'contenido.json')
  assert control.keys()==origen.keys()and {k for k in control if control[k]!=origen[k]}=={WORLD+'/'+v for v in repo}|extra
  if repoagua:assert all(origen[k['modelo']]==k['anterior']for k in piezas)

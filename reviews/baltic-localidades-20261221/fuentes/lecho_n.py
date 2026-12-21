@@ -94,10 +94,10 @@ def revision(geo,tris,mat):
  # En el ODOL los triángulos del techo apuntan hacia Y positiva, a diferencia de la fuente MLOD.
  v=t[cr[:,1]>.01];b=t[cr[:,1]<-.01].copy();b[:,:,1]+=1.125
  return [comparar_grava(tris,v),comparar_grava(tris,b)]
-def control(h,gravas,geo,mat):
+def control(h,gravas,geo,mat,control_total=None):
  p,i=formar(h)
  a,b=gravas
- err=[comparar_grava(p[i],a),comparar_grava(p[i],b),comparar_grava(a,b)]+revision(geo,b,mat)
+ err=[comparar_grava(p[i],a),comparar_grava(p[i],b),comparar_grava(a,b)]+(revision(geo,b,mat)if control_total is None else control_total)
  r=medir(h,a,capas_locales('recodo',True)[0])
  assert r['afloramientos']==r['fuera']==0 and r['margen']>.09 and r['manchas_mayores']==1
  assert r['altura']<.96 and r['agua']>.19 and r['pendiente'][1]<.026 and r['relieve'][1]<.07<.77<r['relieve'][0]

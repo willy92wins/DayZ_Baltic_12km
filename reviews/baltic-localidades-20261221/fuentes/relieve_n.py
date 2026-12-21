@@ -51,11 +51,14 @@ def escenas(nativo,ensayo=False):
    idx[tag]=[fijar(ob)for ob in contenido[tag]]
    print(tag,[len(ob)for ob in contenido[tag]],flush=True)
  a,b=contenido.values()
- assert len(b[0])==len(a[0]) and len(b[1])-len(a[1])==1407 and len(b[2])-len(a[2])==26
+ delta=1407
+ if 'margen'in d['pieza']:
+  delta+=d['pieza']['margen']['nuevas']+sum(x['triangulos']for x in d['pieza']['orillas'].values())
+ assert len(b[0])==len(a[0]) and len(b[1])-len(a[1])==delta and len(b[2])-len(a[2])==26
  txt=[
  ('El recodo','recodo','El lecho vuelve a unir las seis pozas. Entre los extremos del tramo central la variación del fondo baja de 79 a 5,6 cm.'),
  ('Otra orilla','recodo','Desde la margen opuesta se aprecia la entrada al vado. Oculta el agua para seguir los apoyos de grava bajo el cauce.'),
- ('La huerta','huerta','Una cresta interrumpía el paso. La grava vista y el suelo de contacto se han ajustado por separado.'),
+ ('La huerta','huerta','Una cresta interrumpía el paso. La grava ya tiene apoyo y la ladera del fondo cubre el antiguo borde escalonado.'),
  ('El vivero','vivero','En el estrecho apenas pasaba una lámina superficial. Ahora hay continuidad a 18 cm de profundidad en una franja de 3,76 m.'),
  ('El bosque','codo','La entrada a la curva escondía una punta muy cerrada. Se mantiene la cota del agua y se reparte el giro entre ambas márgenes.'),
  ('La punta oeste','pico','La orilla formaba un pico en el extremo de la huerta. Un cambio de cota permite recuperar la continuidad sin alterar el camino.')]

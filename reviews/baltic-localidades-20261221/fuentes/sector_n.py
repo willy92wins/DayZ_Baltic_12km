@@ -4,7 +4,7 @@ RADIO=2
 def componente(n,b,esc,con):
  pl=esc.get('placa')
  if pl:
-  for pieza in (pl,pl.get('huerta')):
+  for pieza in (pl,pl.get('huerta'),pl.get('margen')):
    if not pieza or pieza['modelo']!=n:continue
    assert code(b)==pieza['anterior']
    if con:
@@ -60,7 +60,7 @@ def poblacion(a,root,info,con):
   md[n]=sha(p/n)
  if 'placa'in info:
   pl=info['placa']
-  for pieza in (pl,pl.get('huerta')):
+  for pieza in (pl,pl.get('huerta'),pl.get('margen')):
    if pieza:assert md[pieza['modelo']]==pieza['compiled'if con else'anterior']
  print('Modelos anclados',len(md),flush=True)
  cambios={u['id']:u for u in info['cambios']}
@@ -101,7 +101,7 @@ def reutilizar(base,a,esc):
   assert sha(f/'project'/n)==pin
  assert sha(f/'project'/WORLD/'config.cpp')==M['plantillas']
  pl=esc['placa']
- for pieza in (pl,pl.get('huerta')):
+ for pieza in (pl,pl.get('huerta'),pl.get('margen')):
   if pieza:assert met['modelos'][pieza['modelo']]==pieza['anterior']
  items=[dict(id=int(o['ids']),path=a.n[o['model']],matrix=o['matrix'])for o in vec]
  assert code(ss.fuente(a,items,a.h))==entrada['input']==r['entrada']==sha(f/WRP)
@@ -117,14 +117,17 @@ def correr(caja,plan,modo='ambos',radio='2'):
   assert esc['terreno']=='8247bc41c6e573a95c46a3ca29c9720d4076d7ec3ffcccd358b1f2656ea69912' and len(esc['nodos'])==93
   pl=esc['placa']
   assert pl['archivo']=='baltic_water_v30.pbo'and pl['pbo']==sha(T/pl['carpeta']/pl['archivo'])
-  if 'huerta'in pl:
+  if 'margen'in pl:
+   assert pl['pbo']=='b554a999009a5e6842edbd4865ca4f047508ac5e7bbcff482aa225912693430b' and pl['margen']['oid']==16820981 and pl['margen']['anterior']=='42f543f9154b60efa254e895e78c0625c9a1f734573f6e366df67c1241bed045'
+   assert pl['huerta']['oid']==16820980 and pl['huerta']['anterior']=='763546fe8b31d41c28379c0bf86501a4f89a7df11a7913570e970033c3ce87db'
+  elif 'huerta'in pl:
    assert pl['pbo']=='dc127af922f05ca67943d139aa06898fa95633f2abfa7f1416b0b5a1d13c95bf'
    assert pl['huerta']['oid']==16820980 and pl['huerta']['anterior']=='763546fe8b31d41c28379c0bf86501a4f89a7df11a7913570e970033c3ce87db'
   else:assert pl['pbo']=='8dcd7df3d5096e1d97036136be57386ee72bf5e74738f30723f5c36d0e542e14'
   ss.alturas(a,esc)
  else:assert esc['terreno']==A['alturas']
  esc['radio']=RADIO
- if plan=='plan05'and RADIO in (2,4):
+ if plan in ('plan05','plan06')and RADIO in (2,4):
   pares={'2':'zona07','4':'zona08'}
   if all((T/n/'testigo/recibo.json').is_file()for n in pares.values()):
    reutilizar(pares[str(RADIO)],a,esc);esc['testigos']=pares

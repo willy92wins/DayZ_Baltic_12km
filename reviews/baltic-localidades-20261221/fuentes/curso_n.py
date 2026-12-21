@@ -1,6 +1,7 @@
 """Lectura de ambos niveles del mundo final. La prueba negativa usa los mismos puntos y el relieve padre."""
 from cauce_n import *
 import huerta_n as hu
+import margenes_n as mg
 from paquete_n import cargar_w,localizar,pack
 from placa_n import caras,previsto,ARCHIVO,MODELO,OBJETO,cotejar,fondo
 from ribera_n import terreno_sv,defensas,control_raiz,Parque,norm
@@ -8,19 +9,28 @@ def localizar_pieza(root,info,h):
  v=info['placa'];p=T/v['carpeta']/ARCHIVO
  assert sha(p)==v['pbo'] and v['modelo']==MODELO
  hd,ta,pref=pack.table(p)
- assert len(ta)==v['conservados']+2 and pref['prefix']+'/'+OBJETO==MODELO
+ assert len(ta)==v['conservados']+3 and pref['prefix']+'/'+OBJETO==MODELO
  with p.open('rb') as f:
   raw=q.get(f,ta[OBJETO])
   raw2=q.get(f,ta[Path(hu.MODELO2).name])
+  raw3=q.get(f,ta[Path(mg.MODELO3).name])
+ orla=mg.comprobar(raw3)
+ assert all(orla[k]==v['margen'][k] for k in orla)
  u=hu.verificar(raw2)
  assert all(u[k]==v['huerta'][k] for k in u)
  assert code(raw)==v['compiled']
  mat=np.array(v['pose']);t=previsto(mat)
  capas,grava,geo=caras(raw,mat,True)
  err=[cotejar(t,a)for a in capas]
- assert fondo.control(h,grava,geo,mat)==v['lecho']
+ base,bordes=mg.recodo(h,grava,geo,mat)
+ assert base==v['lecho']and bordes==v['orillas']
+ _,(_,_,x0,_)=hu.leer(mg.previo())
+ _,(_,_,x1,_)=hu.leer(raw3)
+ add=np.asarray(list(hu.cotejar_total(x0,x1).elements()))-hu.P0+mg.P3
+ # Verificar la pieza aislada de la huerta, la del recodo y las incorporaciones completas de ambas orillas.
+ adicional=obtn(np.concatenate([grava[0],add]).astype('f'))
  assert err==v['error']
- return dict(pbo=v['pbo'],modelo=MODELO,version=code(raw),visible=len(t),contacto=len(t),diferencias=err,instancias=1,lecho=v['lecho'],huerta=u),grava
+ return dict(pbo=v['pbo'],modelo=MODELO,version=code(raw),visible=len(t),contacto=len(t),diferencias=err,instancias=1,lecho=base,orillas=bordes,huerta=u,margen=orla),adicional
 def recortar(arr,caso,radio=9.):
  x,z,u,v=FRENTE[caso]
  if not len(arr):return arr
@@ -37,8 +47,7 @@ def cotejar_antes(caso,a,b,grava):
   mas=y-x
   if j==0 and caso=='recodo':
    assert mas==filas(obtn(anadir()))
-  elif j==2 and caso=='recodo':
-   assert mas==filas(obtn(np.asarray(grava[0],dtype='f')))
+  elif j==2:assert mas==filas(grava)
   else:assert not mas
 def comparar(caso,mod,h,paso,antes):
  pg,w,g=malla_agua(caso,antes,paso,mod)
@@ -50,6 +59,7 @@ def comparar(caso,mod,h,paso,antes):
  if antes:assert e['0.01']['piezas']==(6 if caso=='recodo'else 2)
  else:
   assert e['0.01']['piezas']==1 and not e['islas']and e['margen'][0]>.03
+  assert not any(len(f0.interiors)for f0 in sh.get_parts(forma))
   assert e['0.18']['radio']>(2.8 if caso=='recodo'else .8)
  return e
 def aristas(pg,d):
@@ -84,7 +94,8 @@ def quiebros(f,h,paso):
    r[label]=e
    if label!='antes':
     assert all(e[j]['conexion'] for j in ('0.01','0.08','0.18'))and e['margen'][0]>.03
-    assert e['giros'][0][0]<55 and e['giros'][0][0]<r['antes']['giros'][0][0]*.4
+    assert e['giros'][0][0]<{'codo':39.9,'vivero':50.7,'pico':36.}[caso] and e['giros'][0][0]<r['antes']['giros'][0][0]*.4
+    assert not e['islas']and not any(len(f0.interiors)for f0 in sh.get_parts(forma))
     if label=='vista':dd=d
     else:
      r['desfase']=float(np.max(abs(d-dd)))
@@ -110,7 +121,13 @@ def comprobar_pisada(f,caso,paso,h):
  def revisar_grava(g):
   u=np.maximum(t,g)
   return np.abs(v-u),((wv>v)^(wp>u))
- dx,antes=revisar_grava(g0);dy,despues=revisar_grava(gp)
+ dy,despues=revisar_grava(gp)
+ # La comparación previa de huerta usa la vista y el contacto previos sobre la misma cota, sin las playas de esta fase.
+ gv0=capas_locales(caso,False)[2]
+ z0=np.concatenate([gv0.top(b,-100.)for b in np.array_split(grid,1+len(grid)//48000)]).reshape(pg.shape[:2])
+ w0=np.maximum(t,z0);c0=np.maximum(t,g0)
+ dx=np.abs(w0-c0);antes=(wv>w0)^(wv>c0)
+ assert np.min(v-w0)>-.00001
  datos=dict(desfase_anterior=float(dx.max()),desfase_actual=float(dy.max()),puntos=dy.size,
   error_visible_anterior_m2=round(float(np.sum(dx>.0005)*paso**2),4),cambio_estado_anterior_m2=round(float(np.sum(antes&(dx>.0005))*paso**2),4),
   desajustes_antes=int(antes.sum()),desajustes_despues=int(despues.sum()),nuevos_desajustes=int(np.sum(despues&~antes)))
@@ -145,7 +162,7 @@ def resolver(caja,paso=.05):
    fisico=capturar(f,caso,['contacto','rioFisico','gravaFisica'])
    x,z,u,b=FRENTE[caso];box=sh.box(x-5.8,z-5.8,u+5.8,b+5.8)
    def dentro(m):return [obtn(t.t[np.unique(t.tree.query(box))])for t in m]
-   cotejar_antes(caso,dentro(antes),dentro(visible),grava)
+   cotejar_antes(caso,dentro(antes),dentro(visible),dentro([grava])[0])
    if caso=='recodo':
     assert np.array_equal(dentro(visible)[2].t,dentro(fisico)[2].t)or fondo.comparar_grava(dentro(visible)[2].t,dentro(fisico)[2].t)<.0001
    e=res[caso]={}

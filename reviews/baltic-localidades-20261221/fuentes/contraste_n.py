@@ -26,7 +26,11 @@ def cargar(root):
   assert meta['entorno']==esc['radio']
   con=sub=='intervencion';h=ss.alturas(a,esc)if con else a.h
   if 'placa'in esc:
-   pl=esc['placa'];assert sha(p/'project'/pl['modelo'])==meta['modelos'][pl['modelo']]==pl['compiled'if con else'anterior']
+   pl=esc['placa']
+   for pieza in (pl,pl.get('huerta'),pl.get('margen')):
+    if pieza:
+     k=pieza['modelo']
+     assert sha(p/'project'/k)==meta['modelos'][k]==pieza['compiled'if con else'anterior']
   assert meta['toca']==esc['toca'] and meta['original']==WP and meta['config']==M['plantillas']and meta['terreno']==code(h.tobytes())
   assert sha(p/WRP)==r['entrada'] and read(p/'entrada.json')['exe']==sec.PINBIN and r['registro']==sha(p/'binarize.log') and not r['codigo']
   b=ens.Mundo(p/'nativo/output'/WRP)

@@ -45,8 +45,9 @@ def escribir(verde,caja,testigo):
   for x,z in np.vstack([pp,[mat[3][0],mat[3][2]]]):
    for u,v in [(x-.05,z-.05),(x+.05,z-.05),(x-.05,z+.05),(x+.05,z+.05)]:
     tiles.add(int(u//48)+256*int(v//48))
-  if 'huerta'in modo['placa']:
-   x,_,z=modo['placa']['huerta']['puesto']
+  for tipo in ['huerta','margen']:
+   if tipo not in modo['placa']:continue
+   x,_,z=modo['placa'][tipo]['puesto']
    assert int(x//48)+256*int(z//48) in tiles
   esc.update(toca=sorted(tiles),nodos=nd,terreno=code(h.tobytes()),placa=modo['placa'],ribera=modo['ribera'],linderos=modo['linderos'])
   assert np.array_equal(ss.alturas(a,esc),h)
