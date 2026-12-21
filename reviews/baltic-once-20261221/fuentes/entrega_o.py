@@ -72,7 +72,7 @@ def informe(caja,caso,coche,notas):
   'En Windows, coloca el programa junto a Baltic-Modelos.zip o junto a las once carpetas individuales. Necesitas Python 3.10 o posterior, el catálogo local DZ y DayZ Tools. Desde esa carpeta, este ejemplo prepara el dispensario en E.', '',
   r'`python preparar_modelo.py TO01 --destino E:\Baltic-Editables`', '',
   r'El programa imprime la ruta del .blend. Si los materiales no están en `P:\dz`, añade `--dz "ruta de la carpeta dz"`. Si DayZ Tools está en otra biblioteca de Steam, añade `--tools "ruta de DayZ Tools"`. Con `--comprobar` solo se consultan los archivos necesarios. Para conservar una edición, mantén su carpeta completa. Guarda las vistas previas de las texturas de DayZ en tu equipo.', '',
-  r'El editable de Kronstadt trae siete acabados procedurales para verlo sin el catálogo. En KR01, el preparador abre Blender 5.1 en segundo plano con un perfil aislado y enlaza las siete superficies con los materiales locales en la copia. Si hace falta, indica `--blender "ruta de blender.exe"`. La geometría y los mapas UV se compararon con el original.', '',
+  'La copia de cada .blend conserva todos los bytes del original. Sus imágenes externas se resuelven desde el catálogo local y las ilustraciones propias. La chapa de la báscula usa el relieve del juego con los ejes adaptados a Blender.', '',
   'Se reabrieron los once editables en perfiles aislados de Blender y se comprobó la carga de las imágenes de sus materiales. Para reconstruir el modelo completo, lee la Ficha.md incluida en cada ZIP de autor.', '',
   '## Revisión visual','', '\n\n'.join(observ),'',
   '## Accesos y rodadura','',

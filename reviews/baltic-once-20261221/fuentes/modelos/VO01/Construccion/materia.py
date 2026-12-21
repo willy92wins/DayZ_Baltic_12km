@@ -14,6 +14,8 @@ LIB=Path(os.environ['DAYZ_READERS'])
 sys.path.insert(0,str(LIB))
 DATA='dz/structures/data/'
 roles={'cal':('plaster/plaster_4x4_white_old',4.8),'azul':('plaster/plaster_blue',3.3),'gres':('floor/tiles/tiles_checker_grey',2.4),'ladrillo':('brick_red_old_01',2.4),'zinc':('metal/metal_plates3',4.5),'madera':('wood/planksold_02',2.5),'hierro':('metal/metal_grey_rusty',1.8),'hoja':('',1.),'acero':('',1.8),'pintura':('',2.5),'placa':('',1.),'vidrio':('',1.)}
+roles.update(pintura=('metal/metal08',1.65),duro=('wood/wood_brown',1.31),madera=('wood/planksold_01',2.52))
+roles['acero']=('metal/metal05',1.45)
 def routes(k):
  stem=roles[k][0]
  tex=DATA+stem+'_co.paa' if stem else PRE+'/'+k+('_ca' if k=='vidrio' else '_co')+'.paa'
@@ -41,40 +43,12 @@ def prepare(only=None):
   if only and k not in only:continue
   tex,mat=routes(k)
   if stem:
-   im=paa(ROOT/tex)
-   im.thumbnail((1024,1024));im.save(CACHE/(k+'.png'))
+   native([TOOLS/'ImageToPAA/ImageToPAA.exe',ROOT/tex,CACHE/(k+'.png')])
   else:
-   n=1024 if k in ('placa','hoja') else 256
-   tint={'lona':(193,184,158),'hoja':(210,205,172),'acero':(150,152,146),'pintura':(180,173,153),'aro':(183,71,35),'cordel':(138,116,79),'placa':(212,202,163),'vidrio':(132,166,165)}[k]
-   a=rng.normal(0,7,(n,n))+np.asarray(Image.fromarray(rng.integers(10,110,(16,16),dtype='uint8')).resize((n,n),Image.Resampling.BICUBIC))*0.22-13
-   if k=='cordel':a+=10*np.cos(np.indices((n,n)).sum(0)*.24)
-   grain=np.array(tint)+a[:,:,None]
-   yy,xx=np.indices((n,n))
-   if k in ('aro','lona','pintura','vidrio'):
-    patches=np.asarray(Image.fromarray(rng.integers(0,255,(28,20),dtype='uint8')).resize((n,n),Image.Resampling.BICUBIC)).astype(float)+rng.normal(0,26,(n,n))
-    fade=np.clip((patches-163)/90,0,1)[:,:,None]
-    target=np.array((109,99,81) if k!='aro' else (149,119,90))
-    grain=grain*(1-fade*.80)+target*fade*.80
-    if k=='lona':grain+=3*(np.cos(xx*2.7)+np.cos(yy*2.7))[:,:,None]
-   im=Image.fromarray(np.uint8(np.clip(grain,0,255)))
-   if k=='placa':
-    im=im.resize((1024,512));d=ImageDraw.Draw(im);font='C:/Windows/Fonts/arialbd.ttf'
-    for pos,txt,size in [(120,'ВОЛОСОВО',70),(325,'МОЛОКО',185)]:d.text((512,pos),txt,anchor='mm',font=ImageFont.truetype(font,size),fill=(54,85,101))
-    d.rounded_rectangle((15,15,1009,497),radius=10,outline=(91,80,62),width=7)
-    for x in [36,988]:
-     for y in [36,476]:d.ellipse((x-8,y-8,x+8,y+8),fill=(68,59,48))
-    for j in range(940):x,y=rng.integers([0,0],[1024,512]);d.line((x,y,x+rng.integers(1,8),y+1),fill=(152,137,106))
-   if k=='hoja':
-    im=im.resize((512,704));d=ImageDraw.Draw(im)
-    f=ImageFont.truetype('C:/Windows/Fonts/arialbd.ttf',33);fs=ImageFont.truetype('C:/Windows/Fonts/arial.ttf',18)
-    d.text((26,62),'ПРИЁМ МОЛОКА',font=f,fill=(57,65,57));d.text((30,116),'Дата       Хозяйство                 Литры',font=fs,fill=(56,65,58))
-    for j in range(14):
-     y=154+34*j;d.line((26,y,486,y),fill=(106,111,101),width=2)
-     if j<9:d.text((35,y+5),str(12+j//2)+'.09',font=fs,fill=(59,69,105));d.text((184,y+5),['Заря','Ручьи','Лесное'][j%3],font=fs,fill=(59,69,105));d.text((400,y+4),str((312+17*j)%505),font=fs,fill=(59,69,105))
-    for x in (26,147,368,486):d.line((x,145,x,598),fill=(104,106,95),width=2)
-   if k=='hoja':im=im.resize((512,1024),Image.Resampling.LANCZOS)
-   if k=='vidrio':im=im.convert('RGBA');im.putalpha(Image.fromarray(np.uint8(38+np.clip((patches-119)*.4,0,45))))
-   dest=OUT/'Arte'/(Path(tex).stem+'.png');im.save(dest);im.save(CACHE/(k+'.png'))
+   import shutil
+   dest=OUT/'Arte'/(Path(tex).stem+'.png')
+   assert dest.is_file()
+   shutil.copyfile(dest,CACHE/(k+'.png'))
    native([TOOLS/'ImageToPAA/ImageToPAA.exe',dest,SRC/Path(tex).name])
   if k=='cierre':assert (ROOT/mat).exists();continue
   no=DATA+stem+'_nohq.paa' if stem else ''
@@ -83,6 +57,11 @@ def prepare(only=None):
   values=[no,neutral+'(0.5,0.5,0.5,1,DT)',neutral+'(0,0,0,0,MC)',neutral+'(1,1,1,1,AS)',neutral+'(0.6,0.25,0.1,1,SMDI)',neutral+'(0.3,1,0.9,1,CO)',r'dz\data\data\env_land_co.paa']
   assert (ROOT/values[-1]).exists()
   body='ambient[]={1,1,1,1}; diffuse[]={1,1,1,1}; forcedDiffuse[]={0,0,0,0}; emmisive[]={0,0,0,1}; specular[]={0.23,0.23,0.23,1}; specularPower=40; PixelShaderID="Super"; VertexShaderID="Super";\n'
+  if k in ('madera','duro','pintura'):
+   values[4]=neutral+'(0.7,0.06,0.25,1,SMDI)'
+  if k=='acero':
+   values[4]=neutral+'(0.92,0.22,0.39,1,SMDI)'
+   body=body.replace('diffuse[]={1,1,1,1}','diffuse[]={0.79,0.89,0.96,1}')
   for i,t in enumerate(values,1):body+='class Stage%d {texture="%s"; uvSource="%s";};\n'%(i,t.replace('/','\\'),'tex' if i<=5 else 'none')
   (SRC/(k+'.rvmat')).write_text(body,encoding='ascii')
 if __name__=='__main__':prepare()

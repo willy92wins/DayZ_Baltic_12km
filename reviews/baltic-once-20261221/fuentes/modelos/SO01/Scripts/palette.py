@@ -29,3 +29,11 @@ def uv(n,points,normal):
 
 
 
+
+def surface_uv(p,face,normal):
+    if 'cloth_uv' in p:
+        size=len(p['v'])//2
+        if all(i<size for i in face) or all(i>=size for i in face):
+            return [p['cloth_uv'][i] for i in face]
+    if 'coords' in p:return [p['coords'][i] for i in face]
+    return uv(p['m'],[p['v'][i] for i in face],normal)

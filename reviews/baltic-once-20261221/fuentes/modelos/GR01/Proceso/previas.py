@@ -6,3 +6,6 @@ for k,(stem,size) in roles.items():
   im=paa(ROOT/routes(k)[0]);im.thumbnail((1024,1024));im.save(CACHE/(k+'.png'))
 paa(ROOT/'dz/structures/data/rail_warehouse_gravel_co.paa').save(CACHE/'patio.png')
 
+
+from acero import previews
+previews(ROOT,CACHE,paa)

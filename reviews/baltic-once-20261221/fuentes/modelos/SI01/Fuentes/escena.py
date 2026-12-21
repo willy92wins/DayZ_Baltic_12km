@@ -30,7 +30,7 @@ else:
   L.new(img.outputs['Color'],bs.inputs['Base Color'])
   bs.inputs['Roughness'].default_value={'vidrio':.16,'hierro':.53,'baldosa':.52,'chapa':.42}.get(k,.77)
   if k in ('chapa','hierro','cromo'):bs.inputs['Metallic'].default_value=.68 if k=='cromo' else .42
-  if k in ('cromo','porcelana','terrazo','azulejo'):bs.inputs['Roughness'].default_value={'cromo':.28,'porcelana':.28,'terrazo':.47,'azulejo':.32}[k]
+  if k in ('cromo','porcelana','terrazo','azulejo'):bs.inputs['Roughness'].default_value={'cromo':.45,'porcelana':.28,'terrazo':.47,'azulejo':.32}[k]
   if k=='vidrio':
    bs.inputs['Metallic'].default_value=.25
    mx=n.new('ShaderNodeMixShader');tr=n.new('ShaderNodeBsdfTransparent')
@@ -94,7 +94,7 @@ else:
  bpy.context.preferences.filepaths.save_version=0
  for im in bpy.data.images:
   if im.source=='FILE' and im.filepath and not im.packed_file and Path(bpy.path.abspath(im.filepath)).is_relative_to(BOX):im.filepath='//'+os.path.relpath(bpy.path.abspath(im.filepath),OUT/'Modelo').replace(chr(92),'/')
- bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'Modelo/SI01.blend'),compress=True)
+ bpy.ops.wm.save_as_mainfile(filepath=str(OUT/'Modelo/SI01.blend'),compress=True,relative_remap=False)
  for name,*_ in cams:
   scene.camera=bpy.data.objects[name];scene.render.filepath=str(OUT/'Capturas'/(name+'.jpg'));bpy.ops.render.render(write_still=True)
 

@@ -28,6 +28,7 @@ def prism(name,k,points,offset,l=4,col=False):
   if np.dot(np.cross(q[1]-q[0],q[2]-q[0]),q.mean(0)-center)<0:f.reverse()
  mesh(name,k,vs,fs,l,col)
 def texcoords(name,k,p):
+ if name=='Manómetro':return (p[:,(0,2)]-[-1.843,1.542])/.134+.5
  if k=='vidrio':return [(.02,.18),(.183,.18),(.183,.94),(.02,.94)]
  if k in ('carta','reloj'):return [(0,0),(1,0),(1,1),(0,1)]
  n=np.abs(np.cross(p[1]-p[0],p[2]-p[0]));axes=((1,2),(0,2),(0,1))[int(np.argmax(n))]
@@ -39,12 +40,12 @@ def build():
  for face in spec['caras']:
   p=V(spec['vertices'])[face][:,[0,2,1]]
   if np.cross(p[1]-p[0],p[2]-p[0])[2]<0:p=p[::-1]
-  quad('Umbral','terrazo',*p,road=True)
+  quad('Umbral','baldosa',*p,road=True)
  xs=sorted(set([-8.39,8.39]+[p[0] for p in spec['vertices']]))
  for y,Y,omit in [(-5.3,-4.65,(.65,2.85)),(-4.65,4.65,None),(4.65,5.3,(-4.075,-2.525))]:
   for x,X in zip(xs,xs[1:]):
    if omit and omit[0]<(x+X)/2<omit[1]:continue
-   quad('Terrazo','terrazo',(x,y,0),(X,y,0),(X,Y,0),(x,Y,0),road=True)
+   quad('Baldosas','baldosa',(x,y,0),(X,y,0),(X,Y,0),(x,Y,0),road=True)
  # Public face. The three bays terminate at the entrance and side pier.
  fy=-4.15
  def wall(name,x,y,z,X,Y,Z,k='estuco'):box(name,k,x,y,z,X,Y,Z,4,True)
@@ -76,6 +77,7 @@ def build():
   for yy in (-4.11,-3.10):box('Hoja abierta','cromo',xx,yy,.12,xx+.08,yy+.07,2.57)
   box('Hoja abierta','cromo',xx,-4.11,2.51,xx+.08,-3.04,2.57)
   quad('Hoja acristalada','vidrio',(xx+.04,-4.04,.16),(xx+.04,-3.11,.16),(xx+.04,-3.11,2.51),(xx+.04,-4.04,2.51))
+  for zz in (.86,1.13):rod('Anclaje de tirador','cromo',(xx+.05,-3.14,zz),(xx+.11,-3.14,zz),.013,2,8)
   rod('Tirador','cromo',(xx+.11,-3.14,.86),(xx+.11,-3.14,1.13),.016,2,8)
  box('Marquesina','hierro',-.48,-5.29,2.87,4.05,-4.03,3.02,4,True)
  for xx in [-.35,3.91]:rod('Tensor','cromo',(xx,-5.19,3.0),(xx,-4.07,3.55),.024,2,8)
@@ -120,9 +122,17 @@ def build():
  for i in range(5):box('Lama chimenea','chapa',-6.71,2.68,4.75+i*.095,-5.86,3.47,4.79+i*.095)
  box('Remate chimenea','hierro',-6.75,2.65,5.22,-5.82,3.50,5.30)
  # Confine soffits and close side and end gaps where the eave changes slope.
+
+ # Remate continuo en la línea de las dos fachadas. El vuelo sigue los tres planos inclinados.
  for a,b,h,H in [(-8.35,.55,3.682,3.585),(.55,5.94,3.585,3.405),(5.94,8.35,3.405,3.573)]:
-  for yy in (-4.15,5.08):
-   prism('Cierre bajo cubierta','estuco',[(a,yy,3.46),(b,yy,3.46),(b,yy,max(3.47,H+.015)),(a,yy,max(3.47,h+.015))],(0,.085,0))
+  for yy in (-4.265,5.127):
+   prism('Cierre bajo cubierta','estuco',[(a,yy,3.35),(b,yy,3.35),(b,yy,H+.022),(a,yy,h+.022)],(0,.098,0))
+  prism('Goterón de cubierta','hierro',[(a,5.217,h-.046),(b,5.217,H-.046),(b,5.217,H+.084),(a,5.217,h+.084)],(0,.052,0))
+  prism('Junta de fachada','hierro',[(a,-4.29,h-.046),(b,-4.29,H-.046),(b,-4.29,H+.025),(a,-4.29,h+.025)],(0,.053,0))
+ for x in (-8.17,7.88):
+  rod('Codo del bajante','chapa',(x,5.239,.209),(x,5.252,.118),.044,2,10)
+ for xx in (-5.27,-5.03):
+  rod('Entrada de tubo','chapa',(xx,5.226,.19),(xx,5.136,.16),.014,2,8)
  box('Cierre de testero','estuco',-8.34,-4.15,3.56,-8.13,5.14,3.71)
  box('Cubrecanto de testero','hierro',-8.698,-4.52,3.67,-8.68,5.25,3.965)
  for a,b in [(-8.39,.65),(2.85,8.39)]:
@@ -155,12 +165,14 @@ def build():
 
 def turn(name,k,cx,cy,profile,n=16,l=2):
  # Open porcelain and spun metal forms, concentric profile.
+ if profile[-1][1]<profile[0][1]:profile=profile[::-1]
  vs=[(cx+r*cos(i*2*pi/n),cy+r*sin(i*2*pi/n),z) for r,z in profile for i in range(n)]
  faces=[[j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i] for j in range(len(profile)-1) for i in range(n)]
  mesh(name,k,vs,faces,l)
 def cup(x,y,z,tipped=False):
  start=len(parts)
  turn('Taza de loza','porcelana',x,y,[(.027,z),(.042,z+.012),(.053,z+.071),(.052,z+.077),(.047,z+.078),(.045,z+.073),(.036,z+.022)],14,1)
+ mesh('Fondo de taza','porcelana',[(x+.036*cos(j*pi/7),y+.036*sin(j*pi/7),z+.022)for j in range(14)],[[0,j,j+1]for j in range(1,13)],1)
  phi=sin(x*21.7+y*153.6)*2.65
  verts=[]
  for i in range(9):
@@ -175,6 +187,8 @@ def cup(x,y,z,tipped=False):
   for obj in parts[start:]:
    vs=obj[2];orig=vs.copy()
    vs[:,1]=y-(orig[:,2]-z);vs[:,2]=z+.053+(orig[:,1]-y)
+  dz=z-min(obj[2][:,2].min()for obj in parts[start:])
+  for obj in parts[start:]:obj[2][:,2]+=dz
 def slab(name,k,x,y,z,w,d,h,cut=.05,l=2,col=False):
  a=w/2;b=d/2;c=min(cut,a*.68,b*.68)
  outline=[(-a+c,-b),(a-c,-b),(a,-b+c),(a,b-c),(a-c,b),(-a+c,b),(-a,b-c),(-a,-b+c)]
@@ -194,7 +208,29 @@ def fittings():
  for i in range(20):box('Canal de bandeja','goma',-2.22+i*.056,.891,1.105,-2.20+i*.056,1.17,1.11,1)
  for xx in [-2.26,-1.16]:
   slab('Costado de cafetera','cromo',xx,1.22,1.075,.114,.54,.52,.042,2)
- slab('Cabezal de cafetera','cromo',-1.71,1.21,1.44,1.2,.60,.21,.076,3)
+
+ # El borde plegado lleva tres transiciones y un retorno inferior. El panel del manómetro mira a sala.
+ def envolvente():
+  vs=[];fs=[]
+  for z,m in [(1.44,.021),(1.446,.008),(1.458,0),(1.622,0),(1.64,.008),(1.65,.027)]:
+   for i,(cx,cy)in enumerate([(-1.186,1.434),(-2.234,1.434),(-2.234,.986),(-1.186,.986)]):
+    for j in range(4):
+     a=i*pi/2+j*pi/6
+     vs.append((cx+(.076-m)*cos(a),cy+(.076-m)*sin(a),z))
+  for i in range(5):
+   for j in range(16):
+    a=16*i+j;b=16*i+(j+1)%16
+    fs.append([a,b,b+16,a+16])
+  for i in range(1,15):fs.extend([[0,i+1,i],[80,80+i,81+i]])
+  mesh('Cabezal de cafetera','cromo',vs,fs,3)
+ envolvente()
+ for xx in (-2.309,-1.111):
+  for i in range(5):
+   box('Ventilación lateral','goma',xx-.005,1.135+.06*i,1.49,xx+.005,1.151+.06*i,1.57,1)
+  box('Moldura de bancada','goma',xx-.009,1.012,1.113,xx+.009,1.423,1.142,1)
+ for z in (1.468,1.617):
+  box('Canto de chapa','hierro',-2.235,.904,z,-1.193,.916,z+.006,2)
+
  box('Faldón posterior','cromo',-2.23,1.42,1.09,-1.18,1.50,1.46,2)
  for xx in [-1.97,-1.49]:
   turn('Grupo de café','cromo',xx,1.066,[(.067,1.44),(.064,1.372),(.08,1.353),(.054,1.321)],12,2)
@@ -205,7 +241,16 @@ def fittings():
   rod('Lanceta vapor','cromo',(xx,1.043,1.44),(xx+.04,.93,1.203),.013,2,8)
   for y,Y,r,R in [(.931,.918,.036,.048),(.918,.872,.048,.048),(.872,.865,.048,.041)]:
    rod('Mando vapor','goma',(xx,y,1.53),(xx,Y,1.53),r,2,16,R)
- quad('Manómetro','reloj',(-1.91,.908,1.475),(-1.776,.908,1.475),(-1.776,.908,1.609),(-1.91,.908,1.609))
+
+ rod('Aro del manómetro','hierro',(-1.843,.92,1.542),(-1.843,.897,1.542),.071,2,24)
+ rod('Bisel del manómetro','cromo',(-1.843,.898,1.542),(-1.843,.89,1.542),.066,1,24,.062)
+ t=[(-1.843+.058*cos(i*pi/12),.889,1.542+.058*sin(i*pi/12))for i in range(24)]
+ mesh('Manómetro','reloj',t,[[0,i,i+1]for i in range(1,23)],1)
+ for xx in (-1.97,-1.49):
+  rod('Collar de grupo','hierro',(xx,1.066,1.426),(xx,1.066,1.406),.074,1,12)
+ for xx in (-2.21,-1.20):
+  rod('Rótula de vapor','hierro',(xx,1.043,1.452),(xx,1.043,1.413),.024,1,8)
+
  for xx in [-2.235,-1.22]:
   for z in [1.476,1.614]:rod('Tornillo de carcasa','cromo',(xx,.905,z),(xx,.896,z),.012,1,8)
  for xx in [-1.688,-1.607,-1.53]:
@@ -239,17 +284,24 @@ def fittings():
   for j in range(4):
    x=-.29+i*.072;y=1.09+j*.072;z=1.316+j*.046
    slab('Tecla escalonada','porcelana' if i<5 else 'asiento',x,y,z,.047,.045,.014,.006,1)
+ box('Frente de cajón','hierro',-.337,1.006,1.046,.197,1.026,1.165,1)
+ box('Asa de caja','cromo',-.147,.96,1.095,.007,.978,1.117,1)
+ for xx in (-.135,-.004):box('Patilla de asa','cromo',xx,.968,1.096,xx+.013,1.013,1.115,1)
+ rod('Cerradura de caja','cromo',(.153,1.015,1.09),(.153,.998,1.09),.024,1,12)
  box('Visor caja','goma',-.28,1.349,1.479,.115,1.384,1.51,1)
  cup(.53,1.22,1.027,True)
  for j in range(6):turn('Platillo apilado','porcelana',-.81,1.18,[(.077,1.027+j*.011),(.112,1.039+j*.011),(.112,1.044+j*.011),(.072,1.04+j*.011)],16,1)
+ mesh('Centro de platillo','porcelana',[(-.81+.072*cos(j*pi/8),1.18+.072*sin(j*pi/8),1.095)for j in range(16)],[[0,j,j+1]for j in range(1,15)],1)
  for z in [1.50,2.04]:
   box('Estante de vidrio','cromo',-2.27,3.04,z,.31,3.38,z+.037,2)
-  for xx in [-2.15,.22]:rod('Escuadra','chapa',(xx,3.07,z),(xx,3.37,z-.21),.016,1,6)
+  for xx in [-2.15,.22]:rod('Escuadra','chapa',(xx,3.07,z),(xx,3.4,z-.21),.016,1,6)
   for i in (0,1,3,4,7,9):cup(-2.1+i*.188,3.22+.031*sin(i*i+z),z+.037)
  # Kitchen worktop, sink basins, taps and cupboard hardware.
  for xx in [-7.58,-6.67,-5.76]:
   slab('Armario de cocina','azulejo',xx,4.46,.05,.90,.70,.80,.018,3,True)
   box('Frente de armario','hierro',xx-.39,4.08,.12,xx+.39,4.11,.76,2)
+  box('Pie retranqueado','goma',xx-.425,4.16,0,xx+.425,4.79,.06,2)
+  for zz in (.56,.70):rod('Pie de asa','cromo',(xx+.28,4.053,zz),(xx+.28,4.09,zz),.011,1,6)
   rod('Asa de armario','cromo',(xx+.28,4.053,.56),(xx+.28,4.053,.70),.011,1,6)
  for x,X,y,Y in [(-8.04,-5.26,4.04,4.15),(-8.04,-5.26,4.74,4.88),(-8.04,-7.91,4.15,4.74),(-7.12,-6.91,4.15,4.74),(-6.14,-5.26,4.15,4.74)]:
   box('Fregadero','cromo',x,y,.84,X,Y,.91,2)
@@ -270,6 +322,7 @@ def fittings():
   slab('Asiento contrachapado','asiento',x,y,.425,.43,.42,.045,.06,2)
   for s in [-1,1]:
    for t in [-1,1]:
+    rod('Contera de silla','goma',(x+s*.21,y+t*.22,0.),(x+s*.21,y+t*.22,.035),.021,1,8)
     rod('Pata silla','cromo',(x+s*.21,y+t*.22,.013),(x+s*.145,y+t*.15,.433),.015,2,8)
    rod('Respaldo tubular','cromo',(x+s*.15,y+sgn*.14,.38),(x+s*.176,y+sgn*.23,.817),.017,2,8)
   slab('Respaldo curvo','asiento',x,y+sgn*.23,.649,.426,.051,.172,.028,2)
@@ -285,7 +338,7 @@ def fittings():
   mesh('Paño de cortina','lino',pts,[[i,i+1,i+N+2,i+N+1] for i in range(N)],2)
  rod('Riel cortina','cromo',(8.04,-4.05,3.5),(8.04,2.99,3.5),.016,2,8)
  for x,y in [(-4.4,-1.6),(4.2,-1.3),(-1,1.8)]:
-  rod('Cable lámpara','goma',(x,y,3.62),(x,y,2.99),.008,2,6)
+  rod('Cable lámpara','goma',(x,y,3.69),(x,y,2.99),.008,2,6)
   turn('Plafón opalino','porcelana',x,y,[(.04,2.99),(.26,2.967),(.33,2.922),(.33,2.851),(.25,2.819),(.001,2.807)],20,2)
  quad('Carta del café','carta',(-5.74,3.372,1.12),(-5.12,3.372,1.12),(-5.12,3.372,1.91),(-5.74,3.372,1.91))
  sign()
@@ -304,7 +357,7 @@ def sign():
  for a,b in [((1.66,-4.65,3.076),(1.56,-4.52,3.07)),((1.56,-4.52,3.07),(1.62,-4.38,3.29)),((1.62,-4.38,3.29),(1.78,-4.30,3.65))]:rod('Cable suelto','goma',a,b,.009,1,6)
 
 
-SMOOTH={'Taza de loza','Asa','Grupo de café','Mando vapor','Brazo de portafiltro','Plafón opalino','Platillo apilado','Pedestal de mesa'}
+SMOOTH={'Aro del manómetro','Bisel del manómetro','Bajante','Taza de loza','Asa','Grupo de café','Mando vapor','Brazo de portafiltro','Plafón opalino','Platillo apilado','Pedestal de mesa'}
 def smooth_normals(vertices,faces):
  adj=[[] for _ in vertices]
  for face in faces:

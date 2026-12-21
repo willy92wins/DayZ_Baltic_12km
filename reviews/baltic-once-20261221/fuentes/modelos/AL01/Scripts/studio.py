@@ -23,12 +23,10 @@ def mat(n):
     nd=m.node_tree.nodes;lk=m.node_tree.links.new
     bs=nd.get('Principled BSDF')
     path=R/'Cache'/(n+'.tga')
-    if (R/'Arte'/(n+'_co.png')).exists():path=R/'Arte'/(n+'_co.png')
-    if n in ('blue','ochre','green'):path=R/'Arte'/(n+'_ca.png')
     t=nd.new('ShaderNodeTexImage');t.image=bpy.data.images.load(str(path))
     t.image.filepath='//../'+('Cache/' if path.suffix=='.tga' else 'Arte/')+path.name
     lk(t.outputs['Color'],bs.inputs['Base Color'])
-    if n in ('blue','ochre','green'):lk(t.outputs['Alpha'],bs.inputs['Alpha'])
+    if n not in ('tin','iron'):bs.inputs['Specular IOR Level'].default_value=.08
     b=nd.new('ShaderNodeBump');b.inputs['Distance'].default_value=.002;b.inputs['Strength'].default_value=.28
     lk(t.outputs['Color'],b.inputs['Height']);lk(b.outputs[0],bs.inputs['Normal'])
     bs.inputs['Roughness'].default_value=.51 if n in ('tin','iron') else .81

@@ -23,15 +23,15 @@ def finish(box,stick,prism,item):
         faces=[(i*seg+j,i*seg+(j+1)%seg,(i+1)*seg+(j+1)%seg,(i+1)*seg+j) for i in range(4) for j in range(seg)]
         item('Pantalla esmaltada','sash',verts,faces,2)
         stick('Difusor','lime',(x,y,2.735),(x,y,2.78),.083,12)
-    for x in (-7.42,-5.58):
-        for y in (-3.01,-2.43):stick('Rueda de camilla','sash',(x,y-.025,.115),(x,y+.025,.115),.098,10)
+    for x in (-7.4202,-5.5798):
+        for y in (-3.0202,-2.4198):stick('Rueda de camilla','sash',(x,y-.025,.109),(x,y+.025,.109),.098,16)
     box('Almohadilla','leather',-7.22,-2.72,.80,.46,.64,.10,2)
     for dx in (-.51,.51):box('Cincha','sash',-6.46+dx,-2.72,.803,.055,.78,.019,1)
     for i in range(5):
         h=.19+(i%3)*.035
         x=-5.99+i*.12
-        stick('Frasco','leather',(x,-.08,1.175),(x,-.08,1.175+h),.038,8)
-        stick('Tapón','cement',(x,-.08,1.175+h),(x,-.08,1.197+h),.027,8)
+        stick('Frasco','leather',(x,-.101,1.178),(x,-.101,1.178+h),.038,8)
+        stick('Tapón','cement',(x,-.101,1.178+h),(x,-.101,1.200+h),.027,8)
     for h in (.24,.77):
         box('Carro de instrumental','metal',-8.32,-1.47,h,.65,.46,.035,2)
     for dx in (-.28,.28):

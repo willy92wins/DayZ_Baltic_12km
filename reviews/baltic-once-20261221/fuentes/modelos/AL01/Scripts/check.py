@@ -1,5 +1,6 @@
 from materials import *
 import struct,io,sys,hashlib
+import numpy as np
 sys.path.insert(0,os.environ.get('ODOL_READER_DIR',''))
 from odol_reader import ODOL
 def readbank(b):

@@ -6,7 +6,7 @@ from mathutils import Vector
 D=Path(__file__).resolve().parent
 sys.path.insert(0,str(D))
 from architecture import parts
-from palette import R,uv,SCALE
+from palette import R,surface_uv,SCALE
 for scope in ('CONFIG','SCRIPTS','DATAFILES','EXTENSIONS'):
     path=Path(bpy.utils.user_resource(scope)).resolve()
     assert path.is_relative_to(Path(os.environ['SO01_SANDBOX']).resolve()),(scope,path)
@@ -45,6 +45,9 @@ def mat(n):
     bs.inputs['Roughness'].default_value={'block':.21,'tiles':.27,'sign':.29,'metal':.42}.get(n,.82)
     if n in ('metal','sign','cast'):bs.inputs['Metallic'].default_value=.5
     if n=='cast':bs.inputs['Roughness'].default_value=.67
+    if n in ('floor','clad','dry','linen'):
+        bs.inputs['Specular IOR Level'].default_value=.16
+        bs.inputs['Roughness'].default_value=.89
     if n=='porcelain':bs.inputs['Roughness'].default_value=.21
     if n=='block':
         bs.inputs['Transmission Weight'].default_value=.20
@@ -52,12 +55,12 @@ def mat(n):
     return m
 materials={n:mat(n) for n in {p['m'] for p in parts}}
 for p in parts:
-    me=bpy.data.meshes.new(p['n']);me.from_pydata(p['v'],[],p['f']);me.update()
+    me=bpy.data.meshes.new(p['n']);me.from_pydata(p['v'],[],p.get('visual_faces',p['f']));me.update()
     obj=bpy.data.objects.new(p['n'],me);coll.objects.link(obj)
     me.materials.append(materials[p['m']]);layer=me.uv_layers.new(name='Metros')
     for poly in me.polygons:
         coords=[p['v'][j] for j in poly.vertices]
-        for j,q in zip(poly.loop_indices,uv(p['m'],coords,poly.normal)):layer.data[j].uv=q
+        for j,q in zip(poly.loop_indices,surface_uv(p,poly.vertices,poly.normal)):layer.data[j].uv=q
     obj['LOD máximo']=p['l'];obj['Colisión']=p['c'];obj['Roadway']=p['r']
 def stageobj(n,data):
     obj=bpy.data.objects.new(n,data);stage.objects.link(obj);return obj

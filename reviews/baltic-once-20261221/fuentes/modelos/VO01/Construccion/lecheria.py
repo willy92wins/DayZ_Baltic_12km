@@ -110,14 +110,15 @@ def build(level=1):
   for xx in [x+.13,X-.13]:
    for yy in [y+.09,Y-.09]:box('Pata remachada','hierro',xx-.041,xx+.041,yy-.041,yy+.041,-.06,h,True)
   for j in range(4):
-   yy=y+(Y-y)*j/4;box('Tabla de banco','madera',x,X,yy,yy+(Y-y)/4-.012,h,h+.085,True)
+   yy=y+(Y-y)*j/4;box('Tabla de banco','duro',x,X,yy,yy+(Y-y)/4-.012,h,h+.085,True)
  bench(-1.30,.42,4.26,5.15,.62)
  bench(5.39,8.21,1.31,2.07,.75)
  def vessel(n,k,x,y,z,profile,ns=20):
-  ns=ns if level<3 else 10
+  if n=='Nervio de cántaro' and level>=3:return
+  ns=ns if level==1 else (16 if level==2 else 10)
   v=[(x+r*cos(a*2*pi/ns),y+r*sin(a*2*pi/ns),z+h) for h,r in profile for a in range(ns)]
   faces=[[j*ns+a,j*ns+(a+1)%ns,(j+1)*ns+(a+1)%ns,(j+1)*ns+a] for j in range(len(profile)-1) for a in range(ns)]
-  faces.extend([list(reversed(range(ns))),list(range(len(v)-ns,len(v)))])
+  if n!='Nervio de cántaro':faces.extend([list(reversed(range(ns))),list(range(len(v)-ns,len(v)))])
   mesh(n,k,v,faces)
  def tube(n,k,ps,diameter,ns,detail):
   if level>detail:return
@@ -144,14 +145,14 @@ def build(level=1):
    hub=np.array([x,y,h+.56])+axis*sg*.150
    beam('Muñón del cántaro','acero',hub-axis*sg*.035,hub+axis*sg*.040,.067,sides=12,detail=2)
   positions=[]
-  for angle in np.linspace(0,pi,21 if level<3 else 11):
+  for angle in np.linspace(0,pi,21 if level==1 else 13 if level==2 else 9):
    f=sin(angle)**.55;dis=.285*f
    positions.append(np.array([x,y,h+.56])+axis*(.187*cos(angle))+out*(.264*f)+[0,0,dis*sin(tilt)])
-  tube('Arco oscilante de transporte','acero',positions,.019,7,3)
+  tube('Arco oscilante de transporte','acero',positions,.019,7 if level==1 else 5,3)
   pts2=[(x-.07,y,h+.69),(x-.05,y,h+.744),(x+.05,y,h+.744),(x+.07,y,h+.69)]
-  tube('Asa de la tapa','acero',pts2,.015,6,3)
+  tube('Asa de la tapa','acero',pts2,.015,6,2)
   for hh,rr in [(.041,.211),(.404,.207)]:
-   vessel('Nervio de cántaro','acero',x,y,h+hh,[(0,rr-.01),(.009,rr),(.024,rr-.002)],20)
+   vessel('Nervio de cántaro','acero',x,y,h+hh,[(0,rr-.011),(.009,rr),(.024,rr-.011)],20)
  for x,y,z in [(5.79,1.67,.835),(6.35,1.70,.835),(7.48,1.65,.835),(-.87,4.66,.705),(-.31,4.64,.705)]:churn(x,y,z)
  # Fitted trough below the tiled side window; open basin with rolled rim.
  box('Fondo del fregadero','acero',4.04,5.51,2.72,3.48,.76,.80,True)
@@ -161,7 +162,7 @@ def build(level=1):
   for y in [2.80,3.39]:beam('Pie de fregadero','hierro',(x,y,0),(x,y,.78),.044)
  def pipe(n,ps,w,k='acero'):
   tube(n,k,ps,w,8 if w<.04 else 12,3)
- pipe('Grifo de lavado',[(4.72,3.75,.05),(4.72,3.75,1.39),(4.72,3.51,1.39),(4.72,3.48,1.35)],.051)
+ pipe('Grifo de lavado',[(4.72,3.75,0),(4.72,3.75,1.39),(4.72,3.51,1.39),(4.72,3.48,1.35)],.051)
  # Horizontal jacketed vessel and pipework in the service court.
  for x in [-6.75,-4.66]:box('Cuna de ladrillo','ladrillo',x-.23,x+.23,1.72,3.22,-.13,.77,True)
  beam('Tanque horizontal','acero',(-7.23,2.48,1.37),(-4.18,2.48,1.37),1.55,phys=True,sides=24)
@@ -170,7 +171,7 @@ def build(level=1):
  pipe('Salida del tanque',[(-4.18,2.48,1.36),(-3.72,2.48,1.36),(-3.62,2.48,1.45),(-3.62,2.48,2.34),(-3.62,2.38,2.45),(-3.62,1.12,2.45)],.097)
  pipe('Retorno exterior',[(-6.71,2.48,2.08),(-6.71,2.48,2.68),(-6.71,2.37,2.79),(-6.71,1.12,2.79)],.080)
  # Pipe runs and instrumentation on the wash wall behind the churn bank.
- pipe('Colector',[(5.52,1.23,.14),(5.52,1.23,1.85),(5.63,1.23,1.96),(7.83,1.23,1.96),(7.94,1.23,1.85),(7.94,1.23,.12)],.06)
+ pipe('Colector',[(5.52,1.23,0),(5.52,1.23,1.85),(5.63,1.23,1.96),(7.83,1.23,1.96),(7.94,1.23,1.85),(7.94,1.23,0)],.06)
  beam('Caja de manómetro','acero',(6.63,1.23,2.18),(6.63,1.34,2.18),.29,sides=24)
  beam('Esfera manómetro','pintura',(6.63,1.342,2.18),(6.63,1.35,2.18),.248,sides=20)
  beam('Aguja','hierro',(6.63,1.355,2.18),(6.70,1.355,2.24),.012)
@@ -178,12 +179,19 @@ def build(level=1):
   r=.092 if j%3==0 else .103
   beam('Escala de presión','hierro',(6.63+r*cos(phi),1.354,2.18+r*sin(phi)),(6.63+.116*cos(phi),1.354,2.18+.116*sin(phi)),.0052,sides=4,detail=2)
  pipe('Toma del manómetro',[(6.63,1.23,1.96),(6.63,1.23,2.09)],.042)
+ for x in (5.52,7.94):
+  for z in (.12,.74,1.74):
+   beam('Abrazadera del colector','hierro',(x,1.23,z-.015),(x,1.23,z+.015),.084,sides=10,detail=2)
+   beam('Anclaje del colector','hierro',(x,1.12,z),(x,1.23,z),.018,sides=6,detail=2)
+ for xx in (5.51,8.094):
+  for yy in (1.395,1.583,1.773,1.957):beam('Remache','hierro',(xx,yy,.825),(xx,yy,.84),.026,sides=6,detail=1)
  for x in [-3.62,5.52]:
   y,z=(2.49,1.76) if x<0 else (1.29,1.62)
   ps=[(x+.13*cos(a),y+.09,z+.13*sin(a)) for a in np.linspace(0,2*pi,31)]
   pipe('Volante de cierre',ps,.022,'hierro')
   for a in [0,2*pi/3,4*pi/3]:beam('Radio del volante','hierro',(x,y+.09,z),(x+.13*cos(a),y+.09,z+.13*sin(a)),.015,sides=6)
-  beam('Vástago','acero',(x,y-.025,z),(x,y+.095,z),.035,sides=8)
+  beam('Tuerca hexagonal','acero',(x,y+.089,z),(x,y+.11,z),.046,sides=6,detail=1)
+  beam('Vástago','acero',(x,y-.078,z),(x,y+.095,z),.035,sides=8)
 
  # Bench scale with enamel dial and tray turned toward customers at the hatch.
  x,y=-4.15,-1.77
@@ -250,6 +258,12 @@ def mapped(k,v,f,uv=None):
  a[:,1]*=-1
  if k=='azul' and axis!=2:return np.column_stack((a[:,0]/3.70,.47-p[:,2]*.31))
  if k=='placa' and axis==1:return np.column_stack(((p[:,0]+2.69)/1.78,(3.56-p[:,2])/.70))
+ if k=='duro':
+  # Las fibras de wood_brown discurren sobre V. Al girar el corte se conserva el largo de la pieza.
+  long=np.argmax(np.ptp(v,axis=0))
+  ax=([1,2],[0,2],[0,1])[axis]
+  if ax[0]==long:a=np.column_stack((-a[:,1],a[:,0]))
+  a+=np.array([.31,.47])*np.sin(v[0].sum()*7.2)
  return a/roles[k][1]
 
 

@@ -41,7 +41,7 @@ def window(n,axis,fixed,a,b,lo,hi,blocks=False):
         for h in (lo,lo+(hi-lo)*.62,hi-.07):beam('wood',(a+b)/2,h,b-a,.07,.125)
         beam('cement',(a+b)/2,lo-.08,b-a+.24,.08,.42)
 # Ground footprints and ramps matching the triangulated survey surface.
-for n,m,x1,x2,y1,y2 in [('Foyer','floor',-9.16,9.16,-3.86,3.95),('Service slab left','cement',-9.16,3.1,3.95,4.55),('Service slab right','cement',4.9,9.16,3.95,4.55),('Entrance bridge','cement',-2.05,.05,-5.2,-3.86)]:
+for n,m,x1,x2,y1,y2 in [('Foyer','parquet',-9.16,9.16,-3.86,3.95),('Service slab left','cement',-9.16,3.1,3.95,4.55),('Service slab right','cement',4.9,9.16,3.95,4.55),('Entrance bridge','cement',-2.05,.05,-5.2,-3.86)]:
     prism(n,m,x1,y1,x2,y2,-.37,0,solid=True,road=True)
 survey=json.loads((R/'Scripts'/'Cotas.json').read_text(encoding='utf-8-sig'))
 for i0 in (0,32):
@@ -75,25 +75,24 @@ box('Pavimento de curas','tiles',-6.02,-1.51,.002,5.82,4.37,.009,3)
 def furniture(n,x,y,w,d,h,mat):
     box(n,mat,x,y,h,w,d,.11,2,True)
     for dx in (-w*.43,w*.43):
-        for dy in (-d*.38,d*.38):stick('Patas','metal',(x+dx,y+dy,.035),(x+dx,y+dy,h),.033)
+        for dy in (-d*.38,d*.38):stick('Patas','metal',(x+dx,y+dy,.225 if n=='Camilla' else .0),(x+dx,y+dy,h),.033)
 furniture('Camilla',-6.5,-2.72,2.14,.79,.69,'leather')
 for dy in (-.37,.37):stick('Barandilla camilla','metal',(-7.63,-2.72+dy,.84),(-5.38,-2.72+dy,.84),.025)
-for x in (-7.36,-5.67):
-    stick('Riostra camilla','metal',(x,-3,.29),(x,-2.4,.29))
-furniture('Mesa de consulta',-6.98,2.9,2.1,.68,.78,'floor')
+furniture('Mesa de consulta',-6.98,2.9,2.1,.68,.78,'hardwood')
 for x in (-8.13,-5.75):
-    box('Vitrina esmaltada','tiles',x,.26,.02,1.04,.55,1.65,2,True)
+    box('Vitrina esmaltada','enamel',x,.26,.02,1.04,.55,1.65,2,True)
+    box('Zócalo de armario','metal',x,.26,0.,1.02,.52,.021,2)
     box('Vitrina puertas','sash',x,-.029,.86,.91,.03,.69,1)
-    for j in range(3):box('Bandeja','metal',x,-.052,.94+j*.22,.89,.02,.018,1)
+    for j in range(3):box('Bandeja','metal',x,-.079,.94+j*.22,.89,.148,.018,1)
 box('Lavamanos','tiles',-3.51,-3.22,.74,.72,.64,.19,2,True)
 for x in (-3.81,-3.21):box('Borde porcelana','lime',x,-3.22,.93,.055,.6,.07,1)
 stick('Grifo','metal',(-3.48,-3.48,.93),(-3.48,-3.48,1.23),.022)
 stick('Caño','metal',(-3.48,-3.48,1.22),(-3.48,-3.27,1.22),.022)
 for x in [-8.35+i*.16 for i in range(8)]:box('Radiador','wood',x,-3.64,.15,.09,.16,.63,1)
-furniture('Mostrador de admisión',1.8,-1.4,2.9,.75,.98,'floor')
+furniture('Mostrador de admisión',1.8,-1.4,2.9,.75,.98,'hardwood')
 box('Frente recepción','wood',1.8,-1.76,.05,2.8,.06,.93,2)
 for y in (1.55,2.73):
-    furniture('Banco de espera',-.83,y,2.9,.51,.44,'floor')
+    furniture('Banco de espera',-.83,y,2.9,.51,.44,'hardwood')
     box('Respaldo banco','wood',-.83,y+.24,.52,2.83,.07,.32,2)
 # Archive tower at east; stairs against east side climb south to upper landing
 L=1.02;right=9.05;fy=-3.86;by=2.65;level=3.47
@@ -110,13 +109,13 @@ wall('Archivo patio','x',by,L,right,3.62,6.86,[(2,3.55,4.2,6.1)])
 window('Archivo patio','x',by,2,3.55,4.2,6.1)
 for i in range(20):
     y=3.66-i*.295;h=(i+1)*level/20
-    prism('Peldaño archivo','floor',7.46,y-.295,8.85,y,0,h,solid=True,road=True)
+    prism('Peldaño archivo','hardwood',7.46,y-.295,8.85,y,0,h,solid=True,road=True)
     if i%4==0:stick('Balaustre','metal',(7.39,y,h),(7.39,y,h+.87),.024)
 stick('Pasamanos','wood',(7.39,3.66,1.04),(7.39,-2.18,4.35),.043,tier=2)
 for x in (2.12,4.51,6.14):
     for h in (.18,.72,1.25,1.8):
         box('Estante archivo','floor',x,2.18,level+h,1.47,.54,.055,2)
-        for j in range(7):box('Expedientes','leather' if j%3 else 'cement',x-.57+j*.17,2.14,level+h+.057,.13,.34,.31+.02*(j%3),1)
+        for j in range(7):box('Expedientes','leather' if j%3 else 'cement',x-.57+j*.17,2.14,level+h+.055,.13,.34,.31+.02*(j%3),1)
     for dx in (-.71,.71):box('Pie archivador','metal',x+dx,2.17,level,.045,.51,2,2)
 # Sheet roofs incl separate ridge seam and verge
 def roof(n,x1,x2,y1,y2,h,rise):

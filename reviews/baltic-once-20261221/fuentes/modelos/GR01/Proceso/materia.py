@@ -35,9 +35,11 @@ def paa(p):
  return Image.frombytes('RGBA',(w,h),bytes(d),'bcn',(mode,'DXT1' if mode==1 else 'DXT5'))
 
 def prepare():
+ from acero import previews,rvmat
  from arte import originales
  originales(OUT/'Arte')
  CACHE.mkdir(parents=True,exist_ok=True)
+ previews(ROOT,CACHE,paa)
  paa(ROOT/'dz/structures/data/rail_warehouse_gravel_co.paa').save(CACHE/'patio.png')
  for k,(stem,size) in roles.items():
   tex,mat=routes(k)
@@ -50,9 +52,9 @@ def prepare():
    native([TOOLS/'ImageToPAA/ImageToPAA.exe',path,SRC/(k+'_co.paa')])
   no=DATA+stem+'_nohq.paa' if stem else ''
   if not stem or not (ROOT/no).is_file():no='#(argb,8,8,3)color(0.5,0.5,1,1,NOHQ)'
-  if k=='tablero':
-   native([TOOLS/'ImageToPAA/ImageToPAA.exe',OUT/'Arte/tablero_nohq.png',SRC/'tablero_nohq.paa'])
-   no=PRE+'/tablero_nohq.paa'
+  if k in ('tablero','estria'):
+   (SRC/(k+'.rvmat')).write_text(rvmat(k),encoding='ascii')
+   continue
   neutral='#(argb,8,8,3)color'
   values=[no,neutral+'(0.5,0.5,0.5,1,DT)',neutral+'(0,0,0,0,MC)',neutral+'(1,1,1,1,AS)',neutral+'(0.6,0.25,0.1,1,SMDI)',neutral+'(0.3,1,0.9,1,CO)',r'dz\data\data\env_land_co.paa']
   assert (ROOT/values[-1]).exists()

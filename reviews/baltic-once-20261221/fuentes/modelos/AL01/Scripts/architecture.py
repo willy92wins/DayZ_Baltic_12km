@@ -107,19 +107,10 @@ def hive(x,y,w,d,h,mat,index,angle):
         for dx in (-.089,.084):
             for dz in (.018,.143):
                 stick('Remache de reparación','iron',(x+.123+dx,y-d/2-.001,roof-.188+dz),(x+.123+dx,y-d/2-.012,roof-.188+dz),.007,8)
-    # The oil paint is a submillimetre cutout finish over the original vanilla board.
-    # Only the outer elevations are coated, with the recess and cut edges left raw.
+    # The exposed routed grip and inner structural core are bare timber.
     if mat in ('blue','ochre','green'):
-        for original in list(parts[start:]):
-            if original['m']!=mat:continue
-            original['m']='wood'
-            if original['n'] in ('Cuerpo estructural','Fondo tallado del asidero'):continue
-            for face in original['f']:
-                vs=np.array([original['v'][j] for j in face])
-                normal=np.cross(vs[1]-vs[0],vs[2]-vs[0]);normal/=np.linalg.norm(normal)
-                center=vs.mean(axis=0)
-                if (normal[1]<-.96 and center[1]<y-d/2+.011) or (normal[1]>.96 and center[1]>y+d/2-.011) or (abs(normal[0])>.96 and abs(center[0]-x)>w/2-.003):
-                    item('Vestigios de pintura al aceite',mat,(vs+normal*.0009).tolist(),[tuple(range(len(vs)))],original['l'])
+        for original in parts[start:]:
+            if original['n'] in ('Cuerpo estructural','Fondo tallado del asidero'):original['m']='wood'
     ca,sa=math.cos(angle),math.sin(angle)
     for p in parts[start:]:
         p['v']=[(x+(a-x)*ca-(b-y)*sa,y+(a-x)*sa+(b-y)*ca,c) for a,b,c in p['v']]

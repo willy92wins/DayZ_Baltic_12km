@@ -13,18 +13,50 @@ def level(res):
  return lod
 def point(lod,p,mass=None):
  pt=py.Point();pt.coords=tuple(p);pt.mass=mass;lod.points.append(pt);return len(lod.points)-1
-def face(lod,ids,p,uv,tex='',mat='',s=None,rev=False):
+def face(lod,ids,p,uv,tex='',mat='',s=None,rev=False,suaves=None):
  n=unit(np.cross(p[1]-p[0],p[2]-p[0]));ni=len(lod.facenormals);lod.facenormals.append(tuple(-n if rev else n))
  f=py.Face(lod.points,lod.facenormals);f.texture=tex;f.material=mat
- for idx,st in zip(ids,uv):
+ for esquina,(idx,st) in enumerate(zip(ids,uv)):
+  if suaves is not None:
+   nn=suaves[esquina]
+   assert nn@n>.66
+   ni=len(lod.facenormals);lod.facenormals.append(tuple(nn))
   v=py.Vertex(lod.points,lod.facenormals);v.point_index=idx;v.normal_index=ni;v.uv=tuple(st);f.vertices.append(v)
  lod.faces.append(f)
  if s is not None:s.faces[f]=1
+
+# Normales de dibujo para cilindros, asas, corchos y aros. Respetar cantos de 48 grados o más.
+def redondeos(n,v,pol):
+ nombres={'Corona con cintas','Cabo en adujas','Boyarín de corcho pintado','Caja de manómetro',
+ 'Cántaro repujado','Nervio de cántaro','Muñón del cántaro','Asa de la tapa','Arco oscilante de transporte',
+ 'Tanque horizontal','Aro de la camisa','Volante de cierre','Grifo de lavado','Colector','Salida del tanque',
+ 'Retorno exterior','Vástago','Cuadrante de balanza','Registro superior','Reflector esmaltado'}
+ if n not in nombres:return
+ # La inversión Y-Z del exportador cambia el signo del producto vectorial.
+ w=v[:,[0,2,1]]
+ ns=[];ady=[[]for p in w]
+ for ix,f in enumerate(pol):
+  a,b,c=w[list(f[:3])]
+  ns.append(unit(np.cross(b-a,c-a)))
+  for j in f:ady[j].append(ix)
+ ns=np.array(ns)
+ res=[]
+ for ix,f in enumerate(pol):
+  d={}
+  for j in f:
+   con=ns[ady[j]]
+   su=unit(con[(con@ns[ix])>.6691306].sum(0))
+   assert np.isfinite(su).all() and su@ns[ix]>.66
+   d[j]=su
+  res.append(d)
+ return res
+
 def mlod():
  model=py.P3D()
  for i in [1,2,3,4]:
   lod=level(i);pcs,road=build(i);seen={}
   for n,k,v,pol,phys,uv in sorted(pcs,key=lambda q:(q[1]=='vidrio',q[1])):
+   suaves=redondeos(n,v,pol)
    for j,ff in enumerate(pol):
     if n.startswith('Tablero del umbral') and j>0 and not (j>=2 and any(np.allclose(v[list(ff),axis],z) for axis,z in [(1,-5.),(1,5.),(0,.4),(0,2.6),(0,-3.875),(0,-2.125)])):continue
     # Omit only the buried ends of slender rods and the joints inside continuous ropes.
@@ -35,7 +67,7 @@ def mlod():
       key=tuple(x.round(6))
       if key not in seen:seen[key]=point(lod,x)
       keys.append(seen[key])
-     face(lod,keys,p,u,*routes(k))
+     face(lod,keys,p,u,*routes(k),suaves=[suaves[j][jj] for jj in inds] if suaves is not None else None)
   model.lods.append(lod)
  pcs,road=build()
  for res in [SHADOW,GEOM,ROAD,VIEW,FIRE]:
@@ -69,10 +101,28 @@ def config():
 def compile():
  work=BOX/'native';project=work/'project';d=project/PRE;dest=work/'compiled';stage=work/'stage'/PRE;resources=work/'resources'
  for q in [d,dest,stage,resources]:q.mkdir(parents=True,exist_ok=True)
- for name in ['core','bin','dz']:
-  link=project/name
-  if not link.exists():_winapi.CreateJunction(str((ROOT/name).resolve(strict=True)),str(link))
-  assert link.is_junction() and link.samefile(ROOT/name)
+
+ # Escenario local mínimo y desechable. Únicamente rutas utilizadas por el objeto.
+ import re
+ paths=set()
+ for k in roles:
+  tex,mt=routes(k)
+  if tex.startswith('dz'):paths.add(tex)
+  if mt.startswith('dz'):paths.add(mt)
+ for rv in SRC.glob('*.rvmat'):
+  paths.update(re.findall(r'"(dz[^"]+)"',rv.read_text(encoding='ascii'),re.I))
+ for name in ['wood','concrete']:
+  paths.add('dz/data/data/penetration/'+name+'.rvmat')
+ for name in list(paths):
+  if name.lower().endswith('.rvmat'):
+   for x in re.findall(rb'dz[\\/][a-zA-Z0-9_./\\-]+\.(?:paa|bisurf)',(ROOT/name).read_bytes(),re.I):
+    paths.add(x.decode('ascii'))
+ paths.add('dz/surfaces/data/roadway/'+('wood_planks_ext.paa'if PRE.endswith('kr01')else'ceramic_tiles_int.paa'))
+ for rel in paths:
+  out=project/rel
+  assert out.resolve().is_relative_to(project.resolve())and (ROOT/rel).resolve().is_relative_to((ROOT/'dz').resolve())
+  out.parent.mkdir(parents=True,exist_ok=True)
+  if not out.exists():shutil.copyfile(ROOT/rel,out)
  for src in SRC.iterdir():shutil.copyfile(src,d/src.name)
  bin=TOOLS/'Binarize/binarize.exe'
  cmd=f'"{bin}" -targetBonesInterval=56 -maxProcesses=1 -always -silent -addon="{project}" -textures="{resources}" -binpath="{bin.parent}" "{d}" "{dest}" "{PRE}.p3d"'

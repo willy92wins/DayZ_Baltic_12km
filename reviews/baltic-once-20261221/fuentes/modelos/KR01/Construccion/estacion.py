@@ -155,7 +155,7 @@ def build(level=1):
  flat('Descansillo de escala',-7.72,-4.91,4.0,4.73,3.45,.17)
  # Fixtures specific to a civilian rescue station: rope fenders, four quartered rings and hooks.
  def ring(n,c,r,t,mode='vertical',detail=2):
-  c=np.array(c);v=[];f=[];major=32 if level==1 else 20;minor=8 if level==1 else 6
+  c=np.array(c);v=[];f=[];major=(28 if level==1 else 16) if mode=='horizontal' else (32 if level==1 else 20);minor=(7 if level==1 else 5)if mode=='horizontal'else (8 if level==1 else 6)
   for i in range(major):
    ang=i*2*pi/major;rad=np.array([cos(ang),0,sin(ang)]) if mode=='vertical' else np.array([cos(ang),sin(ang),0]);axis=np.array([0,1,0]) if mode=='vertical' else np.array([0,0,1])
    for j in range(minor):
@@ -163,7 +163,7 @@ def build(level=1):
   for i in range(major):
    for j in range(minor):
     a=i*minor+j;b=i*minor+(j+1)%minor;h=((i+1)%major)*minor;f.append([a,h+j,h+(j+1)%minor,b])
-  if mode=='horizontal':f=[z[::-1]for z in f]
+  if mode=='vertical':f=[z[::-1]for z in f]
   for k in ['aro','lona'] if mode=='vertical' else ['cordel']:
    selected=[q for i,q in enumerate(f) if mode=='horizontal' or (k=='lona')==((i//minor)%(major//4)<max(1,major//16))]
    mesh(n,k,v,selected,detail=detail)
@@ -176,7 +176,7 @@ def build(level=1):
  mesh('Placa esmaltada nº 01','placa',[(x0,y-.006,z0),(x1,y-.006,z0),(x1,y-.006,z1),(x0,y-.006,z1)],[[0,1,2,3]],uv=[[(0,1),(1,1),(1,0),(0,0)]])
  # Bench and radio on east side, timber lockers and netting on the rear elevation.
  for x in [6.82,7.28]:
-  for y in [-2.7,-.1]:box('Pata de banco','madera',x-.06,x+.06,y-.06,y+.06,.02,.86)
+  for y in [-2.7,-.1]:box('Pata de banco','madera',x-.06,x+.06,y-.06,y+.06,0,.86)
  box('Banco de radio','madera',6.66,7.42,-2.87,.11,.80,.92,True)
  box('Receptor de banda marina','hierro',6.84,7.29,-2.38,-1.68,.92,1.28)
  for t in [-2.26,-1.84]:beam('Mando de sintonía','hierro',(6.83,t,1.07),(6.795,t,1.07),.077,sides=8,detail=2)
@@ -185,7 +185,7 @@ def build(level=1):
   for z in [.47,1.16]:box('Anaquel de redes','madera',x-.55,x+.55,2.02,2.65,z,z+.08)
   for y in [2.10,2.56]:
    for i in [-.48,.48]:box('Pie de estante','madera',x+i-.04,x+i+.04,y-.045,y+.045,0,1.48)
-  for j in range(3):ring('Cabo en adujas',(x,2.32,1.27+.055*j),.202+j*.011,.033,'horizontal')
+  for j in range(3):ring('Cabo en adujas',(x,2.32,1.272+.059*j),.202+j*.011,.033,'horizontal')
  # Industrial pendant lights and hinged weather lamps.
  for x in [-2.35,1.2,4.76]:
   beam('Suspensión de lámpara','hierro',(x,.01,4.78),(x,.01,3.14),.025,sides=5,detail=2)
@@ -243,7 +243,16 @@ def build(level=1):
  box('Travesaño de banco','madera',4.57,6.51,.49,.59,.22,.33)
  for x in [4.79,5.48,6.15]:
   box('Cajón de boyas','pintura',x-.27,x+.27,.37,1.16,.52,.78)
+  for xx in (x-.065,x+.065):beam('Patilla del cajón','hierro',(xx,.343,.68),(xx,.392,.68),.018,sides=6,detail=2)
   beam('Tirador de cajón','hierro',(x-.075,.343,.68),(x+.075,.343,.68),.035,sides=6,detail=2)
+ for yy in (.39,1.14):
+  box('Guía de cajón','duro',4.54,6.53,yy,yy+.065,.768,.812)
+ for yy in (.613,.925):
+  box('Junta de banco','hierro',4.503,6.567,yy,yy+.006,.93,.936,False,1)
+ for xx in (4.619,6.453):
+  for yy in (.462,.842,1.113):beam('Clavo de banco','hierro',(xx,yy,.933),(xx,yy,.937),.018,sides=6,detail=1)
+ for xx in (4.692,4.876):
+  for yy in (.41,.624):beam('Tirafondo','hierro',(xx,yy,1.02),(xx,yy,1.048),.028,sides=6,detail=1)
  box('Pie de tornillo de banco','hierro',4.65,4.91,.37,.65,.935,1.03)
  box('Mandíbula fija','hierro',4.68,4.90,.47,.57,1.01,1.16)
  box('Mordaza móvil','hierro',4.68,4.90,.32,.396,1.01,1.16)
@@ -263,10 +272,14 @@ def build(level=1):
    for m in range(4):fs.append([i+m*12,l+m*12,l+(m+1)*12,i+(m+1)*12])
   mesh(n,k,vs,fs,detail=detail)
  for j in range(3):
-  x=5.80+j*.237;y=.85-.09*(j%2)
+  x=5.815+j*.246;y=(.86,.646,.995)[j]
   ellipsoid('Boyarín de corcho pintado','aro',(x,y,1.052),(.105,.105,.118),2)
+  # Aro de asiento bajo cada corcho. Los tres apoyan sobre el banco.
+  beam('Asiento del flotador','cordel',(x,y,.935),(x,y,.952),.12,sides=12,detail=1)
   beam('Espiga del boyarín','cordel',(x,y,1.15),(x,y,1.22),.038,sides=6,detail=2)
  # Pegboard and a receiver face are near the eye line. Walkways remain clear.
+ for xx in (6.878,7.36):
+  for yy in (.589,1.904):box('Pie de armario','hierro',xx-.029,xx+.029,yy-.029,yy+.029,0,.292)
  box('Armario de señales','pintura',6.82,7.42,.51,1.97,.28,1.82,True)
  for z in [.54,1.04,1.53]:
   box('Bandeja de señales','madera',6.69,6.88,.62,1.83,z,z+.08)
@@ -275,6 +288,9 @@ def build(level=1):
  box('Dial lechoso','lona',3.92,4.47,2.286,2.315,1.55,1.65)
  for x in [3.79,4.19,4.37]:beam('Mando de baquelita','hierro',(x,2.32,1.42),(x,2.253,1.42),.074,sides=8)
  for x in [3.82,4.35]:beam('Antena telescópica','hierro',(x,2.61,1.7),(x+.15,2.61,2.25),.018,sides=5,detail=2)
+ # Una misma veta sigue el largo de los pies y de cada superficie de trabajo.
+ nombres={'Pata de banco','Banco de radio','Anaquel de redes','Pie de estante','Pata de banco de aparejos','Encimera de aparejos','Travesaño de banco','Aguja de remallar','Bandeja de señales'}
+ pieces[:]=[(n,('duro' if k=='madera' and n in nombres else k),v,f,c,u) for n,k,v,f,c,u in pieces]
  return pieces,road
 def mapped(k,v,f,uv=None):
  p=v[list(f)];n=unit(np.cross(p[1]-p[0],p[2]-p[0]))
@@ -282,6 +298,12 @@ def mapped(k,v,f,uv=None):
  axis=np.argmax(np.abs(n));a=p[:,[1,2] if axis==0 else [0,2] if axis==1 else [0,1]].copy()
  a[:,1]*=-1
  if k in ('cal','cierre') and axis!=2:a=a[:,::-1]
+ if k=='duro':
+  # Las fibras de wood_brown discurren sobre V. Al girar el corte se conserva el largo de la pieza.
+  long=np.argmax(np.ptp(v,axis=0))
+  ax=([1,2],[0,2],[0,1])[axis]
+  if ax[0]==long:a=np.column_stack((-a[:,1],a[:,0]))
+  a+=np.array([.31,.47])*np.sin(v[0].sum()*7.2)
  return a/roles[k][1]
 
 

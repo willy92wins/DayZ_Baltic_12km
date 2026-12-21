@@ -28,8 +28,8 @@ slab('Pabellón sobre porche',-8.3,-7.35,-5.24,-4,floor)
 slab('Galería de ventanas',-11.45,-8.3,3.55,4.45,floor)
 for i in range(21):
     y=3.27-(i+1)*.32;h=(i+1)*floor/21
-    prism('Peldaño de piedra','cement',-11.22,y,-8.94,y+.32,max(-.15,h-.46),h,solid=True)
-    box('Nariz gastada','base',-10.08,y+.306,h-.025,2.28,.028,.026,2)
+    prism('Peldaño de piedra','stone',-11.22,y,-8.94,y+.32,max(-.15,h-.46),h,solid=True)
+    box('Nariz gastada','metal',-10.08,y+.301,h-.019,2.268,.056,.021,2)
 # Ramp collision/walk top positioned on stair nosings. Drawn as thin structural carrier under treads.
 prism('Losa de escalera','cement',-11.22,-3.45,-8.94,3.27,[3.32,3.32,-.28,-.28],[3.6,3.6,0,0],solid=False,road=True)
 for x in (-11.24,-8.92):

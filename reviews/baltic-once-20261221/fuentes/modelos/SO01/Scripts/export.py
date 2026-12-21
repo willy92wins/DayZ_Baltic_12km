@@ -1,6 +1,6 @@
 from materials import *
 from architecture import parts
-from palette import uv,GLASS
+from palette import surface_uv,GLASS
 from pathlib import Path
 import numpy as np
 import sys,shutil,re,io,struct
@@ -26,7 +26,7 @@ def export():
             if res<4 and p['l']<res:continue
             if res>=10000 and not (p['r'] if res==3.e15 else p['c']):continue
             if res==10000 and p['n']=='Umbral':continue
-            pts=np.array(p['v']);raw=p['f'] if res!=3.e15 else [p['f'][1]]
+            pts=np.array(p['v']);raw=p.get('visual_faces',p['f']) if res<4 else [p['f'][1]] if res==3.e15 else p['f']
             used=sorted(set(j for f in raw for j in f))
             off=len(l.points);fo=len(l.faces)
             ids={}
@@ -43,7 +43,7 @@ def export():
                     if res<4:f.texture=bs(paths[p['m']]);f.material=bs(material(p['m']))
                     if res==3.e15:f.texture=bs(ROAD);assert n[2]>.85
                     refs.update(x for x in (f.texture,f.material) if x)
-                    proj=uv(p['m'],[pts[i] for i in original],n)
+                    proj=surface_uv(p,original,n)
                     for i,j in zip(face,(0,s,s+1)):
                         a=py3d.Vertex(l.points,l.facenormals);a.point_index=ids[i];a.normal_index=normal_ids[key];x,y=proj[j];a.uv=(x,1-y);f.vertices.append(a)
                     l.faces.append(f)

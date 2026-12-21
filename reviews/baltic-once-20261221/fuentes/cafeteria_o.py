@@ -92,7 +92,7 @@ def preparar(r,env,bn,destino,mi,fases):
   for n in ('materiales','compilar','verificar'):
    lanzar(r,env,'qa/'+n+'.log',[sys.executable,'-B','-X','utf8','-u',f/(n+'.py')])
   d=read(r/'Verificacion.json')
-  assert d['limites'][1][2]<=5.3,d['limites']
+  assert d['limites'][1][2]<=5.300001,d['limites']  # 5,3 en el modelo se representa con precisión simple
   print(d['pbo'],d['componentes'],d['desvio_max_vertices_rampas'],d['lods'][:3],flush=True)
  for modo,x,final in [('fotos',mi,[]),('reabrir',r/'Modelo/SI01.blend',['--','--check'])]:
   if modo in fases:

@@ -1,14 +1,12 @@
 from materials import *
 from architecture import parts
-from palette import uv,GLASS
+from palette import uv
 from pathlib import Path
 import numpy as np
 import sys,shutil,re,io,struct
 sys.path.insert(0,os.environ.get('PY3D_DIR',''))
 import py3d_frozen as py3d
 data=SRC/'data'
-paths['glass']=GLASS+'_ca.paa'
-def material(n):return GLASS+'.rvmat' if n=='glass' else rv(n)
 def bs(p):return str(p).replace('/',chr(92))
 ROAD='dz/surfaces/data/roadway/concrete_int.paa'
 def export():
@@ -40,7 +38,7 @@ def export():
                     key=tuple(n.round(6))
                     if key not in normal_ids:normal_ids[key]=len(l.facenormals);l.facenormals.append(tuple(n))
                     f=py3d.Face(l.points,l.facenormals)
-                    if res<4:f.texture=bs(paths[p['m']]);f.material=bs(material(p['m']))
+                    if res<4:f.texture=bs(paths[p['m']]);f.material=bs(rv(p['m']))
                     if res==3.e15:f.texture=bs(ROAD);assert n[2]>.85
                     refs.update(x for x in (f.texture,f.material) if x)
                     proj=uv(p['m'],[pts[i] for i in original],n)
@@ -54,7 +52,7 @@ def export():
     py3d.blender_to_dayz(model)
     model.save(SRC/(NAME+'.p3d'),verify=True)
     (SRC/'$PBOPREFIX$').write_text(NAME)
-    (SRC/'config.cpp').write_text('class CfgPatches { class blt_once_al01 { units[]={"Land_BLT_Once_AL01"}; weapons[]={}; requiredVersion=0.1; requiredAddons[]={"DZ_Data","DZ_Structures","DZ_Rocks","DZ_Surfaces"}; }; }; class CfgVehicles { class HouseNoDestruct; class Land_BLT_Once_AL01: HouseNoDestruct { scope=2; displayName="Colmenar del sur"; model="\\\\blt_once_al01\\\\blt_once_al01.p3d"; }; };'.replace('\\\\','\\'))
+    (SRC/'config.cpp').write_text('class CfgPatches { class blt_once_al01 { units[]={"Land_BLT_Once_AL01"}; weapons[]={}; requiredVersion=0.1; requiredAddons[]={"DZ_Data","DZ_Structures","DZ_Structures_Sakhal","DZ_Rocks","DZ_Surfaces"}; }; }; class CfgVehicles { class HouseNoDestruct; class Land_BLT_Once_AL01: HouseNoDestruct { scope=2; displayName="Colmenar del sur"; model="\\\\blt_once_al01\\\\blt_once_al01.p3d"; }; };'.replace('\\\\','\\'))
     (SRC/'model.cfg').write_text('class CfgModels { class Default { sectionsInherit=""; sections[]={}; skeletonName=""; }; class blt_once_al01: Default {}; };')
     for rel in sorted(refs):
         if not rel.endswith('rvmat'):continue

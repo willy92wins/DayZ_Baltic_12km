@@ -6,7 +6,7 @@ from mathutils import Vector
 D=Path(__file__).resolve().parent
 sys.path.insert(0,str(D))
 from architecture import parts
-from palette import R,uv,SCALE
+from palette import acabado,R,uv,SCALE
 for scope in ('CONFIG','SCRIPTS','DATAFILES','EXTENSIONS'):
     path=Path(bpy.utils.user_resource(scope)).resolve()
     assert path.is_relative_to(Path(os.environ['TO01_SANDBOX']).resolve()),(scope,path)
@@ -32,7 +32,10 @@ def mat(n):
     if (R/'Arte'/(n+'_co.png')).exists():path=R/'Arte'/(n+'_co.png')
     t=nd.new('ShaderNodeTexImage');t.image=bpy.data.images.load(str(path))
     t.image.filepath='//../'+('Cache/' if path.suffix=='.tga' else 'Arte/')+path.name
-    lk(t.outputs['Color'],bs.inputs['Base Color'])
+    if n=='enamel':
+        mix=nd.new('ShaderNodeMixRGB');mix.blend_type='MULTIPLY';mix.inputs[0].default_value=1;mix.inputs[2].default_value=(.70,.83,.77,1)
+        lk(t.outputs['Color'],mix.inputs[1]);lk(mix.outputs[0],bs.inputs['Base Color'])
+    else:lk(t.outputs['Color'],bs.inputs['Base Color'])
     bump=nd.new('ShaderNodeBump');bump.inputs['Distance'].default_value=.022 if n=='block' else .011
     bump.inputs['Strength'].default_value=.32
     lk(t.outputs['Color'],bump.inputs['Height']);lk(bump.outputs[0],bs.inputs['Normal'])
@@ -49,8 +52,14 @@ for p in parts:
     obj=bpy.data.objects.new(p['n'],me);coll.objects.link(obj)
     me.materials.append(materials[p['m']]);layer=me.uv_layers.new(name='Metros')
     for poly in me.polygons:
+        finish=acabado(p,poly.normal)
+        slot=me.materials.find(materials[finish].name)
+        if slot<0:
+            slot=len(me.materials)
+            me.materials.append(materials[finish])
+        poly.material_index=slot
         coords=[p['v'][j] for j in poly.vertices]
-        for j,q in zip(poly.loop_indices,uv(p['m'],coords,poly.normal)):layer.data[j].uv=q
+        for j,q in zip(poly.loop_indices,uv(finish,coords,poly.normal)):layer.data[j].uv=q
     obj['LOD máximo']=p['l'];obj['Colisión']=p['c'];obj['Roadway']=p['r']
 def stageobj(n,data):
     obj=bpy.data.objects.new(n,data);stage.objects.link(obj);return obj
@@ -80,7 +89,7 @@ views=[('01-Fachada',(-16.8,-28,6),(0,0,2.63),46),('02-Patio',(18,23,6),(0,.2,2.
 cams=[]
 for title,pos,target,lens in views:
     cam=bpy.data.cameras.new(title);o=stageobj(title,cam);o.location=pos;o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler();cam.lens=lens;cam.clip_start=.035;cams.append(o)
-sc.render.engine='CYCLES';sc.cycles.device='CPU';sc.cycles.samples=6;sc.cycles.use_denoising=True;sc.cycles.max_bounces=4
+sc.render.engine='CYCLES';sc.cycles.device='CPU';sc.cycles.samples=12;sc.cycles.use_denoising=True;sc.cycles.max_bounces=4
 sc.render.threads_mode='FIXED';sc.render.threads=3
 sc.view_settings.view_transform='AgX';sc.view_settings.exposure=0
 sc.render.resolution_x=1440;sc.render.resolution_y=810;sc.render.resolution_percentage=100

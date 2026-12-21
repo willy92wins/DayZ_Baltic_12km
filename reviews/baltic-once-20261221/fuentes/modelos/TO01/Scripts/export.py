@@ -1,6 +1,6 @@
 from materials import *
 from architecture import parts
-from palette import uv,GLASS
+from palette import acabado,uv,GLASS
 from pathlib import Path
 import numpy as np
 import sys,shutil,re,io,struct
@@ -21,6 +21,9 @@ def export():
             if p['n']=='Umbral' and res in (1e13,6e15,7e15):
                 for a,b,c in [(0,1,2),(0,2,3)]:
                     solids.append(p|dict(v=[p['v'][j] for j in (a,b,c,a+4,b+4,c+4)],f=[(0,2,1),(3,4,5),(0,1,4,3),(1,2,5,4),(2,0,3,5)]))
+            elif res>=10000 and 'fisico' in p:
+                vv,ff=p['fisico']
+                solids.append(p|dict(v=vv,f=ff))
             else:solids.append(p)
         for p in sorted(solids,key=lambda p:p['m']):
             if res<4 and p['l']<res:continue
@@ -40,10 +43,11 @@ def export():
                     key=tuple(n.round(6))
                     if key not in normal_ids:normal_ids[key]=len(l.facenormals);l.facenormals.append(tuple(n))
                     f=py3d.Face(l.points,l.facenormals)
-                    if res<4:f.texture=bs(paths[p['m']]);f.material=bs(material(p['m']))
+                    finish=acabado(p,n) if res<4 else p['m']
+                    if res<4:f.texture=bs(paths[finish]);f.material=bs(material(finish))
                     if res==3.e15:f.texture=bs(ROAD);assert n[2]>.85
                     refs.update(x for x in (f.texture,f.material) if x)
-                    proj=uv(p['m'],[pts[i] for i in original],n)
+                    proj=uv(finish,[pts[i] for i in original],n)
                     for i,j in zip(face,(0,s,s+1)):
                         a=py3d.Vertex(l.points,l.facenormals);a.point_index=ids[i];a.normal_index=normal_ids[key];x,y=proj[j];a.uv=(x,1-y);f.vertices.append(a)
                     l.faces.append(f)

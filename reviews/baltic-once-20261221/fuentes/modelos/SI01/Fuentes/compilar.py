@@ -83,7 +83,7 @@ def native():
  bin=TOOLS/'Binarize/binarize.exe'
  cmd=f'"{bin}" -targetBonesInterval=56 -maxProcesses=1 -always -silent -addon="{PROJECT}" -textures="{STAGE/"textures"}" -binpath="{bin.parent}" "{FILES}" "{PACK}" "{PRE}.p3d"'
  for old in [PACK/(PRE+'.p3d'),OUT/('@'+PRE)/'Addons'/(PRE+'.pbo')]:
-  if old.is_file():old.unlink()
+  assert not old.exists(),old
  with (STAGE/'motor.log').open('wb') as log:
   subprocess.run(cmd,executable=bin,cwd=PROJECT,stdout=log,stderr=subprocess.STDOUT,check=True,creationflags=subprocess.CREATE_NO_WINDOW)
  assert b'Too many vertices' not in (STAGE/'motor.log').read_bytes()

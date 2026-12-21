@@ -9,7 +9,7 @@ DZ=Path(os.environ['DAYZ_PROJECTS'])
 BIN=Path(os.environ['DAYZ_TOOLS'])/'Bin'
 CONV=BIN/'ImageToPAA/ImageToPAA.exe'
 # material, diffuse, tiling repeat in meters
-surfaces={'gray': ('wood/woodboard_03',2.45),'clad':('wood/wood_planks_brown_new',1.65),'masonry':('bricks/village_store_stones',2.4), 'old': ('wood/wood_plank_old', 1.8), 'beam': ('wood/wood_brown', 1.0), 'dry': ('wood/wood_planks_browndesat', 2.1), 'floor': ('wood/wood_planks_brown_old', 2.5), 'wood': ('wood/wood_planks_green', 1.6), 'pale': ('wood/wood_barkstripped', 1.15), 'metal': ('metal/metal_plate_bare', 0.95), 'roof': ('metal/metal_rust_green', 3.3), 'brick': ('brick_red_old_01', 1.65), 'stone': ('ground_rock', 0.9), 'bark': ('wood/wood_bark_old', 0.71), 'end': ('wood/wood_end', 0.39), 'iron': ('metal/metal_grey_rusty',1.3), 'cement': ('wood/wood_plank_old', 1.6)}
+surfaces={'gray': ('wood/woodboard_03',2.45),'clad':('wood/wood_brown',1.65),'masonry':('bricks/village_store_stones',2.4), 'old': ('wood/wood_plank_old', 1.8), 'beam': ('wood/wood_brown', 1.0), 'dry': ('wood/wood_planks_browndesat', 2.1), 'floor': ('wood/planksold_01', 2.5), 'wood': ('wood/wood_planks_green', 1.6), 'pale': ('wood/wood_barkstripped', 1.15), 'metal': ('metal/metal_plate_bare', 0.95), 'roof': ('metal/metal_rust_green', 3.3), 'brick': ('brick_red_old_01', 1.65), 'stone': ('ground_rock', 0.9), 'bark': ('wood/wood_bark_old', 0.71), 'end': ('wood/wood_end', 0.39), 'iron': ('metal/metal_grey_rusty',1.3), 'cement': ('wood/wood_plank_old', 1.6)}
 originals={'sign':1,'linen':.74,'cast':1.33,'split':1}
 paths={}
 for name,(p,scale) in surfaces.items():
@@ -43,7 +43,21 @@ def make():
             cloud=np.array(Image.fromarray(rng.normal(0,1,(23,23)).astype('f')).resize((w,h),Image.Resampling.BICUBIC))
             oxide=np.maximum(0,cloud-.32)
             a+=oxide[:,:,None]*np.array([24,12,4])+3*np.sin(yy/8)[:,:,None]
-        if n=='linen':a+=((np.sin(xx*1.1)*2+np.sin(yy*1.8)*3)-30*((yy%245<4)|(yy%245==9)))[:,:,None]
+        if n=='linen':
+            # Worn homespun linen, two woven hems in a single original atlas.
+            linen_rng=np.random.default_rng(413)
+            cloud=np.array(Image.fromarray(linen_rng.normal(0,1,(14,16)).astype('f')).resize((w,h),Image.Resampling.BICUBIC))
+            xlocal=xx%(w//2)
+            weft=3.0*np.cos(yy*1.41)+2.4*np.sin(xx*1.97+np.sin(yy*.45))
+            haze=cloud*8+noise*.55+weft
+            edge=np.exp(-np.minimum(xlocal,255-xlocal)/13)+np.exp(-(h-1-yy)/23)
+            base=np.where((xx<w//2)[:,:,None],np.array([174,165,141]),np.array([156,155,145]))
+            a=base+(haze-17*edge)[:,:,None]
+            for low,high in [(428,433),(440,452),(464,467)]:
+                band=(yy>=low)&(yy<=high)
+                tint=np.where((xx<w//2)[:,:,None],np.array([118,74,63]),np.array([79,95,96]))
+                wear=np.clip(.69-.09*cloud+.05*np.sin(xx*.65),.23,.89)
+                alpha=(band*wear)[:,:,None];a=a*(1-alpha)+tint*alpha
         if n=='sign':a+=(-35*np.exp(-np.minimum(yy,h-1-yy)/12))[:,:,None]
         im=Image.fromarray(np.uint8(np.clip(a,0,255)));dr=ImageDraw.Draw(im)
         if n=='sign':
@@ -67,6 +81,9 @@ def make():
         stages=[normal,'#(argb,8,8,3)color(0.5,0.5,0.5,0.5,DT)','#(argb,8,8,3)color(0,0,0,0,MC)','#(argb,8,8,3)color(1,1,1,1,AS)','#(argb,8,8,3)color(1,0.08,0.45,1,SMDI)','#(ai,32,128,1)fresnel(1.3,0.6)','dz/data/data/env_land_co.paa']
         shiny=n in ('tiles','block','sign')
         body='ambient[]={1,1,1,1}; diffuse[]={1,1,1,1}; forcedDiffuse[]={0,0,0,1}; emmisive[]={0,0,0,1}; specular[]={0.35,0.35,0.35,1}; specularPower='+('75' if shiny else '24')+'; PixelShaderID="Super"; VertexShaderID="Super";\n'
+        if n in ('floor','clad','dry','linen'):
+            body=body.replace('0.35,0.35,0.35','0.045,0.045,0.045')
+            stages[4]='#(argb,8,8,3)color(1,0.03,0.15,1,SMDI)'
         for i,t in enumerate(stages,1):
             body+='class Stage%d { texture="%s"; uvSource="%s"; };\n'%(i,t.replace('/',chr(92)),'tex' if i<6 else 'none')
         (SRC/'data'/(n+'.rvmat')).write_text(body)

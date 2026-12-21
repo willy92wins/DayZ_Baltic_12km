@@ -144,7 +144,8 @@ def verify():
  (OUT/'Verificacion.json').write_text(json.dumps(report,indent=2))
  print(report['sha256'],lods,flush=True)
 if __name__=='__main__':
- if len(sys.argv)==1:config();mlod();compile()
+ if sys.argv[1:]==['--desde-mlod']:compile()
+ elif len(sys.argv)==1:config();mlod();compile()
  verify()
 
 

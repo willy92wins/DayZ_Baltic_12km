@@ -126,20 +126,34 @@ for x,y,l in [(-5.4,2.67,3.65),(-5.39,-2.7,4.05),(.48,2.69,2.27)]:
         xx=x-l*.42+j*l*.16;sg=1 if y>0 else -1
         stick('Clavija torneada','end',(xx,y+sg*.23,1.73),(xx,y+sg*.07,1.84),.034,9)
         if j in ((1,4) if l>2 else (2,)):
-            # Linen with pleated edge and pitched shoulders around peg.
-            verts=[];faces=[]
-            seed=xx*.42
-            for row in range(7):
-                for i in range(9):
-                    u=i/8-.50;v=row/6
-                    width=.115+.38*math.sin(v*1.72)**.46
-                    vert=1.808-(.70+.18*math.cos(seed))*v-abs(u)*.062+.069*math.sin(4*u+seed)*v**2+.023*math.cos(i*1.6)*v
-                    wave=(.047*math.sin(i*1.74+seed+v*.63)+.014*math.cos(i*.8-v*3))*(.45+.7*v)
-                    verts.append((xx+u*width+.058*math.sin(v*2.3+seed)*v,y+sg*(.04+wave-.024*math.sin(v*3.1)),vert))
-            for rr in range(6):
-                for i in range(8):
-                    a=rr*9+i;faces.extend([(a,a+1,a+10),(a,a+10,a+9)])
-            item('Toalla de lino','linen',verts,faces,1)
+            # A folded towel has front, return and hem. A solid silhouette reads from either aisle.
+            cols,rows=8,6
+            seed=xx*.68
+            verts=[];fs=[]
+            for side in (-1,1):
+                for row in range(rows):
+                    v=row/(rows-1)
+                    for i in range(cols):
+                        u=i/(cols-1)-.5
+                        width=.105+.395*(math.sin(v*1.52)**.59)
+                        zz=1.835-(.61+.16*math.cos(seed))*v-.065*abs(u)+.081*math.sin(4*u+seed)*v*v+.013*math.cos(i*1.61)*v
+                        fold=.053*math.sin(i*1.53+seed+.48*v)+.013*math.cos(i*.85-2.8*v)
+                        xxv=xx+width*u+.042*v*math.sin(seed+v*2.7)
+                        yy=y+sg*(.068+fold*(.38+.72*v)-.020*math.sin(v*3)+side*(.018+.016*(1-v)))
+                        verts.append((xxv,yy,zz))
+            size=rows*cols
+            for row in range(rows-1):
+                for i in range(cols-1):
+                    a=row*cols+i
+                    fs.extend([(a,a+1,a+1+cols),(a,a+1+cols,a+cols)])
+            front=fs[:]
+            fs.extend([tuple(size+j for j in reversed(face)) for face in front])
+            loop=list(range(cols))+list(range(2*cols-1,size,cols))+list(range(size-2,size-cols-1,-1))+list(range(size-2*cols,0,-cols))
+            for a,b in zip(loop,loop[1:]+loop[:1]):fs.extend([(a,size+a,size+b),(a,size+b,b)])
+            if sg>0:fs=[tuple(reversed(f)) for f in fs]
+            item('Toalla de lino','linen',verts,fs,2)
+            half=(1 if j==4 or xx>0 else 0)*.5
+            parts[-1]['cloth_uv']=[(half+.016+.465*i/(cols-1),.98-.95*row/(rows-1)) for _ in range(2) for row in range(rows) for i in range(cols)]
 for x in [4.67,6.42]:
     for k in range(2):bench(x,2.05+k*.55,1.72,.47+k*.44,'pale')
 for z in (1.41,1.68):box('Respaldo de álamo','pale',5.55,2.93,z,3.54,.12,.17)
@@ -209,13 +223,5 @@ for xx in (2.27,3.49):
     for zz in (1.69,2.07):stick('Tornillo de placa','iron',(xx,F-.16,zz),(xx,F-.14,zz),.013,8)
 
 
-# Dry lining faces sit 4 mm proud of the structural wall on the room side.
-for p in parts[:]:
-    if p['n'] not in ('Testero','Bastidor de madera'):continue
-    center=np.mean(p['v'],axis=0)
-    axis=0 if p['n']=='Testero' else 1
-    i=(3 if center[0]<0 else 5) if axis==0 else (4 if center[1]<0 else 2)
-    offs=-math.copysign(.004,center[axis])
-    vv=[list(p['v'][j]) for j in p['f'][i]]
-    for v in vv:v[axis]+=offs
-    item('Forro interior de tablas','dry' if center[0]>3.6 else 'clad',vv,[(0,1,2,3)],3)
+from carpentry import finish
+finish(parts)

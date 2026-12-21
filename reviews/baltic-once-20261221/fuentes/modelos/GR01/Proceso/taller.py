@@ -11,17 +11,17 @@ for key in ('CONFIG','SCRIPTS','DATAFILES','EXTENSIONS'):
 s=b.context.scene
 def material(k):
  m=b.data.materials.new('GR01 · '+k);m.use_nodes=True;m['DayZ textura'],m['DayZ material']=routes(k)
+ if k in ('tablero','estria'):
+  from superficie import aplicar
+  aplicar(m,k,OUT)
+  return m
  tree=m.node_tree;bs=tree.nodes.get('Principled BSDF');bs.inputs['Roughness'].default_value=.79 if k not in ('esfera','hierro','tablero') else .43
  bs.inputs['Metallic'].default_value=.42 if k in ('zinc','hierro','acero') else .04
  im=tree.nodes.new('ShaderNodeTexImage');im.image=b.data.images.load(str(CACHE/(k+'.png')));im.image.name='GR01 '+k;im.image.filepath=str(CACHE/(k+'.png'))
  if not roles[k][0]:im.image.pack()
  tree.links.new(im.outputs['Color'],bs.inputs['Base Color'])
  if k in ('hierro','estria','tablero'):bs.inputs['Metallic'].default_value=.32;bs.inputs['Roughness'].default_value=.64
- if k=='tablero':
-  tile=tree.nodes.new('ShaderNodeTexImage');tile.image=b.data.images.load(str(OUT/'Arte/tablero_nohq.png'));tile.image.colorspace_settings.name='Non-Color';tile.image.pack()
-  nm=tree.nodes.new('ShaderNodeNormalMap');nm.inputs['Strength'].default_value=1.15;tree.links.new(tile.outputs['Color'],nm.inputs['Color']);tree.links.new(nm.outputs['Normal'],bs.inputs['Normal'])
-  bs.inputs['Metallic'].default_value=.31;bs.inputs['Roughness'].default_value=.58
- elif k=='vidrio':
+ if k=='vidrio':
   tree.links.new(im.outputs['Alpha'],bs.inputs['Alpha']);bs.inputs['Roughness'].default_value=.20;bs.inputs['Metallic'].default_value=.48;bs.inputs['Coat Weight'].default_value=.42
  elif k not in ('esfera',):
   bump=tree.nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.18;bump.inputs['Distance'].default_value=.045 if k=='piedra' else .003;tree.links.new(im.outputs['Color'],bump.inputs['Height']);tree.links.new(bump.outputs['Normal'],bs.inputs['Normal'])

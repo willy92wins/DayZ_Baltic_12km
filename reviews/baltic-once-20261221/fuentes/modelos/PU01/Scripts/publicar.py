@@ -23,7 +23,7 @@ def main(output):
 
 El porche lleva del jardín escolar al guardarropa y al corredor que sale al patio. Al oeste, la escalera de 21 peldaños sube al rellano de ventanas. La biblioteca ocupa la crujía contigua y el ala oriental contiene el aula abierta. Arriba hay una segunda aula junto al rellano. La altura entre plantas es 3,60 m.
 
-La lámina original de cuatro vistas inspiró el pabellón transversal con hastial de ladrillo reparado, el porche de pino, los ventanales altos y el ejercicio de geometría en un aula con linóleo ajedrezado. La bancada conserva cuadernos y una silla apartada. Las capturas proceden de cuatro cámaras de Blender en el editable. Las luces, el terreno de fotografía y las guías de implantación pertenecen a colecciones independientes.
+La lámina original de cuatro vistas inspiró el pabellón transversal con hastial de ladrillo reparado, el porche de pino, los ventanales altos y el ejercicio de geometría en un aula con linóleo escolar gastado. La bancada conserva cuadernos y una silla apartada. Las capturas proceden de cuatro cámaras de Blender en el editable. Las luces, el terreno de fotografía y las guías de implantación pertenecen a colecciones independientes.
 
 ## Colocación y accesos
 
@@ -46,7 +46,7 @@ El vestíbulo comunica las rampas de 2,00 y 3,30 m. Se probaron trazas de puerta
 
 ## Material y geometría compilada
 
-Los materiales originales incluyen la placa del liceo, la lección de geometría, los libros y el linóleo. El enfoscado HouseBT, sillería, madera, ladrillo, vidrio, hormigón y cubierta referencian texturas instaladas de DayZ. Las rutas de color están en `Scripts/vanilla.json`. En el PBO, el tono de cal y la humedad de la piedra emplean variantes del material. La UV está en metros salvo la placa y la pizarra.
+Los materiales originales incluyen la placa del liceo, la lección de geometría, los libros y el esmalte. El linóleo escolar y los peldaños usan los acabados de DayZ. La cara inferior del forjado lleva yeso y los cantos hormigón. El enfoscado HouseBT, sillería, madera, ladrillo, vidrio, hormigón y cubierta referencian texturas instaladas de DayZ. Las rutas de color están en `Scripts/vanilla.json`. En el PBO, el tono de cal y la humedad de la piedra emplean variantes del material. La UV está en metros salvo la placa y la pizarra.
 
 | Resolución ODOL | Triángulos | Vértices | Componentes |
 |---:|---:|---:|---:|

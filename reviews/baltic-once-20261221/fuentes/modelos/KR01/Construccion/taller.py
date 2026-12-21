@@ -15,7 +15,11 @@ def material(k):
  bs.inputs['Metallic'].default_value=.42 if k in ('zinc','hierro','cierre') else .04
  im=tree.nodes.new('ShaderNodeTexImage');im.image=b.data.images.load(str(CACHE/(k+'.png')));im.image.name='KR01 '+k
  if not roles[k][0]:im.image.pack()
- tree.links.new(im.outputs['Color'],bs.inputs['Base Color'])
+ else:im.image.filepath='//../../cache/'+k+'.png'
+ if k=='acero':
+  mix=tree.nodes.new('ShaderNodeMixRGB');mix.blend_type='MULTIPLY';mix.inputs[0].default_value=1;mix.inputs[2].default_value=(.79,.89,.96,1)
+  tree.links.new(im.outputs['Color'],mix.inputs[1]);tree.links.new(mix.outputs[0],bs.inputs['Base Color'])
+ else:tree.links.new(im.outputs['Color'],bs.inputs['Base Color'])
  if k=='vidrio':
   tree.links.new(im.outputs['Alpha'],bs.inputs['Alpha']);bs.inputs['Roughness'].default_value=.20;bs.inputs['Metallic'].default_value=.48;bs.inputs['Coat Weight'].default_value=.42
  elif k not in ('placa','aro'):
@@ -36,7 +40,7 @@ for (n,k),parts in groups.items():
   for i,q in enumerate(f):
    fs.append([idx+j for j in q]); uv=mapped(k,v,q,u[i] if u else None);uvs.extend([(x,1-y)for x,y in uv])
  ob=mesh(work,n,vs,fs);ob.data.materials.append(mats[k]);ob.data.uv_layers.new(name='DayZ').data.foreach_set('uv',np.asarray(uvs,dtype='f').ravel())
- if k in ('aro','cordel') and 'Corona' in n:
+ if n in ('Cabo en adujas','Corona con cintas','Boyarín de corcho pintado'):
   for p in ob.data.polygons:p.use_smooth=True
 stage=b.data.collections.new('Estudio de luz y cámaras');s.collection.children.link(stage)
 ground=mesh(stage,'Patio de presentación', [(-220,-220,-.505),(220,-220,-.505),(220,220,-.505),(-220,220,-.505)],[(0,1,2,3)])
@@ -98,7 +102,7 @@ s.camera=cams[0];b.context.preferences.filepaths.save_version=0
 for scr in b.data.screens:
  for a in scr.areas:
   if a.type=='VIEW_3D':a.spaces.active.region_3d.view_perspective='CAMERA';a.spaces.active.overlay.show_overlays=False
-b.ops.wm.save_as_mainfile(filepath=str(OUT/'Modelo/KR01.blend'),compress=True)
+b.ops.wm.save_as_mainfile(filepath=str(OUT/'Modelo/KR01.blend'),compress=True,relative_remap=False)
 for shot,cam in zip(shots,cams):
  if os.environ.get('KR01_VISTAS') and shot[0] not in os.environ['KR01_VISTAS'].split(','):continue
  s.camera=cam;s.render.filepath=str(OUT/'Capturas'/(shot[0]+'.jpg'));b.ops.render.render(write_still=True)
