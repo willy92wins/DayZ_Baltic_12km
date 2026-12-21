@@ -125,7 +125,7 @@ def hacer(t,loc,stages,net,version,con_foto):
  def js(z):return json.dumps(z,ensure_ascii=False,separators=(',',':'),allow_nan=False).replace('</','<\\/')
  t=t.replace('Localidades antes del metro','Mapa de localidades y destinos')
  cambio('Mapa 8ff690ee','Mapa '+version)
- rec('<div class="context">','<nav id="groups"',"""<div class="context"><p><strong>47 localidades y 27 destinos.</strong> Se han trazado 26 barrios, revisado 14 aldeas y acondicionado 21 destinos. San Petersburgo queda para el final.</p><div class="links"><a href="Taller.html">Taller 3D ↗</a><a href="Pendientes.html">Encargos ↗</a><a href="Encaje.html">Solares ↗</a><a href="Censo.csv" download>Tabla ↓</a>"""+('<a href="Galeria.html">Fotos ↗</a>'if con_foto else '')+'</div></div>')
+ rec('<div class="context">','<nav id="groups"',"""<div class="context"><p><strong>47 localidades y 27 destinos.</strong> Se han trazado 26 barrios, revisado 14 aldeas y acondicionado 21 destinos. San Petersburgo queda para el final.</p><div class="links"><a href="Taller.html">Taller 3D ↗</a><a href="Plantillas.html">Blender ↗</a><a href="Pendientes.html">Encargos ↗</a><a href="Encaje.html">Solares ↗</a><a href="Censo.csv" download>Tabla ↓</a>"""+('<a href="Galeria.html">Fotos ↗</a>'if con_foto else '')+'</div></div>')
  cambio('Orden propuesto','Índice');cambio('Buscar localidad o sector','Lugar, código o sector');cambio('Mapa de poblaciones','Mapa de Baltic')
  cambio('Filtrar por trabajo','Filtrar el mapa');cambio('Elegir localidad','Elegir localidad o destino')
  rec('<details><summary>','<script>',"""<details><summary>Cómo leer el mapa</summary><p>El índice incluye 47 localidades y 27 destinos. El centro de una localidad se marca sobre sus casas o su hito existente. La estrella señala el centro del solar seleccionado. El filtro de encargos destaca las once reservas nuevas. Las cotas del encargo están en su ficha. X crece hacia el este y Z hacia el norte a partir de la esquina suroeste. Las coordenadas se expresan en metros.</p><p>Los planos de las 61 zonas modificadas se han trazado con las posiciones del terreno compilado. Las líneas punteadas indican salidas a la calle, los rectángulos amarillos muestran solares reservados y cada flecha V señala un encuadre. El contorno de agua se obtiene del relieve, la grava y las láminas de la edición. Las anchuras de las vías anteriores y el diámetro de las copas son orientativos. Los caminos locales se señalan en beige. Estos trazados comprueban la conexión geométrica. No prueban el comportamiento del motor de navegación.</p><p>Las imágenes con el rótulo Archivo pertenecen a visitas anteriores. Se conserva el identificador de cada revisión. El fondo de mapa y los ejes proceden del visor de localidades de la revisión 8ff690ee. Datos cartográficos © colaboradores de OpenStreetMap.</p></details></main>
@@ -155,7 +155,7 @@ const nuevo=d=>d.enc&&!['GA01','LU01','NO01'].includes(d.enc)
  let plano=d.plano?'<a href="'+d.plano+'" target="_blank" rel="noopener">Plano local ↗</a>':''
  let fotos=d.vistas.length?'<a href="Galeria.html#'+d.vistas[0].id+'">'+(d.vistas.length===1?'Ver la foto':'Ver las '+d.vistas.length+' fotos')+' ↗</a>':''
  let rio=d.id==='L2648'?'<a href="Orilla.html">Comparar el río ↗</a><a href="Orilla3D.html">Relieve en 3D ↗</a>':''
- let obra=d.enc?'<a href="Pendientes.html#'+(nuevo(d)?d.enc:'lista')+'">'+d.enc+' · Encargo ↗</a><a href="Taller.html#'+d.enc+'">Solar 3D y ZIP ↗</a><a href="Entornos.html#'+d.enc+'">Ver el barrio en 3D ↗</a><a href="Encaje.html#'+d.enc+'">Perfiles de terreno ↗</a>':''
+ let obra=d.enc?'<a href="Pendientes.html#'+(nuevo(d)?d.enc:'lista')+'">'+d.enc+' · Encargo ↗</a><a href="Taller.html#'+d.enc+'">Solar 3D y ZIP ↗</a><a href="Plantillas.html#'+d.enc+'">Plantilla de Blender ↗</a><a href="Entornos.html#'+d.enc+'">Ver el barrio en 3D ↗</a><a href="Encaje.html#'+d.enc+'">Perfiles de terreno ↗</a>':''
  let xz=d.solar?'<div class="solar">★ '+d.enc+' &nbsp; X '+d.solar[0]+' &nbsp; Z '+d.solar[1]+' m</div>':''
  let l=d.calles?'<div class="vial">'+d.calles+'</div>':''
  parent.innerHTML='<div><div class="over badges">'+dot(d.cls)+d.estado+' · Sector '+fmt(d.sector)+'</div><h2>'+d.n+'</h2><div class="coor">'+d.id+' &nbsp; / &nbsp; X '+d.xy[0]+' &nbsp; Z '+d.xy[1]+' m</div></div>'+img+
@@ -193,10 +193,11 @@ def crear(nativo,atlas,dest,caja,con_foto=False):
  umbrales=emitir(nativo,dest)
  from entornos_n import publicar as mostrar
  entornos=mostrar(nativo,dest,[])
- if carpeta!=OUT:outdata(carpeta/'Taller.html',(OUT/'Taller.html').read_bytes())
+ if carpeta!=OUT:
+  for n in ('Taller.html','Plantillas.html'):outdata(carpeta/n,(OUT/n).read_bytes())
  tag=m['mapa'][:8]
  assert m['mundo']==read(T/atlas/'plantas.json')['mundo']
  for n,b in [('Censo.csv',csv_vivos(loc)),('Mapa.html',hacer(t,loc,stages,net,tag,con_foto))]:outdata(carpeta/n,b)
- save(carpeta/'Censo.json',dict(mundo=m['mundo'],mapa=m['mapa'],lugares=loc,plano=sha(carpeta/'Mapa.html'),tabla=sha(carpeta/'Censo.csv'),orilla=sha(carpeta/'Orilla.html'),relieve=sha(carpeta/'Orilla3D.html'),encaje=sha(carpeta/'Encaje.html'),perfiles=sha(carpeta/'Perfiles.json'),umbrales=umbrales,entornos=entornos,taller=sha(carpeta/'Taller.html')))
+ save(carpeta/'Censo.json',dict(mundo=m['mundo'],mapa=m['mapa'],lugares=loc,plano=sha(carpeta/'Mapa.html'),tabla=sha(carpeta/'Censo.csv'),orilla=sha(carpeta/'Orilla.html'),relieve=sha(carpeta/'Orilla3D.html'),encaje=sha(carpeta/'Encaje.html'),perfiles=sha(carpeta/'Perfiles.json'),umbrales=umbrales,entornos=entornos,taller=sha(carpeta/'Taller.html'),plantillas=sha(carpeta/'Plantillas.html')))
  print(len(loc),'destinos',len([x for x in loc if x.get('obra')]),'actuaciones',sum(len(x['vistas'])for x in loc),'fotos',sha(carpeta/'Mapa.html'))
 if __name__=='__main__':crear(*sys.argv[1:5],len(sys.argv)>5)

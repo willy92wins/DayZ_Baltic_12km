@@ -30,7 +30,7 @@ def comprobar(a,lugares,fotos):
    if u.fragment:
     if p=='Mapa.html':assert u.fragment in lugares
     elif p=='Galeria.html'and u.fragment in fotos:pass
-    elif p=='Taller.html':assert u.fragment in lugares and u.fragment in json.loads(a['Perfiles.json'])['solares']
+    elif p in ('Taller.html','Plantillas.html'):assert u.fragment in lugares and u.fragment in json.loads(a['Perfiles.json'])['solares']
     elif p=='Umbrales.html':assert u.fragment in lugares and u.fragment in json.loads(a['Umbrales.json'])['guias']
     elif p in ('Encaje.html','Entornos.html'):assert u.fragment in lugares and u.fragment in json.loads(a['Perfiles.json'])['solares']
     else:assert u.fragment in hojas[p].ids,(h,u.fragment)
@@ -56,6 +56,8 @@ def juntas(raiz,m,visita):
    assert d['guia']==code(a[d['ruta']])and d['solar']==read(raiz/'Perfiles.json')['solares'][id]['guia']
  a['Taller.html']=(raiz/'Taller.html').read_bytes()
  assert code(a['Taller.html'])==c['taller']=='1d677c66cad3f144bd125c20731857d4a8d14c277062eae48a2b1ebacce0ed75'
+ a['Plantillas.html']=(raiz/'Plantillas.html').read_bytes()
+ assert code(a['Plantillas.html'])==c['plantillas']=='ad92841429073018f60eda2729bdf45d4c49ddc946bb07236d072eef74aaef3e'
  datos=read(OUT/'Encargos.json');tabla=leer_fichas()
  assert datos['kit']['Encargos-Baltic.zip']==sha(OUT/'Encargos-Baltic.zip')
  with zipfile.ZipFile(OUT/'Encargos-Baltic.zip')as z:
@@ -74,12 +76,12 @@ def juntas(raiz,m,visita):
  for k in VIEJOS:
   literal='<b>'+tabla[k]['nombre']+'</b>'
   assert mark.count(literal)==1,k
-  mark=mark.replace(literal,literal+'<a href="Taller.html#'+k+'">Taller 3D y ZIP</a><a href="Entornos.html#'+k+'">Ver el barrio en 3D</a><a href="En-curso/'+k+'/Encargo.md">Ficha en curso ↗</a><a href="Encaje.html#'+k+'">Perfiles de terreno</a>')
+  mark=mark.replace(literal,literal+'<a href="Taller.html#'+k+'">Taller 3D y ZIP</a><a href="Plantillas.html#'+k+'">Plantilla de Blender</a><a href="Entornos.html#'+k+'">Ver el barrio en 3D</a><a href="En-curso/'+k+'/Encargo.md">Ficha en curso ↗</a><a href="Encaje.html#'+k+'">Perfiles de terreno</a>')
  mark=mark.replace('<a href="Pendientes.csv"', '<a class="principal" href="Mapa.html">Mapa general ↗</a><a href="Pendientes.csv"',1)
  for k in NUEVOS:
   tag='href="Solares/'+k+'/Plano.png">Plano</a>'
   assert mark.count(tag)==1
-  mark=mark.replace(tag,tag+'<a href="Taller.html#'+k+'">Taller 3D y ZIP</a><a href="Entornos.html#'+k+'">Ver el barrio en 3D</a><a href="Mapa.html#'+k+'">Situar en el mapa</a><a href="Encaje.html#'+k+'">Perfiles de terreno</a>')
+  mark=mark.replace(tag,tag+'<a href="Taller.html#'+k+'">Taller 3D y ZIP</a><a href="Plantillas.html#'+k+'">Plantilla de Blender</a><a href="Entornos.html#'+k+'">Ver el barrio en 3D</a><a href="Mapa.html#'+k+'">Situar en el mapa</a><a href="Encaje.html#'+k+'">Perfiles de terreno</a>')
  a['Pendientes.html']=mark.encode('utf8')
  fotos={}
  if visita:
@@ -110,6 +112,7 @@ def juntas(raiz,m,visita):
  notas=[titulo,'','Extraer la carpeta completa y abrir Mapa.html. No se requiere conexión.','El mapa reúne 47 localidades y 27 destinos. Cada zona intervenida permite abrir su plano local en otra pestaña. Usar el buscador por nombre, código o sector. Las siete imágenes rotuladas como Archivo corresponden a revisiones previas.','','Pendientes.html reúne los once encargos nuevos. Las piezas de los tres edificios que ya se están haciendo están en En-curso. Los OBJ de las fichas reproducen suelo y pasos, son referencias para el modelado. Los planos a escala de calle están en Planos. Las flechas numeradas indican la dirección de la cámara.','']
  notas+=['Entornos.html muestra los catorce emplazamientos en su barrio. Elige un acceso o gira la maqueta. Desactiva Volumen para ver el solar tal como está en el mapa. Las formas y los colores son orientativos. Requiere WebGL 2.','']
  notas+=['Taller.html funciona también por separado. Gira los 14 solares y descarga el ZIP de cada encargo con el terreno y sus dos accesos.','']
+ notas+=['Plantillas.html abre 56 vistas y permite descargar la plantilla de Blender o el encargo completo de cada solar. Las plantillas son guías para modelar. Los edificios singulares todavía no están colocados.','']
  notas+=['Encaje.html permite recorrer en sección los cuatro lados de cada solar, consultar sus 28 pasos y descargar las guías de los catorce modelos.','']
  notas+=['Umbrales.html muestra las transiciones de cada puerta y la rodadura de la báscula de grano. Las 14 guías OBJ de Uniones usan el mismo origen que cada Solar.obj. Excluir estas guías de la exportación del modelo.','']
  notas+=['Orilla.html compara el Orédezh en Síverski antes y después de unir las seis interrupciones. Selecciona una de las cinco zonas. En el recodo, la sección 6 sigue el fondo a lo largo de 42 m. Orilla3D.html permite girar la cámara, bajar a la orilla y comparar terreno, grava y agua con el relieve original. Este visor local requiere WebGL 2.','']
