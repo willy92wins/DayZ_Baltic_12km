@@ -1,0 +1,2 @@
+class CfgPatches {class blt_once_gr01 {units[]={"Land_BLT_Once_GR01"};weapons[]={};requiredVersion=0.1;requiredAddons[]={"DZ_Data","DZ_Structures"};};};
+class CfgVehicles {class HouseNoDestruct;class Land_BLT_Once_GR01: HouseNoDestruct {scope=2;displayName="Grain cooperative wagon scale";model="\blt_once_gr01\blt_once_gr01.p3d";};};

@@ -1,0 +1,1 @@
+class CfgPatches { class blt_once_al01 { units[]={"Land_BLT_Once_AL01"}; weapons[]={}; requiredVersion=0.1; requiredAddons[]={"DZ_Data","DZ_Structures","DZ_Rocks","DZ_Surfaces"}; }; }; class CfgVehicles { class HouseNoDestruct; class Land_BLT_Once_AL01: HouseNoDestruct { scope=2; displayName="Colmenar del sur"; model="\blt_once_al01\blt_once_al01.p3d"; }; };
