@@ -153,7 +153,7 @@ const nuevo=d=>d.enc&&!['GA01','LU01','NO01'].includes(d.enc)
  let t=stages[d.ord-1],prev=D.indexOf(d)
  let img=d.foto?'<div><a class="photo '+(d.foto.endsWith('.svg')?'plant':'')+'" href="'+d.foto+'" target="_blank" rel="noopener"><img alt="'+d.n+'. '+d.pie+'" src="'+d.foto+'"><span>'+d.marca+' &nbsp; ↗</span></a><p class="fig">'+d.pie+'</p></div>':''
  let plano=d.plano?'<a href="'+d.plano+'" target="_blank" rel="noopener">Plano local ↗</a>':''
- let fotos=d.vistas.length?'<a href="Galeria.html#'+d.vistas[0].id+'">'+(d.vistas.length===1?'Ver la foto':'Ver las '+d.vistas.length+' fotos')+' ↗</a>':''
+ let fotos=d.vistas.length?'<a href="Galeria.html#'+(d.vistas.length>1?d.id+'-':'')+d.vistas[0].id+'">'+(d.vistas.length===1?'Ver la foto':'Ver las '+d.vistas.length+' fotos')+' ↗</a>':''
  let rio=d.id==='L2648'?'<a href="Orilla.html">Comparar el río ↗</a><a href="Orilla3D.html">Relieve en 3D ↗</a>':''
  let obra=d.enc?'<a href="Pendientes.html#'+(nuevo(d)?d.enc:'lista')+'">'+d.enc+' · Encargo ↗</a><a href="Taller.html#'+d.enc+'">Solar 3D y ZIP ↗</a><a href="Plantillas.html#'+d.enc+'">Plantilla de Blender ↗</a><a href="Entornos.html#'+d.enc+'">Ver el barrio en 3D ↗</a><a href="Encaje.html#'+d.enc+'">Perfiles de terreno ↗</a>':''
  let xz=d.solar?'<div class="solar">★ '+d.enc+' &nbsp; X '+d.solar[0]+' &nbsp; Z '+d.solar[1]+' m</div>':''

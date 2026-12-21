@@ -14,7 +14,7 @@ a{color:inherit;text-underline-offset:4px}.oc{position:absolute;left:6px;bottom:
 @media(max-width:750px){header>div,main{padding:14px 16px}.mono,small{font-size:11px}h1{margin-bottom:10px}button{font-size:13px;padding:8px 10px}#vista{margin:12px 0;height:clamp(260px,42vh,445px)}#nota{display:flex;flex-direction:column;align-items:stretch;gap:4px}#texto{font-size:15px}#pose{font-size:10px}.sobre{top:9px;left:9px}.fila{gap:4px}.herramientas{gap:8px}.oc{max-width:95%;bottom:36px}}
 </style>
 <header><div class="fila"><small>Baltic &nbsp; / &nbsp; L2648 &nbsp; · &nbsp; Síverski</small><span class="mono">Relieve 3D &nbsp; · &nbsp; FIRMA_MUNDO</span></div></header>
-<main><div class="fila"><h1>Las orillas del Orédezh</h1>VOLVER_AL_PERFIL</div>
+<main><div class="fila"><h1>Las orillas del Orédezh</h1><a id="foto" hidden>Fotografía en DayZ ↗</a>VOLVER_AL_PERFIL</div>
 <nav id="puntos" aria-label="Puntos de observación"></nav>
 <div id="vista">
  <canvas id="pers" tabindex="0" aria-label="Relieve del río. Arrastra para girar, usa la rueda para acercarte o pulsa las flechas."></canvas>
@@ -119,6 +119,8 @@ function pintar(){
  activa('anterior',era==='antes');activa('ahora',era==='actual');activa('elevar',elevada);activa('orilla',!elevada);activa('agua',agua);activa('caras',caras);
  el('momento').textContent=(era==='antes'?'Antes':'Ahora')+'  ·  '+v.nombre;
  el('texto').textContent=v.nota;
+ let foto=el('foto');foto.hidden=!/^#V7[4-8]$/.test(location.hash)||!/^V7[4-8]$/.test(v.id);
+ if(!foto.hidden){foto.href='Galeria.html#'+v.id;foto.textContent='Ver '+v.id+' en DayZ ↗'}
  let anchura=v.paso[era==='antes'?0:1];
  el('paso').textContent=anchura==null?'Paso interrumpido':fmt(anchura)+' m';
  let dir=[Math.sin(angulo)*Math.cos(inc),Math.sin(inc),Math.cos(angulo)*Math.cos(inc)];
@@ -164,5 +166,10 @@ c.onkeydown=e=>{
  if(t){e.preventDefault();girar(...t)}
  if(e.key==='+'||e.key==='=')zoom(-.13);if(e.key==='-')zoom(.13)
 };
-try{iniciar();colocar();window.addEventListener('resize',pintar)}catch(e){el('aviso').hidden=false;throw e}
+function desdeGaleria(){
+ let j=d.zonas.findIndex(v=>v.id===location.hash.slice(1));
+ if(j>=0){zona=j;elevada=false;era='actual';agua=true;caras=false}
+ colocar()
+}
+try{iniciar();desdeGaleria();window.addEventListener('hashchange',desdeGaleria);window.addEventListener('resize',pintar)}catch(e){el('aviso').hidden=false;throw e}
 </script></html>'''

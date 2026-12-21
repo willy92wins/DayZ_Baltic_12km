@@ -29,7 +29,13 @@ def comprobar(a,lugares,fotos):
    assert p in a,(h,link)
    if u.fragment:
     if p=='Mapa.html':assert u.fragment in lugares
-    elif p=='Galeria.html'and u.fragment in fotos:pass
+    elif p=='Galeria.html' and u.fragment!='busca':
+     sector,_,vista=u.fragment.rpartition('-')
+     assert vista in fotos and u.fragment in (vista,fotos[vista]['sector']+'-'+vista)
+     if sector:assert sector in lugares and sum(f['sector']==sector for f in fotos.values())>1
+    elif p=='Orilla3D.html':
+     assert u.fragment in fotos and re.fullmatch('V7[4-8]',u.fragment)
+     assert ('"id":"'+u.fragment+'"').encode()in a[p]
     elif p in ('Taller.html','Plantillas.html'):assert u.fragment in lugares and u.fragment in json.loads(a['Perfiles.json'])['solares']
     elif p=='Umbrales.html':assert u.fragment in lugares and u.fragment in json.loads(a['Umbrales.json'])['guias']
     elif p in ('Encaje.html','Entornos.html'):assert u.fragment in lugares and u.fragment in json.loads(a['Perfiles.json'])['solares']
@@ -102,7 +108,9 @@ def juntas(raiz,m,visita):
    if link not in a:
     a[link]=(raiz/link).read_bytes()
   for p in x['vistas']:
-   key=p['id'];hilos.add(key)
+   key=p['id']
+   assert key not in hilos and fotos[key]['sector']==x['id']
+   hilos.add(key)
    assert p['ruta']==fotos[key]['ruta'] and p['ruta']in a and p['titulo']==fotos[key]['texto']
   if x['enc']:
    assert x['enc'] in tabla and x['pieza']==tabla[x['enc']]['nombre']
@@ -116,7 +124,7 @@ def juntas(raiz,m,visita):
  notas+=['Encaje.html permite recorrer en sección los cuatro lados de cada solar, consultar sus 28 pasos y descargar las guías de los catorce modelos.','']
  notas+=['Umbrales.html muestra las transiciones de cada puerta y la rodadura de la báscula de grano. Las 14 guías OBJ de Uniones usan el mismo origen que cada Solar.obj. Excluir estas guías de la exportación del modelo.','']
  notas+=['Orilla.html compara el Orédezh en Síverski antes y después de unir las seis interrupciones. Selecciona una de las cinco zonas. En el recodo, la sección 6 sigue el fondo a lo largo de 42 m. Orilla3D.html permite girar la cámara, bajar a la orilla y comparar terreno, grava y agua con el relieve original. Este visor local requiere WebGL 2.','']
- if visita:notas+=['Galeria.html contiene las '+str(len(fotos))+' vistas del cliente, con la versión de cada una y acceso al archivo JPG. Para verlas a tamaño completo, pulsar en la foto.','']
+ if visita:notas+=['Galeria.html contiene las '+str(len(fotos))+' vistas del cliente, con la versión de cada una y acceso al archivo JPG. Desde el mapa, las flechas recorren las fotos del lugar elegido. Para recuperar el conjunto, cerrar la foto y limpiar la búsqueda.','']
  else:notas+=['Esta edición del atlas se ha obtenido del terreno compilado. Las cámaras todavía están pendientes de visita.','']
  notas+=['No se ha regenerado la malla de navegación. La capital y el metro quedan para diseño conjunto.','']
  a['LEEME.txt']=('\r\n'.join(notas)).encode('utf-8-sig')
