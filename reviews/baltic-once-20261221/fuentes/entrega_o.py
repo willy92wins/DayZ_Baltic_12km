@@ -12,6 +12,10 @@ def informe(caja,caso,coche,notas):
  assert ver['mundo']==m['mundo']and ver['conservados']==M['terreno']['objetos']
  rodar=read(E/coche/'rodadura/paso.json')
  assert rodar['cierre_limpio']and rodar['mapa']==m['mapa']and rodar['modelo']==dato('GR01')['modelo']
+ contraste=read(E/coche/'rodadura/contraste.json')
+ assert contraste['prueba']==sha(E/coche/'rodadura/paso.json')and contraste['cruce_fisico'] and len(contraste['casos'])==2
+ areas_dz=read(E/'superficies.json')
+ assert areas_dz['mapa']==m['mapa']and areas_dz['mundo']==m['mundo']
  informe={};nativos=set();lista=[];observ=[];errores=[];areas=0;con_sombra=[];modelos=0
  editores=read(E/'editables.json')
  assert set(editores)==set(REFS) and all(t['proceso']==sha(F/'preparar_modelo.py')and not t['fallos']for t in editores.values())
@@ -21,6 +25,9 @@ def informe(caja,caso,coche,notas):
   assert paquete['sha256']==s['zip']==row['zip'] and d['modelo']==row['sha']==s['croquis']['modelo']
   assert d['pbo']==s['pbo']==row['pbo'] and s['pbo']==m['archivos'][pref(k)+'.pbo']
   nativos.update(d['vanilla'])
+  mat=areas_dz['modelos'][k]
+  assert mat['pbo']==d['pbo'] and mat['modelo']==d['modelo'] and s['tris']==[v['triangulos']for v in mat['niveles']]
+  pc=local(mat['niveles'][0]['porcentaje'],1)+' %'
   assert editores[k]['sha']==d['archivos']['Modelo/'+k+'.blend']and editores[k]['codigo']==k
   if any(9990<=l['nivel']<11000 for l in d['lods']):con_sombra.append(k)
   assert any(9990<=l['nivel']<11000 for l in d['comparacion']['lods'])
@@ -40,16 +47,16 @@ def informe(caja,caso,coche,notas):
   assert isinstance(comentario,str)and len(comentario)>35
   informe[k]=dict(lugar=s['lugar'],encargo=s['titulo'],clase=s['clase'],comentario=comentario,tomas=coords,
    origen=s['origen'],giro=s['giro'],id=row['id'],autor='Astra',modelo=s['zip'],PBO=s['pbo'],ODOL=d['modelo'],
-   niveles=d['lods'],relectura=c['variante'],contraste=caras,vanilla=d['vanilla'],materiales_propios=d['materiales'],
+   niveles=d['lods'],color_dz=pc,relectura=c['variante'],contraste=caras,vanilla=d['vanilla'],materiales_propios=d['materiales'],
    entradas=entradas,radio_de_paso=s['croquis']['radio'],imagenes=imagenes)
-  cols=[k,s['lugar'],s['titulo'],' / '.join(str(v)for v in s['tris']),' / '.join(local(v) for v in s['luz']),coords[0]+'–'+coords[-1]]
+  cols=[k,s['lugar'],s['titulo'],pc,' / '.join(str(v)for v in s['tris']),' / '.join(local(v) for v in s['luz']),coords[0]+'–'+coords[-1]]
   lista.append('| '+' | '.join(cols)+' |')
   observ.append('**'+s['lugar']+'** · '+comentario)
  assert len(errores)==22
  respaldo=dict(mapa=m['mapa'],mundo=m['mundo'],anterior=m['padre'],edicion=ed['sha'],malla=m['malla'],
   sin_regenerar=True,conservados=ver['conservados'],entradas=len(errores),muestras=areas,
   error_maximo_m=max(errores),niveles=modelos,rutas_dz=sorted(nativos),sombras_10000=con_sombra,
-  lugares=informe,blender=editores,visitas=sesiones,imagenes=conteo,album=detalles['album'],rodadura=rodar,reporte=detalles['carga'])
+  lugares=informe,contraste=contraste,materiales={n:v for n,v in areas_dz.items()if n!='modelos'},blender=editores,visitas=sesiones,imagenes=conteo,album=detalles['album'],rodadura=rodar,reporte=detalles['carga'])
  guardar(E/'revision.json',respaldo)
  doc=['# Baltic · Once lugares', '',
   'Nueve edificios, una báscula y un colmenar. La versión '+m['mapa'][:8]+' mantiene las 2.589.736 colocaciones de Localidades 4fed30f7 y suma los once modelos originales. Las alturas, las carreteras, el ferrocarril y el agua se conservan.', '',
@@ -57,8 +64,9 @@ def informe(caja,caso,coche,notas):
   'Abre [el álbum](Baltic-Album.html) en un navegador de escritorio o móvil. Funciona sin conexión. Puedes filtrar las '+str(conteo['juego'])+' capturas de DayZ, los '+str(conteo['modelo'])+' renders de los modelos y las once láminas generadas antes del modelado. Selecciona una foto para ampliarla, compararla o guardar el original. En el mapa puedes saltar a un lugar. Cada ficha incluye un plano desplegable de la planta baja o del paso exterior.', '',
   'En las vistas de estudio solo se exporta la pieza. El suelo, la luz, la vegetación y los silos de ambientación del estudio son auxiliares. Las fotos tomadas en el juego llevan la etiqueta «En DayZ».', '',
   '## Inventario', '',
-  '| Código | Lugar | Obra | Triángulos por nivel visual | Pasos A / B en m | DayZ |','|---|---|---|---|---|---|',*lista,'',
+  '| Código | Lugar | Obra | Color vanilla | Triángulos por nivel visual | Pasos A / B en m | DayZ |','|---|---|---|---:|---|---|---|',*lista,'',
   'Los once autores Astra partieron de los solares y materiales de referencia de cada encargo. Los modelos utilizan '+str(len(nativos))+' rutas únicas de recursos de DayZ instalados. Las piezas incorporan además materiales propios para carteles, pintura y otros acabados. Los ZIP de autor incluyen el archivo de Blender, la fuente MLOD, el PBO, las imágenes y una ficha.', '',
+  'El '+local(areas_dz['porcentaje'],1)+' % del área modelada de cerca usa color vanilla. Se han identificado '+str(areas_dz['color_paa'])+' texturas de color de DayZ y '+str(areas_dz['vanilla_paa'])+' PAA nativos al contar también los mapas de los materiales. La medición incluye las caras interiores, ocultas y de doble cara. La iluminación y la distancia cambian lo que se ve en pantalla. El [desglose](superficies.json) recoge cada textura en cada nivel de detalle.', '',
   '## Edición en Blender','',
   'Para ver las imágenes basta con el álbum. Para modificar una pieza, conserva el ZIP de autor y prepara una copia con [preparar_modelo.py](preparar_modelo.py). Elige el código en la tabla. El programa comprueba el ZIP elegido y prepara una copia de ese modelo con sus texturas. Respeta los ZIP originales y se detiene si ya hay una copia en el destino.', '',
   'En Windows, coloca el programa junto a Baltic-Modelos.zip o junto a las once carpetas individuales. Necesitas Python 3.10 o posterior, el catálogo local DZ y DayZ Tools. Desde esa carpeta, este ejemplo prepara el dispensario en E.', '',
@@ -69,11 +77,14 @@ def informe(caja,caso,coche,notas):
   '## Revisión visual','', '\n\n'.join(observ),'',
   '## Accesos y rodadura','',
   'Se midieron los 22 encuentros con el terreno en el mundo compilado. Se tomaron '+format(areas,',').replace(',','.')+' muestras de altura en las franjas de paso. La mayor diferencia en el borde, medida 4 mm hacia el interior, fue de '+local(1000*max(errores),3)+' mm. Los planos comprueban espacio de paso por el suelo y la colisión del modelo. Las fotos son observaciones en puntos concretos. Quedan fuera de esta prueba un recorrido jugado completo de cada edificio y el comportamiento de la IA.', '']
- for q1 in rodar['datos']:
-  estado='Cruce y parada verificados'if q1['completo']else' '.join(q1['alertas'])
+ for q1,q2 in zip(rodar['datos'],contraste['casos'],strict=True):
+  assert q1['sentido']==q2['sentido']
+  estado='Cruce y parada verificados'if q2['cruce_y_parada']else' '.join(q1['alertas'])
   if 'kmh'in q1:
    estado+=' · Velocidad mediana '+local(q1['kmh'][1],1)+' km/h · '+str(q1['muestras'])+' muestras · '+str(q1['sin_contacto'])+' pérdidas de contacto · '+local(q1['angulo_abs'],2)+'° de inclinación máxima medida · '+local(q1['dano'])+' puntos de daño.'
   doc.append('- '+q1['sentido']+' · '+estado)
+ if any(r['lectura_acelerador']=='inconclusa'for r in contraste['casos']):
+  doc+=['','El servidor devolvió cero en GetThrottle. Se conserva esa alerta del registro original. La lectura del pedal queda inconclusa. Para el cruce físico se cotejaron el avance con la velocidad integrada, las revoluciones, el contacto, el contador de órdenes y la parada en cada sentido. Ver [comprobación física](contraste.json).']
  doc+=['','El indicador de la báscula es estático. El ensayo usa un CivilianSedan en servidor y comprueba la respuesta física a baja velocidad. No mide la sensación en la cámara de un conductor. Los registros numéricos están en [rodadura.json](rodadura.json).','',
   '## Instalación y edición','',
   'Usa el paquete completo Baltic-Once.zip en un perfil de pruebas separado. Contiene los 38 PBO de la versión. No cargues además la entrega anterior o los paquetes de autor sueltos. Mantén las dependencias de Sakhal de Localidades. La malla de navegación sigue siendo la anterior hasta que se termine el mapa. Los solares de Gátchina, Luga y Nóvgorod continúan reservados. La capital y el metro se planificarán aparte.', '',

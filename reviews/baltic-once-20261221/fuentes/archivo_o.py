@@ -102,6 +102,11 @@ def archivar(caja,caso,coche,hojas):
  u=E/coche/'rodadura/paso.json';test=read(u)
  assert test['mapa']==m['mapa'] and test['mundo']==m['mundo']and test['cierre_limpio']and test['casos']==len(test['datos'])==2
  copiar('rodadura.json',u)
+ mat=read(E/'superficies.json');ctr=read(u.parent/'contraste.json')
+ assert mat['mapa']==m['mapa'] and mat['mundo']==m['mundo']and set(mat['modelos'])==set(REFS)
+ assert ctr['prueba']==sha(u)and revisar['contraste']==ctr and ctr['cruce_fisico']
+ copiar('contraste.json',u.parent/'contraste.json')
+ copiar('superficies.json',E/'superficies.json')
  for n,pin in test['archivos'].items():assert sha(u.parent/n)==pin
  z={'Fotografias.json':(r/'Baltic-Album.json',inventario['Baltic-Album.json'])}
  for s in f['sitios']:
@@ -120,7 +125,7 @@ def archivar(caja,caso,coche,hojas):
  inventario['Baltic-Fotos.zip']=zip_unico(pub/'Baltic-Fotos.zip',z)
  met=dict(m,carpeta=str(pub),estado='Once piezas en el mundo de Localidades. Nueve edificios, una báscula y un colmenar.',probado_en_servidor=True,probado_en_cliente=True,
   prueba_vigente='Cuatro cámaras por sitio en DayZ. Medición geométrica de los pasos. Ver rodadura.json para el coche. Sin recorrido jugado completo de cada edificio ni malla nueva.',
-  visitas_once=visitas,conteo=conteo,rodadura=test,origen_visitas_nucleos=MP,archivo_fotos='Baltic-Fotos.zip',fotos=inventario['Baltic-Fotos.zip'],
+  visitas_once=visitas,conteo=conteo,rodadura=test,verificacion_paso=ctr,superficie_vanilla=mat['porcentaje'],origen_visitas_nucleos=MP,archivo_fotos='Baltic-Fotos.zip',fotos=inventario['Baltic-Fotos.zip'],
   preparar_editable='preparar_modelo.py',archivo_modelos='Baltic-Modelos.zip',modelos=inventario['Baltic-Modelos.zip'],edicion=ed['sha'],archivo_edicion=ed['fichero'],
   edicion_bytes=ed['bytes'],edicion_anterior=ED,edicion_que_sustituye=ED,edicion_contrastes=ed['contrastados'],edicion_modelos=ed['modelos'],
   fuentes_blender_heredadas=M['fuentes_blender_heredadas'],archivos_fuente=inventario.copy())
@@ -133,7 +138,7 @@ def archivar(caja,caso,coche,hojas):
  redactar(pub/'SHA256SUMS.txt',sums.encode())
  copia={n:dict(bytes=(pub/n).stat().st_size,sha256=hv)for n,hv in inventario.items()}
  guardar(E/('material-'+m['mapa'][:8]+'.json'),copia)
- for n in ['SHA256SUMS.txt','preparar_modelo.py',MAN,'Baltic-Album.html','Baltic-Album.json','LEEME.md','rodadura.json','Baltic-juego.jpg','Baltic-modelo.jpg','Baltic-ref.jpg']:
+ for n in ['SHA256SUMS.txt','preparar_modelo.py',MAN,'Baltic-Album.html','Baltic-Album.json','LEEME.md','rodadura.json','contraste.json','superficies.json','Baltic-juego.jpg','Baltic-modelo.jpg','Baltic-ref.jpg']:
   poner(OUT/n,(pub/n).read_bytes())
  print('Comprobados',len(inventario),'ficheros,',conteo,'imágenes.',flush=True)
 if __name__=='__main__':{'depositar':respaldar,'archivar':archivar}[sys.argv[1]](*sys.argv[2:])
