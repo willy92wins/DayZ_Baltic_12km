@@ -139,7 +139,7 @@ def resolver(caja,paso=.05):
  w=cargar_w(caja);es=read(p/'seleccion.json')
  h=zona_alturas(es)
  assert np.array_equal(w.h,h) and np.array_equal(h,terreno_sv()[0])
- assert code(w.buf)==wr['wrp']and np.sum(H!=h)==93 and len(w.obj)==wr['objetos']
+ assert code(w.buf)==wr['wrp']and np.sum(H!=h)==108 and len(w.obj)==wr['objetos']
  v,grava=localizar_pieza(p,es,h);res={}
  j=Parque('SV','patios04')
  v['defensas']=defensas(j.s,j.c,h)

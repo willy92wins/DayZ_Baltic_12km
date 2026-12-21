@@ -47,7 +47,11 @@ def preparar(caja,nativo,prueba=False):
   b=contenido(pl['archivo'],Path(n).name)
   anotar('control/'+MP[:8]+'/odol/'+n,b,pl['anterior'])
   from margenes_n import CAJA2,MODELO2,MODELO3
-  an('datos/orden-local.bin',T/'datos/orden-local.bin',read(sect/'orden.json')['orden'])
+  reg=read(sect/'orden.json')
+  assert reg['mundo']==wr['wrp']==read(sect/'exterior.json')['mundo']
+  an('datos/orden-siverski.bin',T/'datos/orden-siverski.bin',reg['orden'])
+  an('datos/ajustes-siverski.json',T/'datos/ajustes-siverski.json',reg['ajustes'])
+  an('sector/exterior.json',sect/'exterior.json')
   an('sector/orden.json',sect/'orden.json')
   if (sect/'relectura.json').is_file():
    rev=read(sect/'relectura.json')
@@ -74,7 +78,7 @@ def preparar(caja,nativo,prueba=False):
  for pieza in ('portales','objetos','nombres','regional','postes02'):an('datos/'+pieza+'.json',T/('datos/'+pieza+'.json'))
  an('continuidad.json',sect/'continuidad.json')
  an('datos/obra.json',T/read(sect/'seleccion.json')['obra']/'obra.json')
- for f in sorted(x+'_n.py'for x in 'entrada base regional puestos area lectura trama barrios parcelas soleras frentes jardines ambiente enseres mesas patios parques ronda atraque destinos apoyo obra control continuidad red vistas sector union contraste fusion tierra paquete edicion encargos pasos cauce placa lecho huerta margenes ribera lindes curso orillas laminas orilla'.split()):
+ for f in sorted(x+'_n.py'for x in 'entrada base regional puestos area lectura trama barrios parcelas soleras frentes jardines ambiente enseres mesas patios parques ronda atraque destinos apoyo obra control continuidad red vistas sector union contraste fusion tierra paquete edicion encargos pasos cauce placa lecho huerta margenes ribera lindes curso orillas laminas orilla exterior relieve visor'.split()):
   an('fuentes/'+f,F/f)
  for z in (read(sect/'seleccion.json')['testigo'],nativo):
   for modo in ['testigo','intervencion']:

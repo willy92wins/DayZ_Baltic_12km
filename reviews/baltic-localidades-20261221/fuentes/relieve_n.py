@@ -29,7 +29,7 @@ def paso(mesh,pt):
 def escenas(nativo,ensayo=False):
  p=T/nativo;w=cargar_w(nativo);cam=read(p/'camaras.json');d=read(p/'rio.json')
  firma=code(w.buf);pbo=d['pieza']['pbo']
- assert firma==cam['mundo']==d['mundo']and np.sum(w.h!=H)==93
+ assert firma==cam['mundo']==d['mundo']and np.sum(w.h!=H)==108
  assert code(w.h.tobytes())==d['alturas']
  if not ensayo:assert 'huerta'in d['pieza'] and d['control']['huerta']['conjunto_grava']['desajustes_despues']==0
  escena=[];data={};idx={};contenido={}

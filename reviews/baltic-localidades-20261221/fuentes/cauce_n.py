@@ -38,7 +38,16 @@ PERIFERIA={'codo':[
   (7836,6702,3.682)]}
 FRENTE.update(codo=(7996,6777,8021,6805),vivero=(7866,6705,7918,6731),pico=(7833,6691,7847,6705))
 MARCAS.update(codo=[(8009,6802),(8018,6787)],vivero=[(7869,6708),(7912,6726)],pico=[(7835.,6697.),(7845.,6701.)])
-NODOS_SV=sum(ZONAS.values(),[])+sum(PERIFERIA.values(),[])
+# Encuentros detectados al revisar el cauce desde el suelo y desde arriba.
+# Las dos últimas curvas continúan fuera de los recortes de codo y vivero.
+REMATES={'ladera':[(7914,6708,4.994)],
+ 'bosque':[
+  (8034,6774,4.411),(8040,6774,4.092),(8046,6774,3.588),
+  (8046,6768,4.137),(8040,6768,4.368),(8052,6768,3.375)],
+ 'paso':[
+  (7926,6744,4.144),(7926,6738,4.166),(7926,6750,3.808),(7920,6750,3.13),
+  (7920,6744,3.24),(7932,6750,4.536),(7932,6756,3.91),(7932,6762,3.797)]}
+NODOS_SV=sum(ZONAS.values(),[])+sum(PERIFERIA.values(),[])+sum(REMATES.values(),[])
 def cota(a,p):return cot(np.asarray(p),a)
 def elige(x,z):
  assert x%6==z%6==0

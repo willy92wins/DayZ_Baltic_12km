@@ -5,7 +5,7 @@ from cauce_n import ZONAS,NODOS_SV,FRENTE,EXT,E0,NIVEL,muestras,obtn,anadir,cota
 from functools import lru_cache
 def terreno_sv():
  h,nodos=nuevo(NODOS_SV)
- assert len(nodos)==93 and len(ZONAS['huerta'])==2
+ assert len(nodos)==108 and len(ZONAS['huerta'])==2
  return h,nodos
 def dominio():
  # Soporte completo de cada vértice, incluidas las diagonales largas.
@@ -44,7 +44,7 @@ def defensas(s,c,h):
  return dict(huella=float(zona.area),anillo=len(pp),mascaras=n,calles=vias,caras_controladas=len(old),max_antes=old.max(),max_ahora=now.max())
 @lru_cache(maxsize=1)
 def aguas():
- box=sh.box(7800,6660,8050,6870);a=[]
+ box=sh.box(7788,6660,8094,6870);a=[]
  for m in muestras():
   t=m.t[np.unique(m.tree.query(box))]
   a.append(obtn(t))

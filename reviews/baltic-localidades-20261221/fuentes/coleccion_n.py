@@ -32,16 +32,17 @@ def comprobar(a,lugares,fotos):
     elif p=='Galeria.html'and u.fragment in fotos:pass
     elif p=='Taller.html':assert u.fragment in lugares and u.fragment in json.loads(a['Perfiles.json'])['solares']
     elif p=='Umbrales.html':assert u.fragment in lugares and u.fragment in json.loads(a['Umbrales.json'])['guias']
-    elif p=='Encaje.html':assert u.fragment in lugares and u.fragment in json.loads(a['Perfiles.json'])['solares']
+    elif p in ('Encaje.html','Entornos.html'):assert u.fragment in lugares and u.fragment in json.loads(a['Perfiles.json'])['solares']
     else:assert u.fragment in hojas[p].ids,(h,u.fragment)
    n+=1
  return n
 def juntas(raiz,m,visita):
  c=read(raiz/'Censo.json')
  assert c['mapa']==m['mapa'] and c['mundo']==m['mundo']
- a={s:(raiz/s).read_bytes() for s in ('Mapa.html','Censo.csv','Censo.json','Orilla.html','Orilla3D.html','Encaje.html','Perfiles.json')}
+ a={s:(raiz/s).read_bytes() for s in ('Mapa.html','Censo.csv','Censo.json','Orilla.html','Orilla3D.html','Entornos.html','Encaje.html','Perfiles.json')}
  assert code(a['Mapa.html'])==c['plano']and code(a['Censo.csv'])==c['tabla'] and code(a['Orilla.html'])==c['orilla']
  assert code(a['Orilla3D.html'])==c['relieve'] and c['mundo'].encode()in a['Orilla3D.html']and m['archivos']['baltic_water_v30.pbo'].encode()in a['Orilla3D.html']
+ assert code(a['Entornos.html'])==c['entornos']and c['mundo'].encode() in a['Entornos.html']
  assert code(a['Encaje.html'])==c['encaje']and code(a['Perfiles.json'])==c['perfiles']
  info=read(raiz/'Umbrales.json')
  assert info['mundo']==m['mundo']and info['alturas']==m['terreno']['alturas']
@@ -73,12 +74,12 @@ def juntas(raiz,m,visita):
  for k in VIEJOS:
   literal='<b>'+tabla[k]['nombre']+'</b>'
   assert mark.count(literal)==1,k
-  mark=mark.replace(literal,literal+'<a href="Taller.html#'+k+'">Taller 3D y ZIP</a><a href="En-curso/'+k+'/Encargo.md">Ficha en curso ↗</a><a href="Encaje.html#'+k+'">Perfiles de terreno</a>')
+  mark=mark.replace(literal,literal+'<a href="Taller.html#'+k+'">Taller 3D y ZIP</a><a href="Entornos.html#'+k+'">Ver el barrio en 3D</a><a href="En-curso/'+k+'/Encargo.md">Ficha en curso ↗</a><a href="Encaje.html#'+k+'">Perfiles de terreno</a>')
  mark=mark.replace('<a href="Pendientes.csv"', '<a class="principal" href="Mapa.html">Mapa general ↗</a><a href="Pendientes.csv"',1)
  for k in NUEVOS:
   tag='href="Solares/'+k+'/Plano.png">Plano</a>'
   assert mark.count(tag)==1
-  mark=mark.replace(tag,tag+'<a href="Taller.html#'+k+'">Taller 3D y ZIP</a><a href="Mapa.html#'+k+'">Situar en el mapa</a><a href="Encaje.html#'+k+'">Perfiles de terreno</a>')
+  mark=mark.replace(tag,tag+'<a href="Taller.html#'+k+'">Taller 3D y ZIP</a><a href="Entornos.html#'+k+'">Ver el barrio en 3D</a><a href="Mapa.html#'+k+'">Situar en el mapa</a><a href="Encaje.html#'+k+'">Perfiles de terreno</a>')
  a['Pendientes.html']=mark.encode('utf8')
  fotos={}
  if visita:
@@ -107,6 +108,7 @@ def juntas(raiz,m,visita):
  assert sum(f.startswith('Planos/')for f in a)==61 and sum(f.startswith('Archivo/')for f in a)==7
  titulo='BALTIC    /    ATLAS DE CAMPO   ·   '+m['mapa'][:8]
  notas=[titulo,'','Extraer la carpeta completa y abrir Mapa.html. No se requiere conexión.','El mapa reúne 47 localidades y 27 destinos. Cada zona intervenida permite abrir su plano local en otra pestaña. Usar el buscador por nombre, código o sector. Las siete imágenes rotuladas como Archivo corresponden a revisiones previas.','','Pendientes.html reúne los once encargos nuevos. Las piezas de los tres edificios que ya se están haciendo están en En-curso. Los OBJ de las fichas reproducen suelo y pasos, son referencias para el modelado. Los planos a escala de calle están en Planos. Las flechas numeradas indican la dirección de la cámara.','']
+ notas+=['Entornos.html muestra los catorce emplazamientos en su barrio. Elige un acceso o gira la maqueta. Desactiva Volumen para ver el solar tal como está en el mapa. Las formas y los colores son orientativos. Requiere WebGL 2.','']
  notas+=['Taller.html funciona también por separado. Gira los 14 solares y descarga el ZIP de cada encargo con el terreno y sus dos accesos.','']
  notas+=['Encaje.html permite recorrer en sección los cuatro lados de cada solar, consultar sus 28 pasos y descargar las guías de los catorce modelos.','']
  notas+=['Umbrales.html muestra las transiciones de cada puerta y la rodadura de la báscula de grano. Las 14 guías OBJ de Uniones usan el mismo origen que cada Solar.obj. Excluir estas guías de la exportación del modelo.','']

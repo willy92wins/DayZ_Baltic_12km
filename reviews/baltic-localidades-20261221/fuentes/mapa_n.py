@@ -155,7 +155,7 @@ const nuevo=d=>d.enc&&!['GA01','LU01','NO01'].includes(d.enc)
  let plano=d.plano?'<a href="'+d.plano+'" target="_blank" rel="noopener">Plano local ↗</a>':''
  let fotos=d.vistas.length?'<a href="Galeria.html#'+d.vistas[0].id+'">'+(d.vistas.length===1?'Ver la foto':'Ver las '+d.vistas.length+' fotos')+' ↗</a>':''
  let rio=d.id==='L2648'?'<a href="Orilla.html">Comparar el río ↗</a><a href="Orilla3D.html">Relieve en 3D ↗</a>':''
- let obra=d.enc?'<a href="Pendientes.html#'+(nuevo(d)?d.enc:'lista')+'">'+d.enc+' · Encargo ↗</a><a href="Taller.html#'+d.enc+'">Solar 3D y ZIP ↗</a><a href="Encaje.html#'+d.enc+'">Perfiles de terreno ↗</a>':''
+ let obra=d.enc?'<a href="Pendientes.html#'+(nuevo(d)?d.enc:'lista')+'">'+d.enc+' · Encargo ↗</a><a href="Taller.html#'+d.enc+'">Solar 3D y ZIP ↗</a><a href="Entornos.html#'+d.enc+'">Ver el barrio en 3D ↗</a><a href="Encaje.html#'+d.enc+'">Perfiles de terreno ↗</a>':''
  let xz=d.solar?'<div class="solar">★ '+d.enc+' &nbsp; X '+d.solar[0]+' &nbsp; Z '+d.solar[1]+' m</div>':''
  let l=d.calles?'<div class="vial">'+d.calles+'</div>':''
  parent.innerHTML='<div><div class="over badges">'+dot(d.cls)+d.estado+' · Sector '+fmt(d.sector)+'</div><h2>'+d.n+'</h2><div class="coor">'+d.id+' &nbsp; / &nbsp; X '+d.xy[0]+' &nbsp; Z '+d.xy[1]+' m</div></div>'+img+
@@ -191,10 +191,12 @@ def crear(nativo,atlas,dest,caja,con_foto=False):
  publicar(nativo,dest)
  from contactos_n import emitir
  umbrales=emitir(nativo,dest)
+ from entornos_n import publicar as mostrar
+ entornos=mostrar(nativo,dest,[])
  if carpeta!=OUT:outdata(carpeta/'Taller.html',(OUT/'Taller.html').read_bytes())
  tag=m['mapa'][:8]
  assert m['mundo']==read(T/atlas/'plantas.json')['mundo']
  for n,b in [('Censo.csv',csv_vivos(loc)),('Mapa.html',hacer(t,loc,stages,net,tag,con_foto))]:outdata(carpeta/n,b)
- save(carpeta/'Censo.json',dict(mundo=m['mundo'],mapa=m['mapa'],lugares=loc,plano=sha(carpeta/'Mapa.html'),tabla=sha(carpeta/'Censo.csv'),orilla=sha(carpeta/'Orilla.html'),relieve=sha(carpeta/'Orilla3D.html'),encaje=sha(carpeta/'Encaje.html'),perfiles=sha(carpeta/'Perfiles.json'),umbrales=umbrales,taller=sha(carpeta/'Taller.html')))
+ save(carpeta/'Censo.json',dict(mundo=m['mundo'],mapa=m['mapa'],lugares=loc,plano=sha(carpeta/'Mapa.html'),tabla=sha(carpeta/'Censo.csv'),orilla=sha(carpeta/'Orilla.html'),relieve=sha(carpeta/'Orilla3D.html'),encaje=sha(carpeta/'Encaje.html'),perfiles=sha(carpeta/'Perfiles.json'),umbrales=umbrales,entornos=entornos,taller=sha(carpeta/'Taller.html')))
  print(len(loc),'destinos',len([x for x in loc if x.get('obra')]),'actuaciones',sum(len(x['vistas'])for x in loc),'fotos',sha(carpeta/'Mapa.html'))
 if __name__=='__main__':crear(*sys.argv[1:5],len(sys.argv)>5)

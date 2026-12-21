@@ -10,8 +10,8 @@ def privar(caja,nativo,web='publico'):
   ri=read(p/'rio.json')
   assert ri['mundo']==wr['wrp']and ri['alturas']==wr['alturas']==m['nucleos']['ribera']['alturas']
   assert pl==exp['placa'] and pl['pbo']==ri['pieza']['pbo']==m['archivos'][pl['archivo']]
-  assert len(m['nucleos']['ribera']['nodos'])==wr['nodos']==93
-  assert ri['pieza']['diferencias']==[0.,0.]and len(set(ri['pieza']['raices']))==47
+  assert len(m['nucleos']['ribera']['nodos'])==wr['nodos']==108
+  assert ri['pieza']['diferencias']==[0.,0.]and len(set(ri['pieza']['raices']))==exp['ribera']['afectados']
   assert ri['pieza']['lecho']==pl['lecho']and pl['lecho']['triangulos']==1407
   assert set(ri['quiebros'])=={'pico','vivero','codo'} and all(x['desfase']<.0005 for x in ri['quiebros'].values())
   assert set(ri['control'])=={'recodo','huerta'}
@@ -78,6 +78,13 @@ def privar(caja,nativo,web='publico'):
  datos_perfiles=read(destino/'Perfiles.json')
  uniones=read(destino/'Umbrales.json')
  assert fichas['umbrales']==sha(destino/'Umbrales-Baltic.zip')and set(uniones['guias'])==set(datos_perfiles['solares'])
+ barrios=read(destino/'Entornos.json')
+ assert fichas['entornos']==sha(destino/'Entornos.html')and barrios['mundo']==m['mundo']and barrios['base']==wr['alturas']
+ assert set(barrios['zonas'])==set(uniones['guias'])
+ for ref,u in barrios['zonas'].items():
+  z=datos_perfiles['solares'][ref]
+  assert u['medidas']==[z['ancho'],z['fondo'],z['alto']]and len(u['puerta'])==2 and u['vecinos']
+  assert all(q['luz']==f['luz']for q,f in zip(u['puerta'],uniones['guias'][ref]['pasos'],strict=True))
  assert uniones['mundo']==m['mundo']and uniones['alturas']==wr['alturas']
  for ref,u in uniones['guias'].items():
   f=datos_perfiles['solares'][ref]
@@ -115,15 +122,24 @@ def privar(caja,nativo,web='publico'):
   salida.update(grava_huerta=g0,apoyos_huerta=hu['apoyos'],pisada_huerta=hu['contactos'])
   s=m['nucleos']['ribera']
   salida.update(nodos=wr['nodos'],arboles_ribera=len(ri['pieza']['raices']),recolocados=s['recolocados'],max_traslado=s['max_distancia'],linderos={k:sum(len(ids)for ids in v.values())for k,v in m['nucleos']['linderos'].items()},rio=sha(p/'rio.json'),pbo_agua=pl['pbo'])
+  ext=read(p/'exterior.json');od=read(p/'orden.json')
+  assert ext['mundo']==od['mundo']==wr['wrp']and len(ext['nodos'])==15
+  assert len(ext['censo']['raices'])+ext['censo']['iguales']==wr['objetos']
+  assert ext['censo']['carreteras']==wr['red']
+  assert ext['ladera']['previo']['desvio']>1.2 and abs(ext['ladera']['actual']['desvio'])<.01
+  assert set(ext['zonas'])=={'bosque','paso'}
+  for v in ext['zonas'].values():
+   assert v['actual']['0.01']['giros'][0][0]<31 and v['actual']['0.18']['ancho_minimo']>7
+  salida.update(exterior=sha(p/'exterior.json'),orden=sha(p/'orden.json'))
   assert sum(salida['linderos'].values())==175 and salida['vegetacion']==329 and salida['detalle']==1676
  assert fichas['taller']==sha(destino/'Taller.html')==sha(OUT/'Taller.html')
- salida.update(taller=fichas['taller'],umbrales=fichas['umbrales'],guias=len(uniones['guias']),rodadas=uniones['tabla']['lineas'])
+ salida.update(entornos=fichas['entornos'],taller=fichas['taller'],umbrales=fichas['umbrales'],guias=len(uniones['guias']),rodadas=uniones['tabla']['lineas'])
  return salida
 def resumen(caja,nativo,web):
  salida=privar(caja,nativo,web)
  if web=='publico':
   p=T/nativo;r=T/caja
-  for name in ['accesos','camaras','wrp','continuidad','solares','urbanizacion','red-peatonal','equipos','pasos-exteriores','agua-y-pasos']+(['rio','orden'] if 'rio'in salida else []):
+  for name in ['accesos','camaras','wrp','continuidad','solares','urbanizacion','red-peatonal','equipos','pasos-exteriores','agua-y-pasos']+(['rio','orden','exterior'] if 'rio'in salida else []):
    outdata(E/(name+'.json'),(p/(name+'.json')).read_bytes())
   outdata(E/'registro.json',(r/ADJ).read_bytes());outdata(E/'capas.json',(r/'capas.json').read_bytes())
   save(E/'estado-01.json',salida)

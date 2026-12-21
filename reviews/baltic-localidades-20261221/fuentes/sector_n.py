@@ -114,11 +114,11 @@ def correr(caja,plan,modo='ambos',radio='2'):
  assert esc['mapa']==MP and esc['origen']==WP and esc['config']==M['config']
  if esc['nodos']:
   assert esc['nodos']==esc['ribera']['nodos'] and esc['terreno']==esc['ribera']['alturas']
-  assert esc['terreno']=='8247bc41c6e573a95c46a3ca29c9720d4076d7ec3ffcccd358b1f2656ea69912' and len(esc['nodos'])==93
+  assert esc['terreno']=='62fe882006b31caeab5462377039b99cd9b4d9f31f3047d6ba3be243440677ba' and len(esc['nodos'])==108
   pl=esc['placa']
   assert pl['archivo']=='baltic_water_v30.pbo'and pl['pbo']==sha(T/pl['carpeta']/pl['archivo'])
   if 'margen'in pl:
-   assert pl['pbo']=='b554a999009a5e6842edbd4865ca4f047508ac5e7bbcff482aa225912693430b' and pl['margen']['oid']==16820981 and pl['margen']['anterior']=='42f543f9154b60efa254e895e78c0625c9a1f734573f6e366df67c1241bed045'
+   assert pl['pbo']=='952e2dbcd3c1fb850edd5bf0a6f1442c53a612164a15f780a1d8c6748509512b' and pl['margen']['oid']==16820981 and pl['margen']['anterior']=='42f543f9154b60efa254e895e78c0625c9a1f734573f6e366df67c1241bed045'
    assert pl['huerta']['oid']==16820980 and pl['huerta']['anterior']=='763546fe8b31d41c28379c0bf86501a4f89a7df11a7913570e970033c3ce87db'
   elif 'huerta'in pl:
    assert pl['pbo']=='dc127af922f05ca67943d139aa06898fa95633f2abfa7f1416b0b5a1d13c95bf'

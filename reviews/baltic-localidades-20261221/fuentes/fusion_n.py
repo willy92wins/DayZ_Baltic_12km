@@ -1,24 +1,23 @@
 """Incorporar únicamente los objetos y los cambios de los 61 sectores verificados."""
 from union_n import *
-# Los índices del censo y los de las guías de umbral se conservan cuando solo cambia el contacto de un modelo.
+# Los cambios previstos de posición se calculan antes de la compilación, contra el WRP ya validado.
 WRP_FIJO='ce5cc6bd63bfb14546068eff2db21d3f61fc2fb2b37100f42e9030f1b934af81'
-ORDEN_FIJO='0931f1604a2153386e52442ccce839aeb566ac4f3c3ee7a1c52b39fb03f500cf'
-OBJ_FIJO='50985d3da12293639214f7ec7d96c2ff498e775a998befabfa121ad8c19c1bc6'
+ORDEN_FIJO='a557d7c573d459be905251e26b0e3671af3af70fe39366b2850daece7ccc1b80'
+OBJ_FIJO='1d958c1702b31fe1d2be7a5cf05b0ce7e93e5fd2a75b5a255c3a565b7344047b'
 def conservar_orden(df,esc,root,datos,off,lim):
- # Se exige la misma colección de objetos, en la misma tesela y con cada matriz intacta.
- # No se toma ninguna posición ni modelo de una versión anterior. Solo se conserva la secuencia de identificadores.
- src=T/'datos/orden-local.bin'
- if not src.is_file():
-  from paquete_n import cargar_w
-  a=cargar_w('zona08')
-  assert code(a.buf)==WRP_FIJO
-  ix=ens.expandir(esc['toca'],0)[ens.orden]
-  ids=a.obj['ids'][np.repeat(ix,np.diff(a.limobj))]
-  outdata(src,ids.astype('<u4').tobytes())
- assert sha(src)==ORDEN_FIJO
+ # Se exige la misma colección de objetos en las teselas de destino. La única operación es ordenar por ID de referencia.
+ # El registro de cambios de posición contiene únicamente las raíces de las orillas.
+ src=T/'datos/orden-siverski.bin'
+ reg=read(T/'datos/ajustes-siverski.json')
+ assert reg['referencia']==WRP_FIJO and reg['verificados']==OBJ_FIJO and reg['orden']==ORDEN_FIJO
+ assert sha(src)==ORDEN_FIJO and sha(T/'datos/ajustes-siverski.json')=='57ec39e0ef34cef4b51da851b0afea72564df3a0b6d9c35b24c5f7d5e03573b6'
+ a={u['id']:u for u in esc['cambios']}
+ for d in reg['cambios']:
+  u=a[d['id']]
+  assert u['k']=='SV'and u['motivo']=='ribera'and u['tesela']==d['actual']and u['matrix']==d['ahora']
  ids=np.fromfile(src,dtype='<u4')
  sel=np.flatnonzero(np.repeat(ens.expandir(esc['toca'],0)[ens.orden],np.diff(lim)))
- assert len(ids)==len(sel)==len(np.unique(ids))==23173
+ assert len(ids)==len(sel)==len(np.unique(ids))==reg['activos']
  ix=np.argsort(ids);tipos=df['ids'][sel];iy=np.argsort(tipos)
  assert np.array_equal(ids[ix],tipos[iy])
  nuevo=sel[ix];origen=sel[iy]
@@ -28,8 +27,7 @@ def conservar_orden(df,esc,root,datos,off,lim):
  df[nuevo]=df[origen]
  assert code(df[sel].tobytes())==OBJ_FIJO
  datos[off:off+df.nbytes]=memoryview(df).cast('B')
- assert code(datos)==WRP_FIJO
- r=dict(referencia=WRP_FIJO,antes=bruto,orden=ORDEN_FIJO,activos=len(ids),verificados=OBJ_FIJO,indices_distintos=len(sel)-igual)
+ r=dict(referencia=WRP_FIJO,antes=bruto,mundo=code(datos),orden=ORDEN_FIJO,activos=len(ids),verificados=OBJ_FIJO,indices_distintos=len(sel)-igual,ajustes=sha(T/'datos/ajustes-siverski.json'))
  print('Mismas instancias por tesela',len(sel),'cambios de orden',len(sel)-igual,flush=True)
  save(root/'orden.json',r)
 def par_de_cauce(base,local):
