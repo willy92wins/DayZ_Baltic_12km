@@ -82,6 +82,8 @@ def banderas(root,a,b,c,esc,otro):
  assert all(esc[k]==h[k]for k in esc if k!='radio') and h['radio']<esc['radio']
  yy,zz=[w.s['tiles'][0].ravel()for w in (bp,cp)]
  assert np.array_equal(yy^zz,y^z)and np.array_equal(bp.per^cp.per,b.per^c.per)
+ assert np.array_equal(bp.s['tiles'][1],cp.s['tiles'][1])and np.array_equal(bp.s['tiles'][1],b.s['tiles'][1])
+ assert np.array_equal(bp.h,b.h)and np.array_equal(cp.h,c.h)
  assert set(b.atributos)-set(c.atributos)==otras
  for i in excepciones:
   antes,test,nuevo=map(int,(x[i],z[i],y[i]))

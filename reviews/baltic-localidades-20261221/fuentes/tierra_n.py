@@ -105,4 +105,29 @@ def aplicar(caja,suelo):
  error=[k+q for k in casas for q in ['-base','-p0-pie']if k+q not in vistos]
  assert not error,error
  assert not any(v['exterior'] for v in ns.values())
-if __name__=='__main__':aplicar(*sys.argv[1:])
+def comprobar_capas(prev,plan,suelo):
+ from ribera_n import terreno_sv,dominio
+ reg=read(T/plan/'obra.json');ref=read(T/prev/'obra.json')
+ h=zona_alturas(reg)
+ assert np.array_equal(h,terreno_sv()[0])
+ assert [q for q in reg['nuevos'] if q['uso']!='vegetación']==[q for q in ref['nuevos'] if q['uso']!='vegetación']
+ print('Elementos no vegetales estables',len([q for q in reg['nuevos'] if q['uso']!='vegetación']))
+ pp=dominio()[1]
+ for v in [H,h]:
+  z=cot(pp,v)
+  print('Mínima',z.min())
+  assert np.min(z)>1.46
+ lista=zonas(ref)
+ utilizar(h)
+ m=zonas(reg)
+ assert len(m)==len(lista)
+ for l,j in zip(m,lista):
+  assert l[0]==j[0] and l[1].equals_exact(j[1],1e-8)and l[2:4]==j[2:4]and np.array_equal(l[4],j[4])
+ print('Sin cambios de zonas',len(lista))
+ d=read(T/suelo/'capas.json')
+ print(len(d['capas']),sum(v['pixeles']for v in d['capas'].values()),d['union'])
+ assert all(sha(T/suelo/'capas'/n)==v['despues']for n,v in d['capas'].items())
+ save(T/plan/'conservacion.json',dict(obra=sha(T/plan/'obra.json'),plan_inicial=sha(T/prev/'obra.json'),zonas=len(lista),capas=len(d['capas']),mascaras=sha(T/suelo/'capas.json'),antes=float(cot(pp,H).min()),despues=float(cot(pp,h).min()),corte=1.46))
+if __name__=='__main__':
+ if sys.argv[1]=='mantener':comprobar_capas(*sys.argv[2:])
+ else:aplicar(*sys.argv[1:])

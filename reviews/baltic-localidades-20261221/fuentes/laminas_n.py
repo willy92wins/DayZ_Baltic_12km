@@ -32,8 +32,16 @@ def probar():
 def obtn(t):
  sc=recuperar(R17,'e9bf45c5de046e54730b56e128f13997eae2c1e3d831c9c5aa858878f7fcdb35',('cruza','Plano'),np=np,sh=sh)
  return sc['Plano'](t)
+def activar_agua(caja):
+ t=T/caja;pr=read(t/'wrp.json')
+ if pr['alturas']!=code(relieve().tobytes()):
+  h=zona_alturas(read(t/'seleccion.json'))
+  assert code(h.tobytes())==pr['alturas']
+  utilizar(h)
+ return encender(caja)
 @functools.lru_cache(maxsize=1)
 def encender(caja):
+ # Consulta pura. Comparar un cauce con su estado anterior no cambia el relieve activo.
  t=T/caja;pr=read(t/'wrp.json')
  with np.load(t/'cotas-hidricas.npz',allow_pickle=False)as f:
   assert str(f['wrp'])==pr['wrp']
@@ -48,18 +56,18 @@ def cartas(caja,box,k):
  x,y,u,v=box.bounds;paso=min(.42,max(.12,(u-x)/1460.))
  x,u=max(.01,x),min(12281.99,u);y,v=max(.01,y),min(12281.99,v)
  xx=np.linspace(x,u,1+math.ceil((u-x)/paso));zz=np.linspace(y,v,1+math.ceil((v-y)/paso))
- md=encender(caja)
+ md=activar_agua(caja)
  cont=sh.box(x,y,u,v)
  if not any(len(p.tree.query(cont))for p in md[:2]):
   # El mínimo de la ventana rectilínea supera el nivel del mar incluso en los nodos extremos.
   a,b=math.floor(x/6),math.ceil(u/6)+1;r,s=2047-math.ceil(v/6),2048-math.floor(y/6)
-  if H[r:s,a:b].min()>.751:return sh.Polygon()
+  if relieve()[r:s,a:b].min()>.751:return sh.Polygon()
  pt=np.stack(np.meshgrid(xx,zz),-1).reshape(-1,2)
  prof=np.hstack([medir_hidrica(o,md)for o in np.array_split(pt,1+len(pt)//65000)]).reshape(len(zz),len(xx))
  return profundidad_a_contorno(xx,zz,prof)
 def chequeo(caja):
  probar()
- md=encender(caja)
+ md=activar_agua(caja)
  from trama_n import tomar
  f=T/caja;rg=read(f/'registro.json');result={}
  for k in BLOQUE:

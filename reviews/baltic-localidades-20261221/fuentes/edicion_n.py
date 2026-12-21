@@ -31,16 +31,33 @@ def preparar(caja,nativo,prueba=False):
  an('mundo/'+WRP,sect/'final'/WRP,wr['wrp'])
  an('config/config.cpp',CFG/'config.cpp',m['plantillas'])
  an('config/config.bin',CFG/'config.bin',m['config'])
+ esc=read(sect/'seleccion.json')
+ pl=esc.get('placa')
+ if pl:
+  assert pl==m['nucleos']['placa']and esc['ribera']==m['nucleos']['ribera']
+  a=T/pl['carpeta'];n=pl['modelo']
+  anotar('mlod/'+n,a/'project'/n,pl['source'])
+  anotar('odol/'+n,a/'native/output'/Path(n).name,pl['compiled'])
+  an('sector/placa.json',a/'placa.json')
+  an('sector/rio.json',sect/'rio.json')
+  an('sector/agua-y-pasos.json',sect/'agua-y-pasos.json')
+  an('sector/conservacion.json',T/esc['obra']/'conservacion.json')
+  an('sector/ORÉDEZH.md',REV/'ORÉDEZH.md')
+  # Se conserva el modelo propio anterior junto con su huella para una comparación local del cauce.
+  b=contenido(pl['archivo'],Path(n).name)
+  anotar('control/'+MP[:8]+'/odol/'+n,b,pl['anterior'])
  an('EDICION.md',REV/'EDICION.md')
  an('sector/capas.json',r/'capas.json',m['hierba']['capas'])
  for pieza in ('portales','objetos','nombres','regional','postes02'):an('datos/'+pieza+'.json',T/('datos/'+pieza+'.json'))
  an('continuidad.json',sect/'continuidad.json')
  an('datos/obra.json',T/read(sect/'seleccion.json')['obra']/'obra.json')
- for f in sorted(x+'_n.py'for x in 'entrada base regional puestos area lectura trama barrios parcelas soleras frentes jardines ambiente enseres mesas patios parques ronda atraque destinos apoyo obra control continuidad red vistas sector union contraste fusion tierra paquete edicion encargos pasos'.split()):
+ for f in sorted(x+'_n.py'for x in 'entrada base regional puestos area lectura trama barrios parcelas soleras frentes jardines ambiente enseres mesas patios parques ronda atraque destinos apoyo obra control continuidad red vistas sector union contraste fusion tierra paquete edicion encargos pasos cauce placa ribera lindes curso orillas laminas orilla'.split()):
   an('fuentes/'+f,F/f)
  for z in (read(sect/'seleccion.json')['testigo'],nativo):
   for modo in ['testigo','intervencion']:
-   path=T/z/modo
+   radio=read(T/z/'seleccion.json')['radio']
+   t=esc.get('testigos',{}).get(str(radio),z)if modo=='testigo'else z
+   path=T/t/modo
    for n in ['entrada.json','sector.json','recibo.json',WRP,'nativo/output/'+WRP]:
     an('controles/'+z+'/'+modo+'/'+n,path/n)
  capas=read(r/'capas.json')['capas']
@@ -56,6 +73,8 @@ def preparar(caja,nativo,prueba=False):
  respaldo='control/'+MP[:8]+'/'
  anotar(respaldo+'fuente.json',doc,hist['fuente.json'])
  meta=dict(h,padre=MP,mundo_padre=WP,actualiza=MP,edicion_que_sustituye=M['edicion'],entrega=m['mapa'],terreno_final=m['mundo'],edicion_anterior=M['edicion'],registro_actual='nucleos/Baltic-Hitos.json',proximo='nucleos/Baltic-Hitos.json',wrp_actual='nucleos/mundo/'+WRP,config_actual='nucleos/config/config.cpp',config_bin_actual='nucleos/config/config.bin',recorridos='nucleos/accesos.json',auditoria_sector='nucleos/sector/wrp.json',seleccion='nucleos/sector/seleccion.json',colocaciones='nucleos/'+ADJ,capas_actuales='nucleos/sector/capas.json',suelo_actual=directorio,red_peatonal='nucleos/red-peatonal.json',solares_nuevos='nucleos/solares.json',equipos_nuevos='nucleos/equipos.json',nota='Leer nucleos/EDICION.md. 26 centros, 14 aldeas y 21 destinos. Nueve solares y dos piezas menores más las tres reservas de Ciudades. Se conservan las capas anteriores. Malla heredada. San Petersburgo y el metro quedan para el final.')
+ if pl:
+  meta.update(agua_local='nucleos/sector/placa.json',curso='nucleos/sector/rio.json',agua_y_pasos='nucleos/sector/agua-y-pasos.json')
  anotar('fuente.json',(json.dumps(meta,ensure_ascii=False,indent=2,allow_nan=False)+'\n').encode())
  idx={(respaldo+n if n in anteriores else n):v for n,v in hist.items()if n!='fuente.json'}|{name:pair[1] for name,pair in nuevo.items()}
  assert len(idx)==len(hist)+len(nuevo)-1==len({n.casefold() for n in idx})
@@ -65,10 +84,10 @@ def preparar(caja,nativo,prueba=False):
  mapa=read(r/'contenido.json')
  odol={k[5:]for k in idx if k.startswith('odol/')}
  mlod={k[5:]for k in idx if k.startswith('mlod/')}
- assert odol==mlod and len(odol)==M['edicion_modelos']
+ assert odol==mlod and len(odol)==M['edicion_modelos']+int(bool(pl))
  assert all(o['path']in odol or o['path'].startswith('dz/')for o in read(r/ADJ))
  pares={k.split('/',1)[1].lower():v for k,v in idx.items()if k.startswith(('odol/',directorio,'material/'))and not k.startswith('material/fuentes/')}
- assert len(pares)==M['edicion_contrastes']
+ assert len(pares)==M['edicion_contrastes']+int(bool(pl))
  pares[WORLD+'/'+WRP]=idx[meta['wrp_actual']]
  pares[WORLD+'/config.bin']=idx[meta['config_bin_actual']]
  pares[WORLD+'/'+q.NM]=M['malla']

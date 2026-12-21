@@ -84,6 +84,8 @@ def censo(nativo,atlas,carpeta,fo=None):
    elif i=='P01':x['next']='Llegada en lancha. El islote conserva su contorno libre.'
    elif i=='P26':x['next']='Embarcadero de 16 m sobre la lámina del Ilmen. La llegada se ha medido en el terreno.'
    elif i=='P23':x['next']='Se mantienen los estribos de la pasarela y el cauce.'
+   elif k=='SV':x['next']='Se unen las seis interrupciones del Orédezh desde el camino hasta la huerta.'
+   elif k in ('NA','IV'):x['next']='Frutales, setos y arboledas en las lindes. Se conserva la vista del control fronterizo.'
    elif k in ALDEAS:x['next']='Se ha mantenido la escala de dos patios, sin abrir otra calle.'
    elif not ref:x['next']='No se ha reservado ningún edificio singular adicional.'
   elif po:
@@ -123,7 +125,7 @@ def hacer(t,loc,stages,net,version,con_foto):
  def js(z):return json.dumps(z,ensure_ascii=False,separators=(',',':'),allow_nan=False).replace('</','<\\/')
  t=t.replace('Localidades antes del metro','Mapa de localidades y destinos')
  cambio('Mapa 8ff690ee','Mapa '+version)
- rec('<div class="context">','<nav id="groups"',"""<div class="context"><p><strong>47 localidades y 27 destinos.</strong> Se han trazado 26 barrios, revisado 14 aldeas y acondicionado 21 destinos. San Petersburgo queda para el final.</p><div class="links"><a href="Pendientes.html">Encargos ↗</a><a href="Censo.csv" download>Tabla ↓</a>"""+('<a href="Galeria.html">Fotos ↗</a>'if con_foto else '')+'</div></div>')
+ rec('<div class="context">','<nav id="groups"',"""<div class="context"><p><strong>47 localidades y 27 destinos.</strong> Se han trazado 26 barrios, revisado 14 aldeas y acondicionado 21 destinos. San Petersburgo queda para el final.</p><div class="links"><a href="Pendientes.html">Encargos ↗</a><a href="Encaje.html">Solares ↗</a><a href="Censo.csv" download>Tabla ↓</a>"""+('<a href="Galeria.html">Fotos ↗</a>'if con_foto else '')+'</div></div>')
  cambio('Orden propuesto','Índice');cambio('Buscar localidad o sector','Lugar, código o sector');cambio('Mapa de poblaciones','Mapa de Baltic')
  cambio('Filtrar por trabajo','Filtrar el mapa');cambio('Elegir localidad','Elegir localidad o destino')
  rec('<details><summary>','<script>',"""<details><summary>Cómo leer el mapa</summary><p>El índice incluye 47 localidades y 27 destinos. El centro de una localidad se marca sobre sus casas o su hito existente. La estrella señala el centro del solar seleccionado. El filtro de encargos destaca las once reservas nuevas. Las cotas del encargo están en su ficha. X crece hacia el este y Z hacia el norte a partir de la esquina suroeste. Las coordenadas se expresan en metros.</p><p>Los planos de las 61 zonas modificadas se han trazado con las posiciones del terreno compilado. Las líneas punteadas indican salidas a la calle, los rectángulos amarillos muestran solares reservados y cada flecha V señala un encuadre. El contorno de agua se obtiene del relieve, la grava y las láminas de la edición. Las anchuras de las vías anteriores y el diámetro de las copas son orientativos. Los caminos locales se señalan en beige. Estos trazados comprueban la conexión geométrica. No prueban el comportamiento del motor de navegación.</p><p>Las imágenes con el rótulo Archivo pertenecen a visitas anteriores. Se conserva el identificador de cada revisión. El fondo de mapa y los ejes proceden del visor de localidades de la revisión 8ff690ee. Datos cartográficos © colaboradores de OpenStreetMap.</p></details></main>
@@ -152,12 +154,13 @@ const nuevo=d=>d.enc&&!['GA01','LU01','NO01'].includes(d.enc)
  let img=d.foto?'<div><a class="photo '+(d.foto.endsWith('.svg')?'plant':'')+'" href="'+d.foto+'" target="_blank" rel="noopener"><img alt="'+d.n+'. '+d.pie+'" src="'+d.foto+'"><span>'+d.marca+' &nbsp; ↗</span></a><p class="fig">'+d.pie+'</p></div>':''
  let plano=d.plano?'<a href="'+d.plano+'" target="_blank" rel="noopener">Plano local ↗</a>':''
  let fotos=d.vistas.length?'<a href="Galeria.html#'+d.vistas[0].id+'">'+(d.vistas.length===1?'Ver la foto':'Ver las '+d.vistas.length+' fotos')+' ↗</a>':''
- let obra=d.enc?'<a href="Pendientes.html#'+(nuevo(d)?d.enc:'lista')+'">'+d.enc+' · Encargo ↗</a>':''
+ let rio=d.id==='L2648'?'<a href="Orilla.html">Comparar el río ↗</a>':''
+ let obra=d.enc?'<a href="Pendientes.html#'+(nuevo(d)?d.enc:'lista')+'">'+d.enc+' · Encargo ↗</a><a href="Encaje.html#'+d.enc+'">Perfiles de terreno ↗</a>':''
  let xz=d.solar?'<div class="solar">★ '+d.enc+' &nbsp; X '+d.solar[0]+' &nbsp; Z '+d.solar[1]+' m</div>':''
  let l=d.calles?'<div class="vial">'+d.calles+'</div>':''
  parent.innerHTML='<div><div class="over badges">'+dot(d.cls)+d.estado+' · Sector '+fmt(d.sector)+'</div><h2>'+d.n+'</h2><div class="coor">'+d.id+' &nbsp; / &nbsp; X '+d.xy[0]+' &nbsp; Z '+d.xy[1]+' m</div></div>'+img+
  '<div class="info"><h3>Sobre el terreno</h3>'+d.what+l+'</div><div class="info idea"><h3>'+(d.enc?'Solar reservado':'Decisión')+'</h3>'+d.next+xz+'</div>'+
- ((plano||fotos||obra)?'<div class="enlaces">'+plano+fotos+obra+'</div>':'')+
+ ((plano||fotos||obra)?'<div class="enlaces">'+plano+fotos+obra+rio+'</div>':'')+
  '<div id="stage"><strong class="stageTitle">'+(d.ord<9?fmt(d.ord)+' &nbsp; ':'')+t[0]+'</strong>'+(d.ord<9?loc.filter(a=>a.ord===d.ord).map(a=>a.n).join(' · '):'')+'</div>'+
  '<div class="jump"><button id="prev" '+(prev===0?'disabled':'')+'>← Anterior</button><span id="step">'+(prev+1)+' / '+D.length+'</span><button id="next" '+(prev===D.length-1?'disabled':'')+'>Siguiente →</button></div>'
  $('prev').onclick=()=>select(D[prev-1].id)
@@ -180,9 +183,13 @@ def crear(nativo,atlas,dest,caja,con_foto=False):
  r=T/caja;m=read(r/MAN);carpeta=OUT if dest=='publico'else T/dest
  fo=read(OUT/'Fotografias.json')if con_foto else None
  t,loc,stages,net=censo(nativo,atlas,carpeta,fo)
+ from orilla_n import dibujar
+ dibujar(nativo,dest)
+ from perfiles_n import publicar
+ publicar(nativo,dest)
  tag=m['mapa'][:8]
  assert m['mundo']==read(T/atlas/'plantas.json')['mundo']
  for n,b in [('Censo.csv',csv_vivos(loc)),('Mapa.html',hacer(t,loc,stages,net,tag,con_foto))]:outdata(carpeta/n,b)
- save(carpeta/'Censo.json',dict(mundo=m['mundo'],mapa=m['mapa'],lugares=loc,plano=sha(carpeta/'Mapa.html'),tabla=sha(carpeta/'Censo.csv')))
+ save(carpeta/'Censo.json',dict(mundo=m['mundo'],mapa=m['mapa'],lugares=loc,plano=sha(carpeta/'Mapa.html'),tabla=sha(carpeta/'Censo.csv'),orilla=sha(carpeta/'Orilla.html'),encaje=sha(carpeta/'Encaje.html'),perfiles=sha(carpeta/'Perfiles.json')))
  print(len(loc),'destinos',len([x for x in loc if x.get('obra')]),'actuaciones',sum(len(x['vistas'])for x in loc),'fotos',sha(carpeta/'Mapa.html'))
 if __name__=='__main__':crear(*sys.argv[1:5],len(sys.argv)>5)

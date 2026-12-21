@@ -21,11 +21,16 @@ def cargar(root):
  assert esc['mapa']==MP and esc['origen']==WP
  a=mundo()
  def releer(sub):
-  p=root/sub;meta=read(p/'sector.json');r=read(p/'recibo.json')
-  assert meta['toca']==esc['toca'] and meta['original']==WP and meta['config']==M['plantillas']and meta['terreno']==A['alturas']
+  grupo=T/esc['testigos'][str(esc['radio'])] if sub=='testigo' and 'testigos'in esc else root
+  p=grupo/sub;meta=read(p/'sector.json');r=read(p/'recibo.json')
+  assert meta['entorno']==esc['radio']
+  con=sub=='intervencion';h=ss.alturas(a,esc)if con else a.h
+  if 'placa'in esc:
+   pl=esc['placa'];assert sha(p/'project'/pl['modelo'])==meta['modelos'][pl['modelo']]==pl['compiled'if con else'anterior']
+  assert meta['toca']==esc['toca'] and meta['original']==WP and meta['config']==M['plantillas']and meta['terreno']==code(h.tobytes())
   assert sha(p/WRP)==r['entrada'] and read(p/'entrada.json')['exe']==sec.PINBIN and r['registro']==sha(p/'binarize.log') and not r['codigo']
   b=ens.Mundo(p/'nativo/output'/WRP)
-  assert r['salida']==code(b.buf)and np.array_equal(a.h,b.h)
+  assert r['salida']==code(b.buf)and np.array_equal(h,b.h)
   return b
  return a,releer('intervencion'),releer('testigo'),esc
 def comparar(a,b,c,esc):

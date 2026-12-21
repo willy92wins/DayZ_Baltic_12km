@@ -5,7 +5,7 @@ from cauce_n import ZONAS,FRENTE,EXT,E0,NIVEL,muestras,obtn,anadir,cota,nuevo,hu
 from functools import lru_cache
 def terreno_sv():
  h,nodos=nuevo(sum(ZONAS.values(),[]))
- assert len(nodos)==61 and len(ZONAS['huerta'])==3
+ assert len(nodos)==60 and len(ZONAS['huerta'])==2
  return h,nodos
 def dominio():
  # Soporte completo de cada vértice, incluidas las diagonales largas.
@@ -104,6 +104,13 @@ def arbolado(verde):
   assert cota(H,q)==cota(h,q)
   par.ins(q,tipo_veg(N.index(o['path']))*norm(np.asarray(o['matrix'])[:3]),o['especie'])
  raices=np.flatnonzero(abs(cota(h,s.xz)-cota(H,s.xz))>1.e-6)
+ # Revisar también el pie oculto por el borde de grava junto a la huerta, aunque se recupere la cota anterior.
+ a=np.flatnonzero(norm(s.xz-[7851.,6705.])<12.)
+ y,g,z=orilla(s.xz[a],aguas()[1],h)
+ cubiertos=a[g-cota(H,s.xz[a])>.18]
+ afectados=len(raices)
+ raices=np.union1d(raices,cubiertos)
+ print('Relieve y apoyos bajo grava',afectados,len(raices),flush=True)
  assert not set(int(s.verde[i]['ids']) for i in raices)&fijas
  def poner(i):
   ob=s.verde[i];q=s.xz[i];r=s.rad[i];tip=s.tip[i]
@@ -145,7 +152,7 @@ def arbolado(verde):
   raise ValueError((uid,tip,q))
  mov=[poner(i)for i in sorted(raices,key=lambda j:(s.tip[j]!='tronco',-s.rad[j,2],int(s.verde[j]['ids'])))]
  reg['cambios']+=mov
- res.update(nodos=nodos,alturas=code(h.tobytes()),origen=A['alturas'],afectados=len(mov),recolocados=sum(d['distancia']>.001 for d in mov),max_distancia=max(o['distancia']for o in mov),arboles=[d['id'] for d in mov])
+ res.update(nodos=nodos,alturas=code(h.tobytes()),origen=A['alturas'],afectados=len(mov),terreno=afectados,bajo_grava=len(raices)-afectados,recolocados=sum(d['distancia']>.001 for d in mov),max_distancia=max(o['distancia']for o in mov),arboles=[d['id'] for d in mov])
  print('Alturas',res['alturas'],'Raíces',len(mov),res['recolocados'],res['max_distancia'])
  return reg,res
 if __name__=='__main__':arbolado('verde03')

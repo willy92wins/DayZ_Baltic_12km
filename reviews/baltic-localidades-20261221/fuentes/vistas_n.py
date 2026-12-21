@@ -125,6 +125,34 @@ def elegir(c,z,toma,num):
  pp=ps[i];pos=[pp[0],g[i],pp[1]];vid='V%02d'%num
  print(vid,c.k,np.round(pp-c.o,1),round(m[i],1),round(w[i],1),round(risk[i],2))
  return [vid,NOMBRES[c.k]+' · '+nombre,pos,at],dict(id=vid,ref=c.r.ref if c.r else (EQUIPOS[c.k][0][0]if c.k in EQUIPOS else c.k),sector=K.get(c.k,c.k),ground=g[i],support=0.,geo=m[i],vegetacion=w[i],clear=min(m[i],w[i]),desnivel=dt[i],distancia=norm(pp-meta),k=c.k,nombre=nombre,riesgo=risk[i])
+def orillas(datos,inicio):
+ from ribera_n import aguas,orilla
+ c=Ciudad('SV');s=c.s;reg=[d for d in datos if d['k']=='SV']
+ _,_,veg=posiciones(c,reg)
+ solidos=sh.STRtree([g for j,(t,g)in s.fijos.items()if t!='ribera']+[casco(v)for v in reg if 'casco'in v])
+ for j,(nombre,p,meta)in enumerate([('Orédezh desde el camino alto',[7935.17,6824.36],[7952,6811]),
+   ('Vuelta del río desde la otra margen',[7973.72,6815.45],[7954,6815]),
+   ('El paso de grava bajo la huerta',[7849.98,6720.82],[7852,6706])]):
+  pt=np.array(p);meta=np.array(meta);vid='V%02d'%(inicio+j)
+  m,g,w=orilla(pt[None],aguas()[1],relieve())
+  v,gr,agua=orilla(meta[None],aguas()[1],relieve())
+  nivel=float(m[0]);y=float(agua[0])
+  paso=float(np.ptp(elev(pt+np.array([[.66,0],[-.66,0],[0,.66],[0,-.66]]))))
+  dist=norm(pt-meta)
+  fijas=solidos.geometries[solidos.nearest(sh.Point(pt))].distance(sh.Point(pt))
+  margen=float((norm(veg[:,:2]-pt)-veg[:,2]).min())
+  assert fijas>3 and margen>2.8 and max(float(g[0]),float(w[0]))<nivel-.2 and calidad(pt)==0 and paso<.235
+  assert y>max(float(v[0]),float(gr[0]))and abs(y-3.975)<.0001
+  t=np.linspace(.035,.98,45);ray=pt*(1-t[:,None])+t[:,None]*meta
+  hh,gh,wh=orilla(ray,aguas()[1],relieve())
+  assert np.max(np.maximum(hh,gh)-((nivel+1.55)*(1-t)+(y+.05)*t))<.001
+  hueco=float((norm(ray[:,None,:]-veg[None,:,:2])-veg[None,:,2]*.83).min())
+  assert hueco>.75
+  a=[vid,NOMBRES['SV']+' · '+nombre,[p[0],nivel,p[1]],[int(meta[0]),y+.05,int(meta[1])]]
+  b=dict(id=vid,ref='SV',sector=K['SV'],ground=nivel,support=0.,geo=fijas,vegetacion=margen,clear=min(fijas,margen),
+   desnivel=paso,distancia=dist,k='SV',nombre=nombre,riesgo=0,margen_visual=hueco)
+  print(vid,'SV',p,'altura',nivel,'vista',hueco)
+  yield a,b
 def preparar(nativo):
  root=T/nativo;es=nativo.startswith('plan')
  if es:
@@ -132,6 +160,7 @@ def preparar(nativo):
  else:
   datos=read(root/'registro.json')+read(root/'ajustes.json')
   assert sha(root/'final'/WRP)==read(root/'wrp.json')['wrp']==read(root/'accesos.json')['mundo']
+ esc=x if es else read(root/'seleccion.json');utilizar(zona_alturas(esc))
  todas=[];aux=[]
  pendientes=[]
  for k in BLOQUE:
@@ -140,6 +169,9 @@ def preparar(nativo):
    try:f,a=elegir(c,z,toma,len(todas)+len(pendientes)+1);todas.append(f);aux.append(a)
    except RuntimeError as err:pendientes.append(str(err))
  assert not pendientes,pendientes
+ if esc['nodos']:
+  for f,a in orillas(datos,len(todas)+1):todas.append(f);aux.append(a)
+  assert len(todas)==76
  if not es:save(root/'camaras.json',dict(mundo=read(root/'wrp.json')['wrp'],fuente=sha(F/'vistas_n.py'),filas=todas,datos=aux))
  else:print('riesgos',[(v['id'],v['k'],round(v['riesgo'],2))for v in aux if v['riesgo']>3.1],flush=True)
 if __name__=='__main__':preparar(sys.argv[1])

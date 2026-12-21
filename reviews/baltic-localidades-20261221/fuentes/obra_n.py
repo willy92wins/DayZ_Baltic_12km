@@ -1,4 +1,4 @@
-"""Transacciones de colocación. ID y matriz original de cada planta, sin borrado ni ajuste de alturas."""
+"""Transacciones de colocación. ID y matriz original de cada planta, sin borrado. Relieve verificado en Síverski."""
 from parques_n import *
 def equipo(k):
  ref,x,z,a,w,l=EQUIPOS[k][0]
@@ -18,6 +18,7 @@ def escribir(verde,caja,testigo):
  ns,cs=reunir(verde);uid=int(a.obj['ids'].max())+1;tiles=set()
  assert len({d['id']for d in cs})==len(cs)and len({d['ref']for d in ns})==len(ns)
  assert all(d['uso']=='trasplante'and d['path'].startswith('dz/plants')for d in cs)
+ ns.sort(key=lambda q:'lindero'in q)
  for i,d in enumerate(ns):d['id']=uid+i
  for d in cs:
   o=a.obj[d['indice']]
@@ -30,6 +31,22 @@ def escribir(verde,caja,testigo):
  assert set(t['k']for t in ns)==set(BLOQUE)
  original=list({d['path'] for d in ns+cs}-set(a.n))
  esc=dict(mapa=MP,origen=WP,terreno=A['alturas'],plantillas=M['plantillas'],config=M['config'],lote=sha(T16/'piezas01/piezas.json'),nodos=[],toca=sorted(tiles),cambios=cs,nuevos=ns,verde=verde,humedad=PROT,incorporados=sorted(original),portales=sha(T/'datos/portales.json'),muebles=sha(T/'datos/objetos.json'),obra=caja,testigo=testigo,**firmas())
+ modo=read(T/verde/'plano.json')
+ if 'ribera'in modo:
+  from ribera_n import terreno_sv,dominio
+  h,nd=terreno_sv()
+  assert modo['ribera']['nodos']==nd and modo['ribera']['alturas']==code(h.tobytes())
+  prev=read(T/'plan01'/'obra.json')
+  canon=lambda x:json.dumps(x,default=lambda y:y.tolist(),sort_keys=True,allow_nan=False)
+  assert all(canon(esc[k])==canon(prev[k])for k in ('solares','equipos'))
+  assert [(q['id'],q['ref'],q['matrix'])for q in prev['nuevos']]==[(q['id'],q['ref'],q['matrix'])for q in ns if 'lindero'not in q]
+  pp=dominio()[1]
+  mat=modo['placa']['pose']
+  for x,z in np.vstack([pp,[mat[3][0],mat[3][2]]]):
+   for u,v in [(x-.05,z-.05),(x+.05,z-.05),(x-.05,z+.05),(x+.05,z+.05)]:
+    tiles.add(int(u//48)+256*int(v//48))
+  esc.update(toca=sorted(tiles),nodos=nd,terreno=code(h.tobytes()),placa=modo['placa'],ribera=modo['ribera'],linderos=modo['linderos'])
+  assert np.array_equal(ss.alturas(a,esc),h)
  save(T/caja/'obra.json',esc)
  print('ID inicial',uid,'altas',len(ns),'cambios',len(cs),'nuevos modelos',len(original),'teselas',len(tiles))
  for radio in [0,1,2,3,4]:

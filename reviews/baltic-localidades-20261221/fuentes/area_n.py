@@ -11,7 +11,25 @@ def celdas(s,r=47):
  a,b=np.nonzero(terreno()[2047-z-r:2047-z+r+1,x-r:x+r+1])
  i=(x+b-r)*6;j=(z+r-a)*6
  return sh.box(i-3,j-3,i+3,j+3)
-def elev(p):return cot(p,H)
+ALTURA_SV='552f630065225b606a15ace9de25b02d98ec3a9bc2609eef2570fb5f39b9c300'
+def zona_alturas(info):
+ if not info.get('nodos'):
+  assert info['terreno']==A['alturas']
+  return H
+ h=H.copy()
+ assert info['terreno']==ALTURA_SV and info['ribera']['nodos']==info['nodos']
+ for i,j,base,y in info['nodos']:
+  assert h[i,j]==base and y!=base
+  h[i,j]=y
+ assert np.sum(h!=H)==60 and code(h.tobytes())==ALTURA_SV
+ return h
+def utilizar(h):
+ global superficie
+ assert h.dtype==H.dtype and h.shape==H.shape and code(h.tobytes())in (A['alturas'],ALTURA_SV)
+ superficie=h
+superficie=H
+def relieve():return superficie
+def elev(p):return cot(p,superficie)
 DATO=T/'solares'
 def segmentos(k):
  o=ORIGEN[k];box=sh.Point(o).buffer(RADIO)

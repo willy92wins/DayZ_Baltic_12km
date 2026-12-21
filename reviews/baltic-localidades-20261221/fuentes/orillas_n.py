@@ -12,21 +12,26 @@ def recuperar(path,pin,nombres,**env):
 def aguas(nativo):
  # Las mismas piezas de tablero y río que usa el WRP. Lectura de la revisión reseñada en accesos.
  p=T/nativo;met=read(p/'wrp.json')
- from paquete_n import cargar_w
- w=cargar_w(nativo)
- assert code(w.buf)==met['wrp']and code(w.h.tobytes())==A['alturas']and len(w.obj)==met['objetos']
+ from paquete_n import cargar_w,fuentes_mapa,pack as packer
+ w=cargar_w(nativo);info=read(p/'seleccion.json')
+ pins,repl=fuentes_mapa(info)
+ assert code(w.buf)==met['wrp']and code(w.h.tobytes())==info['terreno']and len(w.obj)==met['objetos']
  ind=np.array([n.startswith(('baltic_water_v30/','baltic_stream_pilot/','dz/water/'))or'/streams/'in n for n in w.n])
  ix=np.flatnonzero(ind[w.obj['model']])
- pack={}
+ pack={};tablas={}
  for file in ('baltic_water_v30.pbo','baltic_stream_pilot.pbo'):
-  mem=(BASE/file).read_bytes();assert code(mem)==M['archivos'][file]
+  src=repl.get(file,BASE/file)
+  mem=src.read_bytes();assert code(mem)==pins[file]
+  hh,ta,at=packer.table(src);tablas[file]=(ta,at['prefix'])
   pack[file]=io.BytesIO(mem)
  def dato(n):
   if n.startswith('dz/'):return (DZ/n).read_bytes()
   file,rel=capas.fuente(n)
   if file not in pack:return contenido(file,rel)
-  ta,pr=capas.tabla(file);assert pr+'/'+rel==n
-  return q.get(pack[file],ta[rel])
+  ta,pr=tablas[file];assert pr+'/'+rel==n
+  raw=q.get(pack[file],ta[rel])
+  if info.get('placa',{}).get('modelo')==n:assert code(raw)==info['placa']['compiled']
+  return raw
  sc=recuperar(R51,'c706aa6617bd8a4bc9df7f1119fbbc6d56504365275a6fd7fe3f2dad5542ac8b',('face','materialize'),np=np,pairwise=itertools.pairwise,xyz=lambda v:np.asarray(fm.xyz(v)),od=fm.od,children={},data=dato)
  mode=-1;tipos=collections.Counter();ras=collections.defaultdict(list);pin=[]
  dist=cKDTree(np.stack(list(O.values()))).query(w.obj[ix]['matrix'][:,9::2])[0]
@@ -46,10 +51,14 @@ def aguas(nativo):
    sitio=g.get('vista',[])
    if not len(sitio):sitio=g.get('agua',[])
    if len(sitio):ras['placa'].append(sitio.astype('f'))
-  elif len(g.get('vista',[])):ras['rio'].append(g['vista'].astype('f'))
+   if len(g.get('agua',[])):ras['contacto'].append(g['agua'].astype('f'))
+  else:
+   if len(g.get('vista',[])):ras['rio'].append(g['vista'].astype('f'))
+   if len(g.get('agua',[])):ras['rioFisico'].append(g['agua'].astype('f'))
+  if len(g.get('grava',[])):ras['gravaFisica'].append(g['grava'].astype('f'))
   if len(g.get('gravaV',[])):ras['grava'].append(g['gravaV'].astype('f'))
  ts={k:np.vstack(a)for k,a in ras.items()}
  print('Clases',tipos,'ejemplos',pin,'caras',{n:len(v)for n,v in ts.items()})
- assert set(ts)=={'placa','rio','grava'}
+ assert set(ts)=={'placa','rio','grava','contacto','rioFisico','gravaFisica'}
  f=io.BytesIO();np.savez(f,**ts,wrp=np.array(met['wrp']));outdata(p/'cotas-hidricas.npz',f.getvalue())
 if __name__=='__main__':aguas(sys.argv[1])

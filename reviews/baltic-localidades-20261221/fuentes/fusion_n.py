@@ -8,7 +8,8 @@ def fusion(root,otro):
  cs,corr=clases(a,b,c,esc,otras)
  ns,cat=ens.nombres_finales(a,b,dict(esc,nuevos=esc['nuevos']+esc['cambios']))
  assert ns[:len(a.n)]==a.n and sorted(ns[len(a.n):])==esc['incorporados']
- t=a.h
+ t=b.h
+ assert np.array_equal(t,ss.alturas(a,esc))and np.array_equal(c.h,a.h)
  datos={q['id']:q for q in esc['cambios']};e={};viejos={}
  for j in np.flatnonzero(ens.expandir(esc['toca'],0)[ens.orden]):
   for row in a.grupo(j):
@@ -23,6 +24,15 @@ def fusion(root,otro):
  assert set(e)==set(datos)
  df,simbolos,arboles=ens.objetos(a,b,c,esc,e,ns)
  sec=a.secciones.copy()
+ if esc['nodos']:
+  assert int((a.h!=t).sum())==len(esc['nodos'])
+  # El compilador sectorial marca dos celdas ajenas de forma distinta al mapa completo.
+  # El testigo y la propuesta deben coincidir entre sí. Se retiene la sección del padre íntegra.
+  x,y,z=[w.s['tiles'][1].ravel()for w in (a,b,c)]
+  assert np.array_equal(y,z)and not np.any((x!=z)&ens.expandir(esc['toca'],0))
+  assert np.all(x[x!=z]==48)and np.all(z[x!=z]==3) and np.sum(x!=z)==2
+  print('Se conserva la sección auxiliar',np.flatnonzero(x!=z),flush=True)
+  sec['height']=b.secciones['height']
  if not np.array_equal(primary,a.s['tiles'][0]):sec['first']=ens.arbol(primary)
  va,vb,vc=[set(map(tuple,w.s['peaks']))for w in (a,b,c)]
  assert vb==vc

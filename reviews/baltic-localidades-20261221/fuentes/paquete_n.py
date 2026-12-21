@@ -5,12 +5,30 @@ from copy import deepcopy
 def referencias(root):
  p=T/root
  return p/'final'/WRP,read(p/'seleccion.json'),read(p/'wrp.json')
+def fuentes_mapa(info):
+ p=info.get('placa')
+ pins=dict(M['archivos'])
+ repl={}
+ if p:
+  n=p['archivo'];assert n=='baltic_water_v30.pbo'and p['modelo'].startswith('baltic_water_v30/')
+  src=T/p['carpeta']/n
+  assert p['pbo_anterior']==pins[n]==sha(BASE/n)and sha(src)==p['pbo']
+  pins[n]=p['pbo'];repl[n]=src
+ return pins,repl
+def localizar(w,info):
+ p=info.get('placa')
+ if p:
+  j=w.n.index(p['modelo'])
+  a,=w.obj[w.obj['model']==j]
+  assert a['ids']==p['oid'] and np.array_equal(a['matrix'].reshape(4,3),p['pose'])
 def cargar_w(nativo):
  f,info,a=referencias(nativo)
  assert a['base']==WP and info['origen']==WP
  assert q.vv.LARGE_MODEL_INVENTORIES.setdefault(a['catalogo'],a['inventario'])==a['inventario']
  w=ens.Mundo(f)
- assert code(w.buf)==a['wrp']and code(w.h.tobytes())==A['alturas']==a['alturas']
+ assert code(w.buf)==a['wrp']and code(w.h.tobytes())==info['terreno']==a['alturas']
+ assert np.array_equal(w.h,zona_alturas(info))
+ localizar(w,info)
  assert code(w.carretera)==A['red']==a['red']
  return w
 
@@ -71,6 +89,8 @@ def indexar(w,nativo,r,met):
  assert ADJ not in M['indices']
  met.update(altas=len(reg),indices=archivos)
  met['nucleos']=dict(registro=ADJ,sha=archivos[ADJ],localidades=NOMBRES,edificios=len(edificios),detalle=collections.Counter(o['uso']for o in reg),reservas=[encargo(k).ficha()for k in SOL],equipos=[equipo(k)for k in EQUIPOS],trasplantes=len(ajustes),registros_previos=previos)
+ esc=read(T/nativo/'seleccion.json')
+ if 'ribera'in esc:met['nucleos'].update(ribera=esc['ribera'],placa=esc['placa'],linderos=esc['linderos'])
  fijar(met)
  h=actualizar(read(ANT/'Baltic-Hitos.json'))
  assert h['mapa']==MP and h['mundo']==WP
@@ -82,7 +102,7 @@ def empaquetar(caja,nativo,piso):
  r=T/caja;assert r.parent==T and caja.startswith('entrega')
  r.mkdir(exist_ok=True,parents=True)
  file,info,wr=referencias(nativo)
- assert sha(file)==wr['wrp']and wr['red']==A['red'] and wr['vias']==A['vias'] and wr['nodos']==0 and wr['alturas']==A['alturas']
+ assert sha(file)==wr['wrp']and wr['red']==A['red'] and wr['vias']==A['vias'] and wr['nodos']==len(info['nodos']) and wr['alturas']==info['terreno']
  assert wr['objetos']==A['objetos']+len(info['nuevos'])
  assert sha(CFG/'config.bin')==M['config'] and sha(CFG/'config.cpp')==M['plantillas']==info['plantillas']
  assert MODS(info['nuevos']+info['cambios'])
@@ -94,7 +114,7 @@ def empaquetar(caja,nativo,piso):
   assert sha(p)==c['despues'] and n not in repo and n.startswith('data/layers/')
   repo[n]=p
  save(r/'capas.json',suelo)
- pack.PINS=M['archivos'];pack.ANT=M;pack.pbo_en=lambda base,n:base/n
+ pack.PINS,repoagua=fuentes_mapa(info);pack.ANT=M;pack.pbo_en=lambda base,n:repoagua.get(n,base/n)
  path=r/(NOMBRE+'.zip')
  if not path.exists():
   print('Empaquetando',path,flush=True)
@@ -102,12 +122,18 @@ def empaquetar(caja,nativo,piso):
  control={}
  files,todas=pack.auditar(path,repo,{},BASE,control)
  assert control[WORLD+'/'+WRP]==wr['wrp']and control[WORLD+'/'+q.NM]==M['malla']and control[WORLD+'/config.bin']==M['config']
- assert {n for n in files if files[n]!=M['archivos'][n]}=={PBO}
+ assert {n for n in files if files[n]!=M['archivos'][n]}=={PBO,*repoagua}
+ extra=set()
+ if repoagua:
+  v=info['placa'];n=v['archivo'];nombre=v['modelo'];extra.add(nombre)
+  assert files[n]==v['pbo'] and control[nombre]==v['compiled']and todas[n]['conservados']==v['conservados']+1
+  todas[n].update(antes=v['pbo_anterior'],conservados=v['conservados'],modificados=1,recursos={Path(nombre).name:v['compiled']})
  origen=read(ANT/'contenido.json')
- assert control.keys()==origen.keys()and {k for k in control if control[k]!=origen[k]}=={WORLD+'/'+v for v in repo}
+ assert control.keys()==origen.keys()and {k for k in control if control[k]!=origen[k]}=={WORLD+'/'+v for v in repo}|extra
+ if repoagua:assert origen[nombre]==info['placa']['anterior']
  assert not any(o['path']in control for o in info['nuevos']+info['cambios'])
  save(r/'contenido.json',control)
- print('Recursos',len(control),'incluidos, cambiados',len(repo),flush=True)
+ print('Recursos',len(control),'incluidos, cambiados',len(repo)+len(extra),flush=True)
  met={k:M[k]for k in ('malla','malla_generada_con_mundo','malla_corresponde_a_este_mundo','malla_sin_regenerar','navegacion','mod','plantillas','config')}
  assert met['malla_sin_regenerar'] and not met['malla_corresponde_a_este_mundo']
  met.update(mundo=wr['wrp'],terreno=wr,unidad=NOMBRE,fecha='2026-12-21',estado='26 núcleos, 14 aldeas y 21 puntos de interés antes de San Petersburgo',actualiza=MP,padre=MP,paquete_origen=M['fichero'],mapa=sha(path),fichero=path.name,archivos=files,pbo=todas,bytes=path.stat().st_size,zip_releido=True,probado_en_servidor=False,probado_en_cliente=False)

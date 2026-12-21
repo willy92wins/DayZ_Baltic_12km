@@ -1,6 +1,14 @@
 """WRP nativo, con testigo y propuesta sobre el mismo conjunto de teselas."""
 from base_n import *
 RADIO=2
+def componente(n,b,esc,con):
+ pl=esc.get('placa')
+ if pl and pl['modelo']==n:
+  assert code(b)==pl['anterior']
+  if con:
+   b=(T/pl['carpeta']/'native/output'/Path(n).name).read_bytes()
+   assert code(b)==pl['compiled']
+ return b
 def insumos(p,esc,con):
  padre=CAND/'intervencion/project'
  cfg=(CFG/'config.cpp').read_bytes()
@@ -23,7 +31,7 @@ def insumos(p,esc,con):
    for k,r in ta.items():
     if not k.endswith(('.p3d','.paa','.rvmat')):continue
     assert '..'not in k and not Path(k).is_absolute()
-    q.grabar(p/pref/k,q.get(f,r))
+    q.grabar(p/pref/k,componente(pref+'/'+k,q.get(f,r),esc,con))
  piezas=T16/'piezas01'
  assert sha(piezas/'piezas.json')==esc['lote']
  ref=read(piezas/'piezas.json')
@@ -45,9 +53,11 @@ def poblacion(a,root,info,con):
   n=a.n[modelo]
   assert not Path(n).is_absolute()and '..'not in n and ':'not in n
   if not n.startswith('dz/'):
-   d=contenido(*fuente(n));q.grabar(p/n,d)
+   d=componente(n,contenido(*fuente(n)),info,con);q.grabar(p/n,d)
    assert sha(p/n)==code(d)
   md[n]=sha(p/n)
+ if 'placa'in info:
+  pl=info['placa'];assert md[pl['modelo']]==pl['compiled'if con else'anterior']
  print('Modelos anclados',len(md),flush=True)
  cambios={u['id']:u for u in info['cambios']}
  assert set(cambios)<=set(vec['ids'])
@@ -69,16 +79,46 @@ def poblacion(a,root,info,con):
    if n not in md:md[n]=sha(p/n)
    assert n.startswith('dz/')and md[n]==nuevo['sha']
    items.append(dict(path=n,sha=md[n],matrix=nuevo['matrix'],id=nuevo['id']))
- save(root/'sector.json',dict(toca=info['toca'],entorno=RADIO,original=WP,terreno=A['alturas'],config=info['plantillas']if con else M['plantillas'],configuraciones=cfgs,modelos=md,cambios=sorted(cambios)if con else []))
+ save(root/'sector.json',dict(toca=info['toca'],entorno=RADIO,original=WP,terreno=info['terreno']if con else A['alturas'],config=info['plantillas']if con else M['plantillas'],configuraciones=cfgs,modelos=md,cambios=sorted(cambios)if con else []))
  return p,items
+def reutilizar(base,a,esc):
+ assert re.fullmatch('zona[0-9]+',base)
+ f=T/base/'testigo'
+ met=read(f/'sector.json');entrada=read(f/'entrada.json');r=read(f/'recibo.json')
+ assert met['entorno']==RADIO and met['toca']==esc['toca'] and met['original']==WP
+ assert met['terreno']==A['alturas']and met['config']==M['plantillas']==esc['plantillas']
+ assert sha(sec.BIN)==entrada['exe']==sec.PINBIN and r['registro']==sha(f/'binarize.log')
+ assert not r['codigo']and r['salida']==sha(f/'nativo/output'/WRP)
+ radio=ens.expandir(esc['toca'],RADIO)
+ vec=np.concatenate([a.grupo(i) for i in np.flatnonzero(radio[ens.orden])])
+ nombres={a.n[i]for i in np.unique(vec['model'])}
+ assert set(met['modelos'])==nombres and len(vec)==entrada['objetos']
+ for n,pin in {**met['configuraciones'],**met['modelos']}.items():
+  assert sha(f/'project'/n)==pin
+ assert sha(f/'project'/WORLD/'config.cpp')==M['plantillas']
+ assert met['modelos'][esc['placa']['modelo']]==esc['placa']['anterior']
+ items=[dict(id=int(o['ids']),path=a.n[o['model']],matrix=o['matrix'])for o in vec]
+ assert code(ss.fuente(a,items,a.h))==entrada['input']==r['entrada']==sha(f/WRP)
+ print('Testigo idéntico',base,r['salida'],len(vec),flush=True)
 def correr(caja,plan,modo='ambos',radio='2'):
  global RADIO
  RADIO=int(radio);assert RADIO in (2,3,4)
  assert re.fullmatch('zona[0-9]+',caja)and re.fullmatch('plan[0-9]+',plan)
  a=mundo();root=T/caja;esc=read(T/plan/'obra.json')
- assert esc['mapa']==MP and esc['origen']==WP and esc['config']==M['config']and not esc['nodos']
+ assert esc['mapa']==MP and esc['origen']==WP and esc['config']==M['config']
+ if esc['nodos']:
+  assert esc['nodos']==esc['ribera']['nodos'] and esc['terreno']==esc['ribera']['alturas']
+  assert esc['terreno']=='552f630065225b606a15ace9de25b02d98ec3a9bc2609eef2570fb5f39b9c300' and len(esc['nodos'])==60
+  assert esc['placa']['pbo']=='de9447065c565c059a6ca62e6b208d8c4d57b6673f45f04ce0c15bc9c1077ba5'
+  ss.alturas(a,esc)
+ else:assert esc['terreno']==A['alturas']
  esc['radio']=RADIO
+ if plan=='plan03'and RADIO in (2,4):
+  pares={'2':'zona03','4':'zona04'}
+  if all((T/n/'testigo/recibo.json').is_file()for n in pares.values()):
+   reutilizar(pares[str(RADIO)],a,esc);esc['testigos']=pares
  save(root/'seleccion.json',esc);ss.poblacion=poblacion
  for nombre in ('testigo','intervencion'):
+  if nombre=='testigo' and 'testigos'in esc:continue
   if modo in ('ambos',nombre):ss.compilar(root/nombre,a,esc,nombre=='intervencion')
 if __name__=='__main__':correr(*sys.argv[1:])

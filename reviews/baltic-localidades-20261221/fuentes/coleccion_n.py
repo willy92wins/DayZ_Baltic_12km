@@ -30,14 +30,16 @@ def comprobar(a,lugares,fotos):
    if u.fragment:
     if p=='Mapa.html':assert u.fragment in lugares
     elif p=='Galeria.html'and u.fragment in fotos:pass
+    elif p=='Encaje.html':assert u.fragment in lugares and u.fragment in json.loads(a['Perfiles.json'])['solares']
     else:assert u.fragment in hojas[p].ids,(h,u.fragment)
    n+=1
  return n
 def juntas(raiz,m,visita):
  c=read(raiz/'Censo.json')
  assert c['mapa']==m['mapa'] and c['mundo']==m['mundo']
- a={s:(raiz/s).read_bytes() for s in ('Mapa.html','Censo.csv','Censo.json')}
- assert code(a['Mapa.html'])==c['plano']and code(a['Censo.csv'])==c['tabla']
+ a={s:(raiz/s).read_bytes() for s in ('Mapa.html','Censo.csv','Censo.json','Orilla.html','Encaje.html','Perfiles.json')}
+ assert code(a['Mapa.html'])==c['plano']and code(a['Censo.csv'])==c['tabla'] and code(a['Orilla.html'])==c['orilla']
+ assert code(a['Encaje.html'])==c['encaje']and code(a['Perfiles.json'])==c['perfiles']
  datos=read(OUT/'Encargos.json');tabla=leer_fichas()
  assert datos['kit']['Encargos-Baltic.zip']==sha(OUT/'Encargos-Baltic.zip')
  with zipfile.ZipFile(OUT/'Encargos-Baltic.zip')as z:
@@ -51,16 +53,17 @@ def juntas(raiz,m,visita):
    for s in ['Solar.obj','Solar.mtl','Solar.json','Encargo.md']:
     f,=[v for v in z.namelist()if v.endswith(k+'/'+s)]
     a['En-curso/'+k+'/'+s]=z.read(f)
+    assert (raiz/'En-curso'/k/s).read_bytes()==z.read(f)
  mark=a['Pendientes.html'].decode('utf8')
  for k in VIEJOS:
   literal='<b>'+tabla[k]['nombre']+'</b>'
   assert mark.count(literal)==1,k
-  mark=mark.replace(literal,literal+'<a href="En-curso/'+k+'/Encargo.md">Ficha en curso ↗</a>')
+  mark=mark.replace(literal,literal+'<a href="En-curso/'+k+'/Encargo.md">Ficha en curso ↗</a><a href="Encaje.html#'+k+'">Perfiles de terreno</a>')
  mark=mark.replace('<a href="Pendientes.csv"', '<a class="principal" href="Mapa.html">Mapa general ↗</a><a href="Pendientes.csv"',1)
  for k in NUEVOS:
   tag='href="Solares/'+k+'/Plano.png">Plano</a>'
   assert mark.count(tag)==1
-  mark=mark.replace(tag,tag+'<a href="Mapa.html#'+k+'">Situar en el mapa</a>')
+  mark=mark.replace(tag,tag+'<a href="Mapa.html#'+k+'">Situar en el mapa</a><a href="Encaje.html#'+k+'">Perfiles de terreno</a>')
  a['Pendientes.html']=mark.encode('utf8')
  fotos={}
  if visita:
@@ -89,6 +92,8 @@ def juntas(raiz,m,visita):
  assert sum(f.startswith('Planos/')for f in a)==61 and sum(f.startswith('Archivo/')for f in a)==7
  titulo='BALTIC    /    ATLAS DE CAMPO   ·   '+m['mapa'][:8]
  notas=[titulo,'','Extraer la carpeta completa y abrir Mapa.html. No se requiere conexión.','El mapa reúne 47 localidades y 27 destinos. Cada zona intervenida permite abrir su plano local en otra pestaña. Usar el buscador por nombre, código o sector. Las siete imágenes rotuladas como Archivo corresponden a revisiones previas.','','Pendientes.html reúne los once encargos nuevos. Las piezas de los tres edificios que ya se están haciendo están en En-curso. Los OBJ de las fichas reproducen suelo y pasos, son referencias para el modelado. Los planos a escala de calle están en Planos. Las flechas numeradas indican la dirección de la cámara.','']
+ notas+=['Encaje.html permite recorrer en sección los cuatro lados de cada solar, consultar sus 28 pasos y descargar las guías de los catorce modelos.','']
+ notas+=['Orilla.html compara el Orédezh en Síverski antes y después de unir las seis interrupciones. Elige un número para ver el perfil de la orilla y el lecho.','']
  if visita:notas+=['Galeria.html contiene las '+str(len(fotos))+' vistas del cliente, con la versión de cada una y acceso al archivo JPG. Para verlas a tamaño completo, pulsar en la foto.','']
  else:notas+=['Esta edición del atlas se ha obtenido del terreno compilado. Las cámaras todavía están pendientes de visita.','']
  notas+=['No se ha regenerado la malla de navegación. La capital y el metro quedan para diseño conjunto.','']
