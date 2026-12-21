@@ -1,0 +1,1 @@
+class CfgPatches { class blt_once_ni01 { units[]={"Land_BLT_Once_NI01"}; weapons[]={}; requiredVersion=0.1; requiredAddons[]={"DZ_Data","DZ_Structures","DZ_Structures_Furniture","DZ_Surfaces"}; }; }; class CfgVehicles { class HouseNoDestruct; class Land_BLT_Once_NI01: HouseNoDestruct { scope=2; displayName="Nikolskoye - ladrillera"; model="\blt_once_ni01\blt_once_ni01.p3d"; }; };

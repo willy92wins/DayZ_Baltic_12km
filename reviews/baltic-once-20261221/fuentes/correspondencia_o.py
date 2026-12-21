@@ -5,13 +5,14 @@ from contextlib import contextmanager
 from collections import Counter
 from scipy.spatial import cKDTree
 @contextmanager
-def lectura_estandar(usar):
+def lectura_estandar(usar,raw):
+ assert raw[:8]==b'ODOL'+struct.pack('<I',56)
  # bis_reader.py:26,241 y odol_reader.py: read_compressed(n_verts * 12, stream="vertex").
  prev=br.lzo_variant_for
  if usar:
   assert br is sys.modules[od.BisReader.__module__]
   def variante(stream,version):
-   return True if stream=='vertex'and version==56 else prev(stream,version)
+   return True if stream=='vertex' else prev(stream,version)
   br.lzo_variant_for=variante
  try:yield
  finally:
@@ -52,7 +53,7 @@ def cotejo(ref,src,raw):
  assert raw[:8]==b'ODOL'+struct.pack('<I',56)
  for usar in (False,True):
   try:
-   with lectura_estandar(usar):
+   with lectura_estandar(usar,raw):
     odol=od.ODOL.from_bytes(raw,strict=True)
     assert not odol.lod_errors
     tab=comprobar(ml,odol)

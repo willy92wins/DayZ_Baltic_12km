@@ -36,6 +36,14 @@ def campo(tri,xy,opcional=False):
  if not opcional:
   assert np.isfinite(a).all(),('sin suelo',xy[~np.isfinite(a)][:4],sum(~np.isfinite(a)))
  return hi,a
+def luz_lateral(geo,base,ad,der,largo,ancho):
+ # En el rectángulo de la unión se mide el ancho perpendicular al paso. No incluir
+ # el radio de las dos cabeceras, que alcanzaría tabiques ya fuera de la rampa.
+ fin=base+ad*largo
+ zona=sh.Polygon([base-der*ancho,base+der*ancho,fin+der*ancho,fin-der*ancho])
+ borde=geo.intersection(zona)
+ if borde.is_empty:return ancho
+ return min(ancho,2*sh.LineString([base,fin]).distance(borde))
 def medir(d,f,h,mx=None):
  k=d['ref'];sl=ficha(k);gt=cotas(k)
  if mx is None:mx=np.asarray(d['pose'])
@@ -66,8 +74,8 @@ def medir(d,f,h,mx=None):
   paso=sh.Polygon(pts[[0,0,-1,-1],[0,-1,-1,0]])
   x=geo.intersection(paso)
   per=sh.LineString([base+ad*.015,base+ad*largo])
-  puerta=per.distance(geo)
-  stats.append(dict(nombre=q0['nombre'],luz=ancho,suelo_muestras=len(ex),coincidencia=delta,encuentro=union,hundido=max(0.,np.max(terreno-hi)),superposicion=doble,inclinacion=pendiente,libre=min(ancho,2*puerta),invasion=x.area,interseccion=x.length))
+  puerta=luz_lateral(geo,base,ad,der,largo,ancho)
+  stats.append(dict(nombre=q0['nombre'],luz=ancho,suelo_muestras=len(ex),coincidencia=delta,encuentro=union,hundido=max(0.,np.max(terreno-hi)),superposicion=doble,inclinacion=pendiente,libre=puerta,invasion=x.area,interseccion=x.length))
   ini.append(sh.Point(base+ad*(1.60 if gr else min(.60,largo*.8))))
   rec.append(per)
  if col:

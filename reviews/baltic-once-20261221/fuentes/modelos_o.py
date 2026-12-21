@@ -59,7 +59,7 @@ def auditar(o):
  raw=q.get(io.BytesIO(bb),info)
  comp=cotejo(k,(r/'Fuente'/modelo(k)).read_bytes(),raw)
  guardar(r/'caras.json',comp)
- with lectura_estandar(comp['variante']=='estandar'):
+ with lectura_estandar(comp['variante']=='estandar',raw):
   return verificar(o)
 def verificar(o):
  k=o['ref'];pre=pref(k);r=carpeta(k,o['zip']);src=r/'Fuente'/pre;dest=r/'project'/pre
@@ -157,6 +157,6 @@ def forma(k):
  from correspondencia_o import lectura_estandar
  comp=read(carpeta(k)/'caras.json')
  assert comp['ref']==k and comp['odol']==code(raw) and comp['mlod']==d['archivos']['Fuente/'+modelo(k)]
- with lectura_estandar(comp['variante']=='estandar'):return Forma(d['ruta'],raw)
+ with lectura_estandar(comp['variante']=='estandar',raw):return Forma(d['ruta'],raw)
 if __name__=='__main__':
  for k in sys.argv[1:]:auditar(abrir(k))
