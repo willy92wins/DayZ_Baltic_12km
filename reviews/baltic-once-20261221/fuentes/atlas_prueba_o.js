@@ -56,10 +56,21 @@ async function test(){
      await pg.locator('#shots button').nth(n).click();
      const dims=await pg.evaluate(async ()=>{await $('photo').decode();return [$('photo').naturalWidth,$('photo').naturalHeight,$('save').download,document.documentElement.scrollWidth]});
      assert.deepEqual(dims,[1600,900,k+'-V'+String(refs.indexOf(k)*4+n+1).padStart(2,'0')+'.jpg',w]);
+     assert(await pg.evaluate(()=>[...document.querySelectorAll('#photo,#shots button')].every(e=>{
+      const r=e.getBoundingClientRect();return r.width>65 && r.height>35 && r.left>=0 && r.right<=innerWidth;
+     })));
     }
     if(k==='PE01')await fixture('En-DayZ');
     await pg.locator('#wide').click();await pg.locator('#more').click();await pg.keyboard.press('ArrowLeft');
-    assert(await pg.evaluate(()=>step===3&&$('box').open));await pg.keyboard.press('Escape');
+    assert(await pg.evaluate(()=>step===3&&$('box').open&&$('box').scrollWidth===$('box').clientWidth));await pg.keyboard.press('Escape');
+    await pg.locator('#sourcePos').click();
+    await pg.waitForFunction(()=>view==='sight'&&!frame&&$('gl').dataset.sight==='true');
+    const places=await pg.evaluate(()=>[...document.querySelectorAll('#lenses button')].map(e=>{
+     let q=e.getBoundingClientRect();return [q.x+q.width/2,q.y+q.height/2,document.elementFromPoint(q.x+q.width/2,q.y+q.height/2)===e];
+    }));
+    assert.equal(places.length,4);assert(places.every(p=>p[2]),JSON.stringify(places));
+    if(['TO01','GR01','AL01'].includes(k))await fixture('Camaras-'+k);
+    await pg.locator('#lenses .spot[aria-current=true]').click();assert.equal(await pg.evaluate(()=>step),3);
     await pg.locator('#model').click();
     await wait(k);
    }

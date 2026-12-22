@@ -29,7 +29,12 @@ def visita(nombre,mapa):
  if nombre=='visita61':assert firma(tabla)=='bcaddfe761087061c0f322ffab35ff4a909d684b3d29ffa8f36287ab625a47c4'
  lineas=[s.split(';')for s in tabla.decode('utf-8-sig').splitlines()if s]
  tomas={s[0]:s[1:3]for s in lineas}
- assert len(tomas)==len(lineas) and set(tomas)==set(r['imagenes'])
+ validas=set(r['imagenes']);omitidas=r['prueba']['sin_foto']
+ assert len(omitidas)==len(set(omitidas)) and not validas.intersection(omitidas)
+ assert len(tomas)==len(lineas) and set(tomas)==validas.union(omitidas)
+ # Los puntos que se repitieron se cotejan solo en la visita elegida por el álbum.
+ tomas={k:a for k,a in tomas.items()if k in validas}
+ assert set(tomas)==validas and (nombre!='visita61'or not omitidas)
  return d,r,tomas
 def leer_imagen(sesion,key):
  d,r,t=sesion

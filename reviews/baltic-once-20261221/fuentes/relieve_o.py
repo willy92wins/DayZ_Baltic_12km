@@ -70,8 +70,8 @@ def extraer(caja,caso):
   assert gzip.decompress(base64.b64decode(packed))==data
   # Misma diagonal noroeste-sureste que el WRP. La parcela se acota visualmente en el visor.
   x0,z0=ori[0],ori[2]
-  baseX=int(x0//6)*6-24;baseZ=int(z0//6)*6+30
-  X,Z=np.meshgrid(baseX+np.arange(10)*6,baseZ-np.arange(10)*6)
+  baseX=int(x0//6)*6-36;baseZ=int(z0//6)*6+42
+  X,Z=np.meshgrid(baseX+np.arange(14)*6,baseZ-np.arange(14)*6)
   alturas=cot(np.stack([X,Z],2),w.h)-ori[1]
   assert np.allclose(alturas,w.h[2047-Z//6,X//6]-ori[1])
   linea=local(kk['linea'])
@@ -88,7 +88,7 @@ def componer(caja,salida,estados):
  assert re.fullmatch('maqueta[0-9]{2}|final',salida)
  r=lote(caja)
  met=read(r/MAN)
- data=read(T/'visuales01'/'atlas-preciso.json')
+ data=read(T/'visuales01'/'atlas-cotas.json')
  assert data['mapa']==met['mapa'] and data['mundo']==met['mundo']
  html=(F/'atlas_o.html').read_text('utf8')
  fotos=probadas(met,estados)
@@ -99,7 +99,13 @@ def componer(caja,salida,estados):
    for j in range(4):
     x=fotos[clave(k,j)];b=original(k,x)
     assert b.startswith(b'\xff\xd8')and x['px']==[1600,900]and code(b)==x['sha256']
-    s['fotos'].append([x['foto'],x['nombre'],base64.b64encode(b).decode()])
+    # El validador ha confirmado los pies en el log. La marca emplea el centro planeado para evitar la cuantización de los registros.
+    assert len(x['pies'])==len(x['foco'])==3 and np.isfinite(x['pies']+x['foco']).all()
+    origen=np.asarray(s['origen'])[::2]
+    en_planta=lambda a:((np.asarray(a)[::2]-origen)*[1,-1]).round(4).tolist()
+    a0=en_planta(x['pies']);a1=en_planta(x['foco'])
+    assert np.linalg.norm(np.subtract(a0,a1))>.2
+    s['fotos'].append([x['foto'],x['nombre'],base64.b64encode(b).decode(),a0,a1])
  for nm,val in [('@@MAPA@@',fondo()),('@@FICHAS@@',json.dumps(data,ensure_ascii=False,allow_nan=False,separators=(',',':')).replace('<','\\u003c'))]:
   assert html.count(nm)==1
   html=html.replace(nm,val)
@@ -108,6 +114,6 @@ def componer(caja,salida,estados):
  poner(out,html.encode('utf8'))
  print(out,sha(out),out.stat().st_size)
 if __name__=='__main__':
- if sys.argv[1]=='malla':guardar(T/'visuales01'/'atlas-preciso.json',extraer(*sys.argv[2:]))
+ if sys.argv[1]=='malla':guardar(T/'visuales01'/'atlas-cotas.json',extraer(*sys.argv[2:]))
  elif sys.argv[1]=='visor':componer(sys.argv[2],sys.argv[3],sys.argv[4:])
  else:raise ValueError(sys.argv[1])
