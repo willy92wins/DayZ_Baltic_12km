@@ -12,9 +12,10 @@ def local(k,p):
 def world(k,p):
  r=REG[k];return engine(p)@A(r['matrix'][:9]).reshape(3,3)+A(r['origen'])
 class Visor:
- def __init__(self,k,abierto=True,ter=True,anterior=False):
+ def __init__(self,k,abierto=True,ter=True,anterior=False,externo=None):
   self.k=k;self.M={};self.rgb=[];self.tx=[];self.pts=[];self.F=[];self.n=0;self.a=abierto
-  m=modelo_k(k)
+  self.externo=externo
+  m=externo[0] if externo else modelo_k(k)
   self.add(m,np.eye(3),np.zeros(3),True)
   for n,obj,pos,R in hijos(m.lods[0]):self.add(obj,R,pos,False)
   if ter:
@@ -33,7 +34,10 @@ class Visor:
  def textura(self,nm):
   path=mat(nm)
   if path in self.M:return self.M[path]
-  fn=real(nm,self.k)
+  if self.externo and path.startswith(self.externo[1].name+'/'):
+   raiz_t=self.externo[1];fn=raiz_t.parent/path
+   assert fn.resolve().is_relative_to(raiz_t) and fn.is_file()
+  else:fn=real(nm,self.k)
   if fn:
    im=Image.open(rgba(fn)).convert('RGBA')
    if max(im.size)>2048:im.thumbnail((2048,2048),Image.Resampling.LANCZOS)
@@ -49,8 +53,8 @@ class Visor:
   assert len(v)==len(nn)==len(coords)
   if es and self.a:
    sel={s.name:s for s in l.named_selections}
-   for j,(an,ax)in enumerate(zip(m.animations.classes,m.animations.axis_data[0]))if registro(self.k)['puertas']else ():
-    name=an.anim_source.lower()
+   for j,(an,ax)in enumerate(zip(m.animations.classes,m.animations.axis_data[0]))if self.externo or registro(self.k)['puertas']else ():
+    name=an.anim_name.lower()
     s=sel[name];vids=np.unique([idx for n in s.selected_faces for idx in l.faces[n].vertex_indices])
     q=self.a if isinstance(self.a,float)else 1.
     v[vids]=transform(v[vids],an,tuple(vec(z)for z in ax),q)

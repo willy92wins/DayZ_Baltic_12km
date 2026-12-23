@@ -18,9 +18,9 @@ MAT={
  'paint':('wood/wood_planks_green',1.75),'plank':('wood/wood_planks_browndesat',2.4),
  'old':('wood/wood_planks_brown_old',2.6),'redwood':('wood/wood_planks_reddesat',2.35),
  'yellow':('wood/wood_planks_yellow1',2.4),'iron':('metal/metal_grey_rusty',1.48),
- 'steel':('metal/metal_plate_bare',1.96),'enamel':('metal/metal_white_lightrust',1.7),
- 'rust':('metal/metal_darkred_rusty',1.8),'green':('metal/metal_green_paint',2.1),
- 'black':('metal/metal_servicehangar_black',1.33),'red':('metal/metal_red_dirty',1.4),
+ 'steel':('metal/metal05',1.42),'enamel':('metal/metal_white_lightrust',1.7),
+ 'rust':('metal/basecooler_rust',1.33),'green':('metal/metal_green_paint',2.1),
+ 'black':('metal/metal_white_heavyrust',.79),'coal':('metal/metalclean1',1.15),'oxide':('metal/plain_rust',1.38),'aged':('metal/metal_grey_rusty',.86),'red':('metal/metal_red_dirty',1.4),
  'stone':('concrete/concrete_bare_rough',1.82),'brick':('bricks/brick_wall_dirty',2.72),
  'cream':('plaster/plasterwhite_old',3.3),'glass':('windows/glass',1.6),
  'leaf':('doors/door_white_dirty',1.),'office':('doors/main_office_door',1.),
@@ -36,7 +36,10 @@ def material(src,key):
  if isinstance(key,tuple):return key
  n,scale=MAT[key]
  base='dz/structures/data/'+n
- if key=='glass':return pathwin(base+'_ca.paa'),pathwin(base+'.rvmat'),scale
+ if key=='glass':
+  g='dz/structures/furniture/decoration/wallboards/wall_board/data/glass'
+  assert all((DZ/(g+s)).is_file()for s in ('_ca.paa','.rvmat'))
+  return pathwin(g+'_ca.paa'),pathwin(g+'.rvmat'),scale
  tex=base+'_co.paa';assert (DZ/tex).is_file(),tex
  if (DZ/(base+'.rvmat')).exists():return pathwin(tex),pathwin(base+'.rvmat'),scale
  p=src/'visita'/(key+'.rvmat')
@@ -45,6 +48,9 @@ def material(src,key):
   spec,power=('.24',35)if metal else('.085',18)
   ref=AUT/'TO01/Fuente/blt_once_to01/data/wood.rvmat'
   b=ref.read_text('ascii').replace('0.35,0.35,0.35',','.join([spec]*3)).replace('specularPower=24','specularPower='+str(power))
+  tint={'coal':'.30,.29,.28','black':'.44,.432,.414','aged':'.74,.73,.695','rust':'.91,.902,.86'}.get(key)
+  if tint:
+   b=b.replace('diffuse[]={1,1,1,1}',f'diffuse[]={{{tint},1}}').replace('ambient[]={1,1,1,1}',f'ambient[]={{{tint},1}}')
   normal=base+'_nohq.paa';sm=base+'_smdi.paa'
   nn=pathwin(normal)if(DZ/normal).exists()else '#(argb,8,8,3)color(0.5,0.5,1,1,NOHQ)'
   b=b.replace(pathwin('dz/structures/data/wood/wood_planks_green_nohq.paa'),nn)
@@ -81,8 +87,32 @@ def phys_info(path):
  v=np.array([vec(x) for x in m.lods[0].vertices])+c
  dims=bounds(v)
  return dict(path=path,sha=code(data),centro=c,cajas={'V':dims,**{a:bounds(np.array([vec(x)for x in l.vertices])+c) for a,r in [('G',GEOM),('F',FIRE)]for l in m.lods if kind(l)==r and l.faces}})
+@functools.lru_cache(None)
+def niveles_hijo(path):
+ m=od.ODOL.from_bytes((DZ/path).read_bytes(),strict=True)
+ return {kind(s)for s in m.lods if s.faces}
 def wallmat(k):
  return 'wood' if k in WOOD else {'brick':'bricks','stone':'concrete','cream':'concrete','glass':'glass_house'}.get(k,'metalplate')
+def normalizar(t):
+ # Los paños antiguos tenían el atlas de ventanas completo, incluida la franja opaca del tabique.
+ # Sustituir solo el vidrio y las chapas que se usaban como hierro liso. Cada material mantiene su escala UV.
+ reglas={
+  'dz/structures/data/windows/glass_ca.paa':'glass',
+  'dz/structures_bliss/data/windows/glass_ca.paa':'glass',
+  'dz/structures/data/metal/metal_servicehangar_black_co.paa':'black',
+  'dz/structures/data/metal/metal_darkred_rusty_co.paa':'rust',
+ }
+ cnt=Counter()
+ for l in t.vis:
+  for f in l.faces:
+   n=f.texture.lower().lstrip(chr(92)).replace(chr(92),'/')
+   key=reglas.get(n)
+   if n.startswith(pref(t.k)+'/') and n.endswith('/vidrio_ca.paa'):key='glass'
+   if not key:continue
+   if key not in t.mats:t.mats[key]=material(t.src,key)
+   f.texture,f.material,_=t.mats[key]
+   cnt[key]+=1
+ t.datos.append(dict(materiales_corregidos=cnt))
 class Taller:
  def __init__(self,k,src):
   self.k=k;self.src=src;self.path=src/(pref(k)+'.p3d')
@@ -169,10 +199,12 @@ class Taller:
   mid=dims.mean(0);mid[1]=dims[0,1]
   pos=np.array([x,z,y])-mid
   n=pathwin(d['path'][:-4]);self.seqs[n]+=1;idx=self.seqs[n]
+  # Consultar el nivel real de cada objeto. El volumen de movimiento no implica que exista el de vista.
+  disp=niveles_hijo(d['path']) if physical else set()
   seen=[]
   for l in self.m.lods:
    r=kind(l)
-   if r<=tier or (r==GEOM and physical and 'G'in d['cajas']) or (r in (VIEW,FIRE) and physical and ('F'in d['cajas']or 'G'in d['cajas'])):
+   if r<=tier or (r in (GEOM,VIEW,FIRE) and r in disp):
     l.add_proxy(n,idx,origin=pos,rotation=R.tolist(),scale=.1,space='engine')
     seen.append(float(r))
   self.proxies.append(dict(name=name,path=d['path'],pin=d['sha'],pos=pos,yaw=yaw,pitch=pitch,R=R,pie=[x,y,z],seq=idx,niveles=seen,cajas=d['cajas']))
@@ -184,6 +216,7 @@ class Taller:
   assert name not in m.selections
   m.set_selection(name,point_idx=[point(m,engine(x)) for x in points])
  def guardar(self):
+  normalizar(self)
   l=select_lod(self.m,GEOM);l.properties.update({'class':'house','autocenter':'0'})
   l.properties.setdefault('map','house')
   if self.doors:l.properties.pop('damage',None)

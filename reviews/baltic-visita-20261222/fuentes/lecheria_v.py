@@ -16,7 +16,8 @@ def editar(d,cut,swap):
  cut(p," for x in [-8.05,-2.93]:"," if level==4:")
  swap(p,("box('Repisa de cobro','madera',-8.05,-2.93,-1.93,-1.48","box('Repisa de cobro','madera',-8.05,-2.93,-2.403,-1.482"),
  ("(x,-1.90,.92)","(x,-2.296,.92)"))
-def filtrar(n,q):return n!='Luna salpicada'
+ swap(p,('1.55,phys=True,sides=24','1.55,phys=True,sides=40'),('1.575,sides=24','1.575,sides=40'))
+def filtrar(n,q):return n not in ('Luna salpicada','Salida del tanque','Retorno exterior','Colector','Registro de entregas')
 def vidrios(t):
  # Una pieza por luz de carpintería. En los huecos rotos solo los fragmentos conservados tienen volumen.
  ventanas=[('x',-5.15,-7.75,-4.13,1.02,3.23,{2,5}),('x',-5.15,.03,3.68,1.02,3.23,{0,1}),('x',-5.15,4.42,8.04,1.02,3.23,{4}),
@@ -36,12 +37,14 @@ def vidrios(t):
    fs=[[0,1,2],[5,4,3],[0,3,4,1],[1,4,5,2],[2,5,3,0]]
    if np.cross(np.subtract(pts[1],pts[0]),np.subtract(pts[2],pts[0]))@np.subtract(pts[3],pts[0])>0:fs=[q[::-1]for q in fs]
    t.mesh('Vidrio roto','glass',pts,fs,solid=True,tier=3)
+   for a,b in zip(seq,seq[1:]+seq[:1]):
+    if a[0]!=b[0] and a[1]!=b[1]:t.span('Canto de cristal','enamel',pt(a[0],0,a[1]),pt(b[0],0,b[1]),.0028,.0035,tier=2)
   for i,(l,r)in enumerate(zip(w,w[1:])):
    l+=.01 if i>0 else 0;r-=.01 if i+2<len(w) else 0
    panel(l,r,Z-.424,Z)
    H=Z-.439;W=r-l;g=H-z
    if fijo==-1.64 and i==4:
-    panel(l,r,1.67,H)
+    panel(l,r,1.6935,H)
     t.box('Pasadocumentos','oak',pt((l+r)*.5,0,1.665),(W,.089,.057))
     continue
    if i not in rotos:panel(l,r,z,H);continue
@@ -57,22 +60,78 @@ def vidrios(t):
 def lechera(t,x,y,z,j):
  metal='steel'
  profile=[(.184,0),(.204,.009),(.211,.020),(.211,.049),(.20,.059),(.20,.409),(.206,.427),(.20,.451),(.19,.489),(.139,.564),(.126,.589),(.126,.625),(.145,.639),(.147,.657),(.12,.67)]
- torno(t,'Cántaro repujado',metal,x,y,z,profile,24,cerrar=True,tier=3)
- aro(t,'Cerco de cántaro','iron',(x,y,z+.426),(0,0,1),.20,.008,24,tier=2)
- torno(t,'Tapa engatillada','iron',x,y,z,[(.152,.653),(.152,.674),(.134,.683),(.075,.696)],24,cerrar=True)
+ torno(t,'Cántaro repujado',metal,x,y,z,profile,32,cerrar=True,tier=3)
+ aro(t,'Cerco de cántaro','iron',(x,y,z+.426),(0,0,1),.20,.008,32,tier=2)
+ torno(t,'Tapa engatillada','iron',x,y,z,[(.152,.653),(.152,.674),(.134,.683),(.075,.696)],32,cerrar=True)
  a=[.12,-.31,.35,-.32,.49][j];dir=A([cos(a),sin(a),0]);u=A([-sin(a),cos(a),0])
  base=A([x,y,z]);h=base+[0,0,.54]
  for s in (-1,1):
   t.rod('Pivote de asa','iron',h+dir*s*.114,h+dir*s*.213,.024,12,tier=2)
   t.rod('Remache','steel',h+dir*s*.202,h+dir*s*.218,.017,8,tier=2)
  # El asa pivota de una oreja a la otra, descansa contra el hombro o queda en pie.
- b=(.16,1.03,-.12,.66,.28)[j]
- arco_asa=[h+dir*.192*cos(phi)+(u*cos(b)+[0,0,sin(b)])*.216*sin(phi)for phi in np.linspace(0,pi,19)]
- codo(t,'Asa basculante','iron',arco_asa,.0095,8,.005,2)
+ b=(.16,.91,-.12,.66,.28)[j]
+ arco_asa=[h+dir*.204*cos(phi)+(u*cos(b)+[0,0,sin(b)])*.229*sin(phi)for phi in np.linspace(0,pi,29)]
+ codo(t,'Asa basculante','iron',arco_asa,.0095,10,.005,2)
+ codo(t,'Empuñadura de asa','aged',arco_asa[11:18],.0145,10,.005,2)
+ for tag in (.074,.386):
+  aro(t,'Nervio bajo de cántaro','aged',(x,y,z+tag),(0,0,1),.1995,.0039,28,5,1)
+ for sign in (-1,1):
+  aro(t,'Ojo de asa','iron',h+dir*sign*.201,dir,.023,.006,14,6,2)
  puntos=[base+dir*q+[0,0,h0]for q,h0 in ((-.061,.68),(-.057,.72),(-.039,.739),(.039,.739),(.057,.72),(.061,.68))]
  codo(t,'Tirador de la tapa','steel',puntos,.008,8,.004,2)
  t.rod('Lechera física','steel',base,base+[0,0,.686],.196,10,.149,visible=False,solid=True)
+def tuberias(t):
+ # Doblados de radio largo. Los extremos del colector entran en la solera por dos manguitos.
+ def conducto(n,k,q,d):
+  pts=[q[0]]
+  for a,b,c in zip(q,q[1:],q[2:]):
+   u=unit(np.subtract(a,b));v=unit(np.subtract(c,b))
+   assert abs(np.dot(u,v))<.0001
+   r=min(d*1.52,np.linalg.norm(np.subtract(a,b))*.43,np.linalg.norm(np.subtract(c,b))*.43)
+   pts.extend([A(b)+r*(u*(1-sin(t1))+v*(1-cos(t1)))for t1 in np.linspace(0,pi/2,9)])
+  codo(t,n,k,pts+[q[-1]],d*.5,16,.004,3)
+ conducto('Salida de tanque','aged',[(-4.18,2.48,1.36),(-3.62,2.48,1.36),(-3.62,2.48,2.45),(-3.62,1.12,2.45)],.097)
+ conducto('Retorno de tanque','aged',[(-6.71,2.48,2.08),(-6.71,2.48,2.79),(-6.71,1.12,2.79)],.080)
+ conducto('Colector de llenado','steel',[(5.52,1.23,0),(5.52,1.23,1.96),(7.94,1.23,1.96),(7.94,1.23,0)],.06)
+ for x in (5.52,7.94):
+  t.rod('Pasatubo','iron',(x,1.23,0),(x,1.23,.045),.068,18,.046,tier=2)
+ for x in (5.72,7.46):
+  for d in (-.016,.016):t.rod('Racor','aged',(x+d-.01,1.23,1.96),(x+d+.01,1.23,1.96),.046,16,tier=2)
+  t.rod('Junta de racor','coal',(x-.006,1.23,1.96),(x+.006,1.23,1.96),.042,14,tier=2)
+ # En la tapa del tanque, refuerzo estampado con varillas de apriete y asidero.
+ aro(t,'Cerco de tanque','aged',(-4.17,2.48,1.37),(1,0,0),.673,.014,38,7)
+ for a in np.arange(12)*tau/12:
+  yy=2.48+.715*cos(a);h=1.37+.715*sin(a)
+  t.rod('Tuerca del depósito','iron',(-4.18,yy,h),(-4.151,yy,h),.028,6,tier=2)
+ for s in (-1,1):
+  x=-5.81+.12*s
+  t.rod('Pata del tirador','iron',(x,2.48,2.314),(x,2.48,2.39),.015,12,tier=2)
+ t.rod('Manija del depósito','aged',(-5.952,2.48,2.39),(-5.668,2.48,2.39),.021,12,tier=2)
+ for x,z in [(-3.62,2.45),(-6.71,2.79)]:
+  t.rod('Casquillo de pared','aged',(x,1.13,z),(x,1.21,z),.091,18,.079,tier=2)
+def hoja(t):
+ # Conservar el formulario original del autor. Añadir pliegue, bordes y respuesta de papel con la pinza en contacto.
+ mat=(pathwin('blt_once_vo01/hoja_co.paa'),pathwin('dz/gear/consumables/data/loot_paper.rvmat'),.56)
+ U=[0,.031,.18,.475,.5,.534,.89,.974,1.];V=[0,.06,.37,.657,.68,.864,.959,1.]
+ vs=[];fs=[];uv={}
+ for j,v in enumerate(V):
+  for i,u in enumerate(U):
+   x=-1.95+.37*u+.003*v
+   z=2.42-.50*v+.0027*sin(37*u)*v**9
+   if i==0 and j>=6:x+=.009
+   if i==8 and j==7:z+=.026
+   y=.937-.0017*(1+sin(u*9+v*3))-.003*(j==4)-.002*(i==4)-max(0,v-.8)**2*(.68+.54*cos(5.5*u))
+   vs.append((x,y,z))
+   if i and j:
+    n=len(vs)-1;m=len(U)
+    uv[len(fs)]=[(U[i-1],v),(u,v),(u,V[j-1]),(U[i-1],V[j-1])]
+    fs.append((n-1,n,n-m,n-m-1))
+ t.mesh('Registro de entregas',mat,vs,fs,tier=3,uv=uv,twosided=True)
+ for xx in (-1.819,-1.709):
+  t.rod('Remache de la pinza','aged',(xx,.928,2.411),(xx,.921,2.411),.0068,10,tier=1)
+ codo(t,'Resorte de la pinza','iron',[(-1.796,.928,2.407),(-1.796,.917,2.427),(-1.781,.912,2.439),(-1.748,.912,2.439),(-1.733,.917,2.427),(-1.733,.928,2.407)],.004,8,.002,1)
 def detalle(t):
+ tuberias(t);hoja(t)
  paso(t,'Tienda','x',-5.15,-2.725,-.875,2.50,'vidrio',-1)
  paso(t,'Cooperativa','x',3.88,.775,3.225,2.66,'paint',1)
  paso(t,'Caja','y',-2.84,-1.27,-.11,2.19,'paint',-1,abierto=0,inversa=True)

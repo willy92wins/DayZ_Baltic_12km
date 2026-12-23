@@ -1,4 +1,4 @@
-from oficio_v import *
+from cerrajeria_v import *
 def editar(d,cut,swap):
  p=d/'lyceum.py'
  swap(p,
@@ -20,9 +20,42 @@ def editar(d,cut,swap):
  cut(p,'for x in (-3.04,-2.40,-1.76):','for x in (-5.85,8.45):')
  cut(p,'    for x in (2.87,7.63):','    for x,y,w,d in ((6.28')
  cut(p,'    for x,y in ((3.45,-2.61)','\n# Quoins close')
+ # La cota real del forjado inferior es 3.42. El cielo raso en el piso alto empieza en 7.16.
+ swap(p,*[(f"{den},z,z+3.45,",f"{den},z,(3.42 if z==0 else 7.16),")for den in ('1.48','1.55','-4.135')])
+ # Tapar el pequeño vano que quedaba entre el rellano de la torre y la cara inferior del faldón.
+ swap(p,("box('Cielo raso','lime',0,.22,7.16,22.64,8.29,.10)","box('Cielo raso','lime',0,.225,7.16,22.64,8.195,.10)\nbox('Techo de torre','lime',-9.40,-4.49,7.16,3.84,1.235,.10)"))
+ # Las tablas y el canalón antes eran polígonos de diez lados y las bajantes acababan sin conexión.
+ swap(p,(',.078,10,2)',',.078,20,2)'),(',.064,10,2)',',.064,18,2)'))
 def filtrar(n,q):
  return n not in ('Hoja abierta','Panel moldurado','Manilla')
+def guarniciones(t):
+ # Tapajuntas con galce. Los anchos interiores no invaden las puertas ni la llegada a la escalera.
+ for z in (0.,3.60):
+  for axis,q,a,b,h in (('y',1.305,-.95,.49,2.55),('y',-4.135,-1.50,.10,2.52),('x',1.55,-6.11,-4.56,2.49)):
+   def mold(n,x,y,u,w,d,H,m):
+    if axis=='y':x,y=y,x;w,d=d,w
+    t.box(n,m,(x,y,z+u),(w,d,H),tier=3)
+   for s in (-1,1):
+    y=q+.0895*s
+    for x in (a-.035,b+.035):
+     mold('Tapajuntas',x,y,h/2,.067,.019,h,'oak')
+     mold('Media caña',x,y+.012*s,h/2,.012,.007,h,'timber')
+     mold('Pie del marco',x,y+.007*s,.083,.074,.026,.166,'oak')
+    mold('Dintel de pino',(a+b)/2,y,h+.038,b-a+.146,.021,.076,'oak')
+    mold('Remate de dintel',(a+b)/2,y+.006*s,h+.081,b-a+.168,.028,.016,'timber')
+  for x in (2.915,7.61):
+   for j in (-1,1):
+    e=x+j*.641
+    t.rod('Racor de radiador','iron',(e,-3.729,z+.133),(e,-3.729,z),.021,12,tier=2)
+    t.rod('Brida de suelo','aged',(e,-3.729,z),(e,-3.729,z+.018),.038,14,tier=2)
+ for y in (-4.3,4.74):
+  for x in ((-6.94,11.13) if y<0 else (-11.16,10.94)):
+   yy=-4.22 if y<0 else 4.64
+   t.rod('Emboque de bajante','aged',(x,yy,7.065),(x,y,7.165),.065,20,.083,tier=2)
+   t.rod('Abrazadera de cobre','iron',(x,yy,7.048),(x,yy,7.087),.068,20,tier=1)
+   codo(t,'Codo pluvial','iron',[(x,yy,.29)]+[(x,yy+np.sign(y)*.136*(1-cos(a)),.29-.136*sin(a))for a in np.linspace(.21,1.22,6)]+[(x,yy+np.sign(y)*.206,.119)],.064,18,.005,2)
 def detalle(t):
+ guarniciones(t)
  paso(t,'Jardín','x',-4,-1.225,1.225,2.65,'paint',-1)
  paso(t,'Patio','x',4.45,4.9,7.1,2.65,'paint',1)
  for x in (-11.202,-8.987):baranda(t,(x,3.24,.14),(x,-3.03,3.60),pas='oak')
@@ -35,9 +68,11 @@ def detalle(t):
  p=t.prop
  for l,z in enumerate((0.,3.60)):
   p('blackboard',11.191,-.61,z,90)
-  p('school_clock',11.298,-.47,z+2.55,90)
-  p('school_map',11.30,1.139,z+1.013,90)
+  p('school_clock',11.3025,-.47,z+2.55,90)
+  p('school_map',11.302,1.173,z+1.013,90)
   p('wall_board_02' if l==0 else 'wall_board_03',-4.255,.821,z+1.133,-90)
+  t.box('Suplemento de tablón','oak',(-4.218,.821,z+1.481),(.0061,.873,.64),tier=2)
+  if l==0:p('school_ringbell',1.204,.853,z+2.01,180)
   p('radiator',2.915,-3.697,z+.095,180)
   p('radiator',7.61,-3.697,z+.095,180)
   for j,(x,y)in enumerate(((3.84,-2.474),(3.84,-.193),(5.925,-2.474),(5.925,-.193),(8.031,-2.474),(8.031,-.193))):
@@ -60,6 +95,6 @@ def detalle(t):
   p('office_chair',-6.149,-1.653,z,8)
   for x in (4.38,8.52):
    p('fluor_lamp',x,-.69,z+3.095)
-   for yy in (-1.327,-.143):t.rod('Suspensor de tubo','iron',(x,yy,z+3.2),(x,yy,z+(3.42 if not l else 3.58)),.012,8,tier=2)
+   for yy in (-1.327,-.143):t.rod('Suspensor de tubo','iron',(x,yy,z+3.2),(x,yy,z+(3.42 if not l else 3.56)),.012,8,tier=2)
  for j,x in enumerate((-1.264,-.855,-.446)):p('locker_closed_blue_v'+str(j+1),x,4.012,0)
  t.datos.append(dict(derrame_pasillo_antes=.64,desembarco=5.24-.13-3.03,tabique=1.305-.08,jamba=1.225))

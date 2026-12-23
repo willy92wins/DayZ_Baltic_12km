@@ -105,17 +105,44 @@ def mueble(t,i):
   for dx in (.134,.239):
    for z in (.195,.31):clavo((dx,-D/2-.014,z),(dx,-D/2-.024,z),.008,'steel')
 def fuelle(t,x,y,z):
- # Ahumador del apicultor. La chapa protege el cilindro, con cámara, boquilla y fuelle separado.
- torno(t,'Ahumador','iron',x,y,z,[(.071,0),(.084,.007),(.084,.018),(.076,.022),(.076,.184),(.085,.188),(.085,.205),(.044,.27)],20,cerrar=True)
+ # Ahumador de chapa estañada. La protección de alambre abraza el cuerpo sin penetrar las palas.
+ torno(t,'Ahumador','aged',x,y,z,[(.071,0),(.084,.007),(.084,.018),(.076,.022),(.076,.184),(.085,.188),(.085,.205),(.080,.215),(.066,.234),(.051,.253),(.034,.267),(.029,.271),(.023,.266),(.024,.243),(.064,.191),(.066,.024)],28,cerrar=True)
  for h in (.045,.156):
-  aro(t,'Aro de protección','steel',(x,y,z+h),(0,0,1),.093,.0048,22,6,1)
+  aro(t,'Aro de protección','steel',(x,y,z+h),(0,0,1),.093,.0048,28,6,1)
+  t.rod('Anclaje de paleta','iron',(x-.113,y,z+h),(x-.073,y,z+h),.011,12,tier=2)
  for a in np.arange(14)*tau/14:
   u=x+.093*cos(a);v=y+.093*sin(a)
   t.rod('Jaula de ahumador','steel',(u,v,z+.038),(u,v,z+.168),.0024,6,tier=1)
- codo(t,'Pitorro','iron',[(x,y,z+.245),(x+.015,y,z+.294),(x+.041,y,z+.336),(x+.092,y,z+.372)],.028,14,.004)
- for j in range(4):
-  t.span('Fuelle de cuero','redwood',(x-.105,y,z+.024),(x-.109-.012*j,y,z+.184),.128,.014,tier=1)
- for i in (.086,.168):t.span('Paleta del fuelle','oak',(x-.099,y,z+.006),(x-i,y,z+.216),.145,.017,tier=2)
+ boca=[(x,y,z+.257),(x,y,z+.272)]+[(x+.085*(1-cos(a)),y,z+.272+.085*sin(a))for a in np.linspace(.10,1.08,9)]
+ e=A(boca[-1])+A([.041,0,.022])
+ codo(t,'Tobera','iron',boca+[e],.027,18,.003)
+ aro(t,'Labio de la boquilla','steel',e,(.041,0,.022),.0255,.0033,18,6,1)
+ # Bisagra común de las dos paletas. Cámara de cuero plegada en tres pliegues.
+ for l in (0,1):
+  a=x-.110-l*.035;b=x-.110-l*.087
+  t.span('Paleta del fuelle','oak',(a,y,z+.019),(b,y,z+.212),.013,.126,tier=2)
+  for sign in (-1,1):
+   t.rod('Remache','aged',(b,y+sign*.044,z+.20),(b+(1-2*l)*.01,y+sign*.044,z+.20),.005,9,tier=1)
+ t.rod('Eje del fuelle','steel',(x-.127,y-.066,z+.023),(x-.127,y+.066,z+.023),.013,12,tier=2)
+ pts=[];fs=[]
+ for j in range(7):
+  for h,dir in ((.035,-1),(.198,-1),(.198,1),(.035,1)):
+   d=.110+.006+(.035+(h-.019)/.193*.052-.012)*j/6
+   pts.append((x-d,y+dir*(.057-.019*(j%2)),z+h+(.012 if h<.10 else -.016)*(j%2)))
+  if j:
+   for s in range(4):
+    a=4*(j-1)+s;b=4*(j-1)+(s+1)%4;fs.append([a,a+4,b+4,b])
+ t.mesh('Cámara plegada','coal',pts,fs,tier=2,twosided=True)
+def cubo(t):
+ # Dos cajas de campo junto a la mesa. Los travesaños sobresalen 23 mm sobre la tabla de la tapa.
+ x,y=3.046,-.104;giro=-3
+ base=min(cota('AL01',x+a,y+b) for a in (-.263,.263)for b in (-.46,.46))-.001
+ caja='dz/gear/camping/wooden_case.p3d'
+ apoyo=t.prop(caja,x,y,base,giro,tier=3)
+ t.prop(caja,x+.009,y+.011,apoyo,1,tier=3)
+ h=apoyo+.2317
+ t.prop('bucket',3.053,-.122,h,-56,tier=3)
+ t.datos.append(dict(base_caja=base,apoyo_cubo=h))
 def detalle(t):
  MAT.update(liquen=('wood/woodboard_03',1.8),solar=('wood/wood_planks_yellow1',1.8))
  z=apoyo(-2.01)
@@ -124,7 +151,7 @@ def detalle(t):
  t.prop('dz/structures/residential/misc/misc_woodtable_indoor.p3d',1.705,0,z,90,tier=3)
  for i in range(len(CASAS)):mueble(t,i)
  fuelle(t,-3.432,.239,cuna(0))
- t.prop('bucket',2.911,-.185,cota('AL01',2.911,-.185)-.001,-56)
+ cubo(t)
  # Caja de transporte al pie del banco. Cuatro cuadros extraíbles apoyados en la traviesa.
  x,y=-4.112,.487;z=cota('AL01',x,y)-.003
  tabla(t,'Fondo de alzas','plank',(x,y,z+.023),(.573,.459,.046),.008,solid=True)

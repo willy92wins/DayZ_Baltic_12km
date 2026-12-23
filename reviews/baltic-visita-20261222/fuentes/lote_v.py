@@ -48,15 +48,22 @@ def limpiar(k,root):
 def caja(name):
  assert re.fullmatch('lote[0-9]{2}',name)
  return T/name
+from porton_v import PG,PR,GATE
+def porton():
+ d=read(T/'narva/actual.json')
+ assert d['previo']==M['archivos'][PG] and d['modelo']==d['recursos'][GATE]
+ return d
 def rutas(root):
  mapa=read(T/'mapa/pin.json');assert mapa['antes']==M['archivos'][PBO]
  info={k:read(root/(k+'.json'))for k in KS}
  paths={n:original(n)for n in M['archivos']};paths[PBO]=T/'mapa'/PBO
  pins=dict(M['archivos']);pins[PBO]=mapa['ahora']
+ g=porton();paths[PG]=T/'narva'/g['version']/'Addons'/PG;pins[PG]=g['pbo']
+ assert sha(paths[PG])==pins[PG]
  for k,o in info.items():
   n=paquete(k);assert o['n']==n and o['version']==V[k]
   paths[n]=root/'Addons'/n;pins[n]=o['pbo']
- assert sum(pins[p]!=M['archivos'][p] for p in pins)==12
+ assert sum(pins[p]!=M['archivos'][p] for p in pins)==13
  return paths,pins
 def armar(name):
  root=caja(name);paths,pins=rutas(root)
@@ -70,6 +77,7 @@ def armar(name):
  origen=read(B/'contenido.json')
  recursos={n:pin for n,pin in origen.items()if not n.startswith('blt_once_')}
  recursos[WORLD+'/'+WRP]=read(E/'bidones.json')['salida']
+ recursos.update({PR+'/'+n:p for n,p in porton()['recursos'].items()})
  for k in KS:
   dato=read(root/(k+'.json'));recursos.update({pref(k)+'/'+n:v for n,v in dato['recursos'].items()})
  assert ctrl==recursos and ctrl[WORLD+'/'+pack.NM]==M['malla']

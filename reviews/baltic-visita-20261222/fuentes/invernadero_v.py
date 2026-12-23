@@ -1,8 +1,10 @@
 from cerrajeria_v import *
+from pigmentos_v import citrico
 import random
 rng=random.Random(231222)
 def local(name,scale):return (pathwin('blt_once_pe01/'+name+'_co.paa'),'',scale)
-arcilla=local('maceta',.52);cascara=local('limon',.115)
+arcilla=local('maceta',.52);cascara=None
+foliar=(pathwin('dz/gear/cultivation/data/pepper_plant_co.paa'),'',.24)
 tierra=(pathwin('dz/structures_bliss/underground/terrain/data/en_soil_co.paa'),'',1.43)
 ramo=(pathwin('dz/plants_bliss/bush/data/b_sambucusnigra_leaves_ca.paa'),'',1.)
 mata=(pathwin('dz/gear/cultivation/data/pepper_plant_4_ca.paa'),'',1.)
@@ -86,27 +88,50 @@ def hoja(t,p,dr,w,tier=1):
   for k in (-1,0,1):P.append(p+d*dr+w*(k*h*a+n*(sin(pi*d)*.66-.22*abs(k))))
  P.append(p+dr)
  fs=[[0,1,2],[0,2,3]]+[[i,i+3,i+4,i+1]for i in (1,2,4,5)]+[[7,10,8],[8,10,9]]
- uv=[(0,.5)]+[(s,v)for s in (.27,.61,.83)for v in (.04,.5,.96)]+[(1,.5)]
- t.mesh('Hoja lanceolada',local('citrus',.3),P,fs,tier=tier,twosided=True,smooth=suaves(P,fs),uv={i:[uv[j]for j in f]for i,f in enumerate(fs)})
+ # El nervio y la punta se sitúan dentro del contorno real de la hoja de la primera columna.
+ uv=[(.261,.153)]+[(m+w0*l,z)for m,w0,z in [(.268,.077,.247),(.262,.073,.359),(.262,.045,.449)] for l in (-1,0,1)]+[(.259,.535)]
+ t.mesh('Hoja lanceolada',foliar,P,fs,tier=tier,twosided=True,smooth=suaves(P,fs),uv={i:[uv[j]for j in f]for i,f in enumerate(fs)})
 def limon(t,p,r,origen):
- m=14;pts=[];sm={};fs=[];uv={}
+ # Perfiles de 5, 10 y 20 lados. Las coronas densas están en la parte visible y se aligeran hacia los polos.
+ pts=[];sm={};fs=[];uv={}
  r=r*rng.uniform(1.03,1.15)
- prof=[(.08,-1.23),(.25,-1.10),(.62,-.91),(.90,-.54),(1,-.12),(.965,.34),(.78,.76),(.44,1.06),(.10,1.135)]
- nn=[]
- for j,(q,h)in enumerate(prof):
+ prof=[(.047,-1.23,5),(.168,-1.146,10),(.48,-.996,20),(.788,-.732,20),(.968,-.362,20),(1,.076,20),(.872,.56,20),(.581,.961,20),(.297,1.101,10),(.077,1.145,5)]
+ nn=[];cintas=[];zeta=.57*sin(17*p[0]+p[1]);inicio=.047*sin(12*p[0])
+ for j,(q,h,m)in enumerate(prof):
+  cinta=[]
   for i in range(m):
-   a=tau*i/m;dr=q*(1+.035*sin(3*a+j*.24))
+   a=tau*i/m+zeta;dr=q*(1+.024*sin(3*a+j*.24))
+   cinta.append(len(pts))
    pts.append(p+r*A([dr*cos(a)+.045*h,dr*sin(a),h]))
    nn.append(unit(A([q*cos(a),q*sin(a),h*.80])))
- for j in range(len(prof)-1):
-  for i in range(m):
-   u=j*m+i;v=j*m+(i+1)%m;f=[u,v,v+m,u+m]
-   sm[len(fs)]=[nn[h]for h in f]
-   uv[len(fs)]=[(x/m,y/8)for x,y in [(i,j),(i+1,j),(i+1,j+1),(i,j+1)]]
-   fs.append(f)
- fs.extend([list(reversed(range(m))),list(range(len(pts)-m,len(pts)))])
+  cintas.append(cinta)
+ def unir(items):
+  f=[];st=[]
+  for j,i in items:
+   m=prof[j][2]
+   f.append(cintas[j][i%m]);st.append((i/m+inicio,.093+.846*j/(len(prof)-1)))
+  sm[len(fs)]=[nn[h]for h in f];uv[len(fs)]=st;fs.append(f)
+ for j,(prev,nxt)in enumerate(zip(cintas,cintas[1:])):
+  k=j+1
+  for i in range(min(len(prev),len(nxt))):
+   if len(prev)==len(nxt):unir([(j,i),(j,i+1),(k,i+1),(k,i)])
+   elif len(prev)<len(nxt):
+    unir([(j,i),(j,i+1),(k,2*i+1)])
+    unir([(j,i),(k,2*i+1),(k,2*i)])
+    unir([(j,i+1),(k,2*i+2),(k,2*i+1)])
+   else:
+    unir([(k,i+1),(k,i),(j,2*i+1)])
+    unir([(k,i),(j,2*i),(j,2*i+1)])
+    unir([(k,i+1),(j,2*i+1),(j,2*i+2)])
+ for l in (cintas[0][::-1],cintas[-1]):
+  uv[len(fs)]=[(.47+.018*cos(a*tau/5),(.095 if l[0]<10 else .928)+.017*sin(a*tau/5))for a in range(5)]
+  sm[len(fs)]=[nn[i]for i in l];fs.append(l)
  t.mesh('Limón maduro',cascara,pts,fs,smooth=sm,uv=uv,tier=2)
  t.rod('Pedúnculo','oak',p+[0,0,r*.98],origen,.0035,6,tier=1)
+ for z in range(5):
+  ang=z*tau/5+.84;u=A([cos(ang),sin(ang),0]);v=A([-sin(ang),cos(ang),0])
+  verts=[p+r*A(q) for q in ([0,0,1.173],u*.18-v*.104+[0,0,1.17],u*.39+[0,0,1.075],u*.18+v*.104+[0,0,1.17])]
+  t.mesh('Cáliz','green',verts,[[0,1,2,3]],tier=1)
 def plantacion(t):
  arboles(t)
  for j,(a,b)in enumerate(brotes):
@@ -188,4 +213,12 @@ def detalle(t):
  torno(t,'Corona de chimenea','brick',10.575,0,7.701,[(.556,0),(.552,.12),(.475,.23),(.45,.534),(.49,.562),(.49,.707),(.465,.76),(.35,.76),(.34,.055)],26,tier=4)
  t.rod('Boca hollinada','black',(10.575,0,7.743),(10.575,0,7.789),.37,24,tier=4)
  t.rod('Tiro físico','brick',(10.575,0,7.72),(10.575,0,8.448),.458,12,visible=False,solid=True)
+ global cascara
+ cascara=citrico(t)
  plantacion(t);plantones(t)
+ # No alternar el material de ramillas y hojas cientos de veces. No mover los paños de vidrio.
+ follaje={v[0].lower():i for i,v in enumerate([ramo,foliar,mata])}
+ for l in t.vis:
+  indices=[i for i,q in enumerate(l.faces)if q.texture.lower()in follaje]
+  grupo=sorted([l.faces[i]for i in indices],key=lambda q:follaje[q.texture.lower()])
+  for q,i in zip(grupo,indices):l.faces[i]=q

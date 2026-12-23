@@ -46,10 +46,19 @@ def revisar(k,n):
  assert all(j in levels for j in (1,GEOM,VIEW,FIRE))
  print(k,'niveles',[(r,len(l.vertices),len(l.faces),len(l.proxies))for r,l in levels.items()],flush=True)
  if a['puertas']:
-  anim={m.anim_source.lower():m for m in mo.animations.classes}
+  anim={m.anim_name.lower():m for m in mo.animations.classes}
   assert set(anim)=={v['bone']for v in a['puertas']},list(anim)
   for v in a['puertas']:
-   name=v['bone'];an=anim[name]
+   name=v['bone'];an=anim[name];src=v['fuente']
+   assert an.anim_source.lower()==src
+   if src!=name:
+    par=[q['bone']for q in a['puertas']if q['fuente']==src]
+    assert len(par)==2
+    for r in (GEOM,VIEW,FIRE,MEM):
+     selec={s.name.lower():s for s in levels[r].named_selections}
+     for campo in ('selected_vertices','selected_faces'):
+      ids=[set(getattr(selec[n],campo))for n in par]
+      assert not ids[0]&ids[1] and set(getattr(selec[src],campo))==ids[0]|ids[1]
    if 'desliza'in v:
     assert an.anim_type==4 and an.offset1==1 and an.offset0==0
     j=mo.animations.classes.index(an)
@@ -60,7 +69,7 @@ def revisar(k,n):
      s=next((x for x in l.named_selections if x.name.lower()==name),None)
      assert s and (len(s.selected_faces)or len(s.selected_vertices)or len(s.sections)),(r,name)
    l=levels[MEM];ns={s.name.lower():s for s in l.named_selections}
-   for sel,amt in [(name,1),(name+'_axis',2),(name+'_action',1)]:assert len(ns[sel].selected_vertices)==amt,(name,sel)
+   for sel,amt in [(name,1),(name+'_axis',2),(src+'_action',1)]:assert len(ns[sel].selected_vertices)==amt,(name,sel)
    pts=[vec(l.vertices[ii])for ii in ns[name+'_axis'].selected_vertices]
    assert np.linalg.norm(pts[0]-np.asarray(v['eje'])[[0,2,1]])<.001
    if 'desliza'in v:assert abs(pts[1][0]-pts[0][0]-v['desliza'])<.001

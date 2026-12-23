@@ -13,7 +13,7 @@ def filtrar(n,q):
 def torre(t):
  paso(t,'Vestuario','x',-5.4,-5.25,-2.75,2.77,'green',-1)
  paso(t,'Servicio','x',5.4,4,6,2.77,'green',1)
- paso(t,'Mantenimiento','x',.96,6.135,7.595,2.305,'rust',1,6.36,inversa=True)
+ paso(t,'Mantenimiento','x',.96,6.135,7.595,2.305,'green',1,6.36,inversa=True)
  baranda(t,(8.035,.662,.165),(8.035,-4.055,3.3),pas='oak')
  baranda(t,(7.60,-4.055,3.47),(7.60,-.12,6.36),pas='oak')
  baranda(t,(7.60,-4.064,3.30),(8.035,-4.064,3.30),pas='oak')
@@ -68,27 +68,73 @@ def duchas(t):
     t.rod('Boquilla','black',(u,v,2.066),(u,v,2.072),.007,6,tier=1)
   tabla(t,'Sumidero','black',(-8.863,y,.005),(.252,.566,.01),.003,tier=2)
   for k in range(10):t.box('Rejilla','iron',(-8.863,y-.243+.054*k,.011),(.236,.027,.005),tier=1)
+def deposito(t,x,z):
+ # Dos fondos embutidos enlazados a la virola sin tapas interiores ni solapes.
+ estaciones=[(2.385,.357),(2.391,.427),(2.413,.519),(2.447,.616),(2.483,.697),(2.517,.752),(2.557,.796),(2.597,.814),(2.648,.817),(4.699,.817),(4.745,.814),(4.794,.796),(4.827,.746),(4.870,.670),(4.913,.558),(4.943,.439),(4.966,.264),(4.972,.080)]
+ M=38;pts=[];vt=[];fs=[];uv={};sm={}
+ for i,(y,r)in enumerate(estaciones):
+  dy,dr=np.subtract(estaciones[min(i+1,len(estaciones)-1)],estaciones[max(i-1,0)])
+  for j in range(M):
+   a=tau*j/M
+   pts.append((x+cos(a)*r,y,z+sin(a)*r))
+   vt.append(unit(A([cos(a)*dy,-dr,sin(a)*dy])))
+ for i in range(len(estaciones)-1):
+  for j in range(M):
+   l=M*i+j;n=M*i+(j+1)%M
+   f=[l,l+M,n+M,n]
+   sm[len(fs)]=[vt[q]for q in f]
+   uv[len(fs)]=[(3.*u/M,.555*(estaciones[v][0]-2.)+.07)for u,v in ((j,i),(j,i+1),(j+1,i+1),(j+1,i))]
+   fs.append(f)
+ fs.append(list(range(M)));fs.append(list(reversed(range(len(pts)-M,len(pts)))))
+ t.mesh('Calderín con fondos embutidos','aged',pts,fs,smooth=sm,uv=uv,tier=4)
+ for j,y in enumerate((2.686,3.257,4.087,4.623)):
+  # Sección de la cincha de fijación y su lengüeta remachada.
+  pts=[];fs=[];uv={};sm={}
+  ring=[(.811,-.038),(.829,-.038),(.837,-.03),(.837,.03),(.829,.038),(.811,.038)]
+  for r,d in ring:
+   for l in range(M):
+    a=l*tau/M;pts.append((x+cos(a)*r,y+d,z+sin(a)*r))
+  for i in range(len(ring)-1):
+   for l in range(M):
+    n=i*M+l;p=i*M+(l+1)%M
+    fs.append([n,n+M,p+M,p])
+  t.mesh('Cincha de apriete','rust',pts,fs,tier=3)
+  for l in range(19):
+   a=(l+.32)*tau/19;u=A([cos(a),0,sin(a)]);o=A([x,y,z])
+   t.rod('Remache de cincha','aged',o+u*.823,o+u*.853,.018,7,.011,tier=2)
+ # Válvula de purga y tubo con dos codos por la bancada interior.
+ u=x-.67
+ codo(t,'Tubo de purga','rust',[(x-.53,2.574,z-.357),(u,2.349,z-.357),(u-.056,2.301,z-.368),(u-.131,2.287,z-.438),(u-.16,2.287,z-.522),(u-.16,2.287,.256)],.024,14,.004)
+ t.rod('Llave de purga','aged',(u-.16,2.294,.577),(u-.16,2.21,.577),.052,12,tier=2)
+ volante(t,(u-.16,2.18,.577),(0,-1,0),.087,'red')
+ tabla(t,'Chapa de serie','coal',(x-.527,2.398,z+.187),(.205,.033,.116),.01,tier=2)
+ for k in (-.081,.081):
+  t.rod('Tornillo de placa','steel',(x-.527+k,2.371,z+.187),(x-.527+k,2.508,z+.187),.007,7,tier=1)
+ for i in range(3):
+  t.box('Cuño de fabricación','aged',(x-.534,2.379,z+.154+.028*i),(.097+.013*i,.007,.006),tier=1)
 def caldera(t):
  x,z=7.878,1.219
  def cir(n,mat,y,Y,R,r=None,M=28,**kw):t.rod(n,mat,(x,y,z),(x,Y,z),R,M,r,**kw)
  for y in (2.792,4.522):
-  tabla(t,'Pedestal','brick',(x,y,.224),(1.54,.42,.448),.033,solid=True)
+  tabla(t,'Pedestal','brick',(x,y,.176),(1.54,.42,.352),.033,solid=True)
+  tabla(t,'Bancada de caldera','coal',(x,y,.377),(.702,.347,.052),.012,tier=3)
   for s in (-1,1):
-   t.span('Cuña de la cuna','iron',(x+.669*s,y,.423),(x+.429*s,y,.675),.14,.28,tier=3)
- cir('Virola','iron',2.589,4.756,.817,solid=False,tier=4)
- for y,s in ((2.589,-1),(4.756,1)):
-  for d,D,r,R in ((0,.074,.817,.76),(.074,.141,.76,.648),(.141,.20,.648,.417)):
-   cir('Fondo embutido','iron',y+s*d,y+s*D,r,R,tier=3)
- for y in (2.62,3.226,4.024,4.65):cir('Anillo','rust',y,y+.08,.845,tier=3)
+   t.span('Cuña de la cuna','iron',(x+.669*s,y,.355),(x+.534*s,y,.579),.14,.28,tier=3)
+ deposito(t,x,z)
  cir('Cuerpo físico','iron',2.45,4.89,.824,M=12,solid=True,visible=False)
- cir('Brida de registro','black',2.284,2.426,.446,tier=3)
- cir('Tapa','rust',2.254,2.316,.337,tier=3)
+ cir('Brida de registro','coal',2.284,2.395,.446,tier=3)
+ cir('Tapa','iron',2.254,2.296,.337,tier=3)
  aro(t,'Junta remachada','steel',(x,2.257,z),(0,1,0),.296,.014,24)
  for j in range(14):
   a=tau*j/14;X=x+.394*cos(a);Z=z+.394*sin(a)
   t.rod('Espárrago','steel',(X,2.26,Z),(X,2.29,Z),.021,6,tier=2)
  t.rod('Cubo de volante','iron',(x,2.182,z),(x,2.305,z),.052,16,tier=2)
  volante(t,(x,2.138,z),(0,-1,0),.202,'green',5)
+ for s in (-1,1):
+  for h in (.194,-.194):
+   X=x+.33*s
+   t.rod('Perno de registro','coal',(X,2.217,z+h-.046),(X,2.217,z+h+.046),.022,10,tier=2)
+   t.rod('Traba de registro','aged',(X,2.207,z+h),(X,2.307,z+h),.033,10,tier=2)
  t.rod('Columna de presión','steel',(x,2.852,1.94),(x,2.852,2.313),.031,14,tier=2)
  manometro(t,(x,2.779,2.294),(0,-1,0),.162)
  t.rod('Chimenea','rust',(x+.291,4.232,1.952),(x+.291,4.232,6.042),.178,24,tier=4)

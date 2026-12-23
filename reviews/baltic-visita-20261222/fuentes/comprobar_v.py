@@ -34,7 +34,7 @@ def gj(k):
  assert piezas and all(len(a[1])>=4 for a in piezas)
  doors={};locked=set();extra=[]
  for j,(an,ax)in enumerate(zip(m.animations.classes,m.animations.axis_data[m.lods.index(l)])) if ed['puertas']else ():
-  name=an.anim_source.lower()
+  name=an.anim_name.lower()
   selP=sel[name].selected_vertices
   components=[a for a in piezas if set(a[1]).intersection(selP)]
   assert len(components)==1 and set(components[0][1])==set(selP)
